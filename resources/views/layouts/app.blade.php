@@ -46,8 +46,14 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
 
-        *, html, body, input, button, select, textarea {
-            font-family: 'Poppins', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+        html, body, input, button, select, textarea {
+            font-family: 'Poppins', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        /* Prevent FontAwesome icons from being overridden by generic font families */
+        i.fa-solid, i.fa-regular, i.fa-brands, i.fas, i.far, i.fab, [class*="fa-"], [class^="fa-"] {
+            font-family: "Font Awesome 6 Free", "Font Awesome 6 Brands", "FontAwesome" !important;
+            font-style: normal;
         }
 
         body {
@@ -65,6 +71,7 @@
             cursor: not-allowed;
         }
     </style>
+    @include('layouts.sidebar-styles')
 </head>
 <body class="bg-[#F8FAFC] text-[#101828] antialiased min-h-screen flex flex-col font-sans">
     @yield('header')
@@ -106,9 +113,7 @@
     <!-- Google Fonts Poppins -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <!-- Font Awesome 6 Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 
     <!-- Leaflet CSS & JS -->
@@ -125,15 +130,6 @@
                         sans: ['Poppins', 'ui-sans-serif', 'sans-serif'],
                     },
                     colors: {
-                        idds: {
-                            blue: {
-                                DEFAULT: '#00629B',
-                                hover: '#004F7D',
-                                active: '#003B5C',
-                                tint: '#EBF5FB',
-                                stroke: '#BAE3F5',
-                            }
-                        },
                         brand: {
                             50: '#EBF5FB',
                             100: '#BAE3F5',
@@ -153,23 +149,49 @@
         :root {
             color-scheme: light;
             font-size: 15px;
-            font-family: 'Poppins', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-family: Poppins, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
             color: #101828;
             background: #F8FAFC;
         }
         * { box-sizing: border-box; }
-        body { 
-            margin: 0; 
-            overflow-x: hidden; 
-            font-family: 'Poppins', sans-serif; 
-            background: #F8FAFC; 
-            color: #101828; 
-        }
+        body { margin: 0; overflow-x: hidden; font-family: Poppins, sans-serif; background: #F8FAFC; color: #101828; }
+        
+        /* Topbar Style */
+        .topbar { background: #00629B; color: #fff; border-bottom: 1px solid #004F7D; }
+        .topbar-inner { position: relative; display: flex; align-items: center; justify-content: space-between; height: 76px; padding: 0 26px; }
+        .brand { display: flex; max-width: 240px; min-width: 0; align-items: center; gap: 9px; font-size: 1.08rem; font-weight: 750; letter-spacing: -.03em; line-height: 1.15; text-decoration: none; color: inherit; }
+        .brand-mark { display: grid; flex: 0 0 36px; place-items: center; width: 36px; height: 36px; border: 1px solid rgb(255 255 255 / 28%); border-radius: 10px; background: rgb(255 255 255 / 12%); font-size: 1rem; }
+        .brand > span:last-child { min-width: 0; }
+        .brand small { display: block; max-width: 170px; margin-top: 4px; font-size: .5rem; font-weight: 600; letter-spacing: .025em; line-height: 1.2; overflow-wrap: anywhere; opacity: .9; }
+        .brand-wrap { display: flex; align-items: center; gap: 0; min-width: 0; }
+        .topbar-label { position: static; margin-right: auto; display: flex; align-items: center; min-height: 24px; padding-left: 0; color: #BAE3F5; font-size: .9rem; line-height: 1.4; white-space: nowrap; }
+        .account { display: flex; align-items: center; gap: 11px; margin-left: 20px; color: #fff; text-align: right; }
+        .account-copy { font-size: .86rem; font-weight: 650; line-height: 1.3; white-space: nowrap; }
+        .account-copy small { display: block; margin-top: 2px; color: #BAE3F5; font-size: .74rem; font-weight: 400; }
+        .account-avatar { display: grid; flex: 0 0 40px; place-items: center; width: 40px; height: 40px; border: 1px solid rgb(255 255 255 / 48%); border-radius: 50%; background: rgb(255 255 255 / 12%); font-size: 1.1rem; }
+
+        /* Frame & Sidebar Layout */
+        .app-frame { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); min-width: 0; min-height: calc(100vh - 76px); }
+        .sidebar { display: flex; min-width: 0; flex-direction: column; padding: 24px 14px 18px; border-right: 1px solid #EAECF0; background: #fff; }
+        .sidebar-label { margin: 0 0 14px 12px; color: #667085; font-size: .76rem; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; }
+        .side-nav { display: grid; gap: 5px; }
+        .side-link { display: flex; min-width: 0; align-items: center; gap: 10px; min-height: 46px; padding: 0 10px; border-radius: 9px; color: #475467; font-size: .88rem; font-weight: 500; text-decoration: none; overflow-wrap: anywhere; transition: background .15s ease, color .15s ease; }
+        .side-link:hover:not(.active):not(.disabled) { background: #EBF5FB; color: #00629B; }
+        .side-link.active { background: #00629B; color: #fff; font-weight: 700; }
+        .side-link.disabled { color: #98A2B3; cursor: not-allowed; }
+        .side-icon { display: grid; flex: 0 0 26px; place-items: center; width: 26px; height: 26px; color: #667085; font-size: 1.1rem; font-weight: 600; }
+        .side-link.active .side-icon { color: #fff; }
+        .sidebar-help { margin-top: auto; padding: 17px 16px; border: 1px solid #BAE3F5; border-radius: 12px; background: #EBF5FB; color: #101828; }
+        .sidebar-help-icon { margin-bottom: 8px; color: #00629B; font-size: 1.25rem; }
+        .sidebar-help strong { font-size: .88rem; color: #101828; }
+        .sidebar-help p { margin: 6px 0 0; color: #475467; font-size: .8rem; line-height: 1.5; }
+        .sidebar-footer { margin: 16px 4px 0; color: #667085; font-size: .73rem; line-height: 1.55; }
+        .main-content { min-width: 0; }
+        .shell { max-width: 1440px; margin: 0 auto; padding: 24px 38px 64px; }
 
         /* Typography & Headers */
-        .eyebrow { color: #00629B; font-size: .76rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-        h1 { margin: 6px 0 6px; font-size: clamp(1.6rem, 3.5vw, 2.2rem); letter-spacing: -.035em; line-height: 1.2; color: #101828; font-weight: 800; }
-        .intro { max-width: 800px; margin: 0; color: #475467; font-size: .95rem; line-height: 1.6; }
+        .eyebrow { color: #00629B; font-size: .76rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+        h1 { margin: 8px 0 8px; font-size: clamp(1.9rem, 4vw, 2.5rem); letter-spacing: -.045em; line-height: 1.15; color: #101828; font-weight: 800; }
 
         /* Isolasi z-index Leaflet Map agar tidak menembus/timpang tindih dengan modal dialog */
         .leaflet-container {
@@ -194,46 +216,15 @@
         .leaflet-top, .leaflet-bottom {
             z-index: 6 !important;
         }
+        .intro { max-width: 800px; margin: 0; color: #475467; font-size: 1.05rem; line-height: 1.6; }
 
         /* Cards & Form Elements */
-        .card { 
-            border: 1px solid #E4E7EC; 
-            border-radius: 16px; 
-            background: #fff; 
-            box-shadow: 0 1px 3px rgba(16, 24, 40, 0.05); 
-        }
-        .section-title { 
-            margin: 20px 0 12px; 
-            padding-top: 17px; 
-            border-top: 1px solid #EAECF0; 
-            color: #101828; 
-            font-size: .92rem; 
-            font-weight: 800; 
-        }
-        .section-copy { 
-            margin: 4px 0 16px; 
-            color: #475467; 
-            font-size: .84rem; 
-            line-height: 1.5; 
-        }
-        label { 
-            display: block; 
-            margin-bottom: 7px; 
-            color: #344054; 
-            font-size: .86rem; 
-            font-weight: 700; 
-        }
+        .card { border: 1px solid #E4E7EC; border-radius: 16px; background: #fff; box-shadow: 0 1px 3px rgba(16, 24, 40, 0.05); }
+        .section-title { margin: 20px 0 12px; padding-top: 17px; border-top: 1px solid #EAECF0; color: #101828; font-size: .9rem; font-weight: 800; }
+        .section-copy { margin: 6px 0 18px; color: #475467; font-size: .86rem; line-height: 1.5; }
+        label { display: block; margin-bottom: 7px; color: #344054; font-size: .88rem; font-weight: 700; }
         .input-wrap { position: relative; }
-        .unit { 
-            position: absolute; 
-            top: 50%; 
-            right: 14px; 
-            color: #667085; 
-            font-size: .84rem; 
-            font-weight: 600; 
-            transform: translateY(-50%); 
-            pointer-events: none; 
-        }
+        .unit { position: absolute; top: 50%; right: 14px; color: #667085; font-size: .86rem; font-weight: 600; transform: translateY(-50%); pointer-events: none; }
         .hint { margin: 5px 0 0; color: #667085; font-size: .72rem; line-height: 1.4; }
         .error { margin: 6px 0 0; color: #B42318; font-size: .78rem; }
         
@@ -242,87 +233,83 @@
             min-height: 44px;
             padding: 9px 12px;
             border: 1px solid #D0D5DD;
-            border-radius: 12px;
+            border-radius: 8px;
             background: #fff;
             color: #101828;
             font: inherit;
-            font-size: .88rem;
+            font-size: .92rem;
             transition: border-color .15s ease, box-shadow .15s ease;
         }
         select:focus, input:focus, textarea:focus {
-            outline: none;
+            outline: 3px solid rgba(0, 98, 155, 0.2);
             border-color: #00629B;
-            box-shadow: 0 0 0 3px rgba(0, 98, 155, 0.15);
         }
         input:disabled, input[readonly] {
-            border-color: #EAECF0;
-            background: #F8FAFC;
+            border-color: #E4E7EC;
+            background: #F2F4F7;
             color: #667085;
             cursor: not-allowed;
             opacity: 1;
         }
+        input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
 
-        /* Buttons (Harmonious with IDDS Lingga Air) */
-        .submit {
+        /* Buttons matching cek-kelayakan */
+        .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+        .submit, .btn-primary {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
             min-height: 42px;
-            padding: 0 20px;
-            border: none;
-            border-radius: 12px;
-            background: #00629B;
-            color: #fff;
+            padding: 0 17px;
+            border-radius: 8px;
             font: inherit;
-            font-size: .88rem;
+            font-size: .9rem;
             font-weight: 700;
             text-decoration: none;
             cursor: pointer;
+            border: 1px solid #00629B;
+            background: #00629B;
+            color: #fff;
             box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
-            transition: background .15s ease-in-out, transform .05s ease-in-out;
+            transition: background .15s ease-in-out, border-color .15s ease-in-out;
         }
-        .submit:hover {
+        .submit:hover, .btn-primary:hover {
             background: #004F7D;
+            border-color: #004F7D;
+            color: #fff;
         }
-        .submit:active {
-            transform: scale(0.99);
-        }
-
         .reset, .btn-secondary {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
             min-height: 42px;
-            padding: 0 18px;
-            border: 1px solid #D0D5DD;
-            border-radius: 12px;
-            background: #fff;
-            color: #344054;
+            padding: 0 17px;
+            border-radius: 8px;
             font: inherit;
-            font-size: .88rem;
+            font-size: .9rem;
             font-weight: 600;
             text-decoration: none;
             cursor: pointer;
-            box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
-            transition: background .15s ease-in-out, color .15s ease-in-out;
+            border: 1px solid #D0D5DD;
+            background: #fff;
+            color: #344054;
+            transition: background .15s ease-in-out;
         }
         .reset:hover, .btn-secondary:hover {
-            background: #F8FAFC;
-            color: #00629B;
+            background: #F2F4F7;
+            color: #101828;
         }
-
         .btn-danger {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
             min-height: 42px;
-            padding: 0 18px;
-            border-radius: 12px;
+            padding: 0 17px;
+            border-radius: 8px;
             font: inherit;
-            font-size: .88rem;
+            font-size: .9rem;
             font-weight: 700;
             text-decoration: none;
             cursor: pointer;
@@ -340,211 +327,57 @@
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            min-height: 30px;
-            padding: 4px 12px;
+            min-height: 32px;
+            padding: 5px 14px;
             border: 1px solid transparent;
             border-radius: 999px;
-            font-size: .78rem;
+            font-size: .84rem;
             font-weight: 700;
             text-transform: uppercase;
         }
-        .status-icon { font-size: .9rem; line-height: 1; }
+        .status-icon { font-size: 1rem; line-height: 1; }
         .status-aman { border-color: #A6F4C5; background: #ECFDF3; color: #027A48; }
         .status-waspada { border-color: #FEDF89; background: #FFFAEB; color: #B54708; }
         .status-kritis { border-color: #FECDCA; background: #FEF3F2; color: #B42318; }
         .status-diajukan { border-color: #FEDF89; background: #FFFAEB; color: #B54708; }
         .status-selesai { border-color: #A6F4C5; background: #ECFDF3; color: #027A48; }
         .status-draf { border-color: #D0D5DD; background: #F8FAFC; color: #475467; }
+
+        @media (max-width: 760px) {
+            .topbar-inner { height: 68px; padding: 0 16px; }
+            .topbar-label { display: none; }
+            .account-copy { display: none; }
+            .account { margin-left: 12px; }
+            .app-frame { grid-template-columns: 1fr; }
+            .sidebar { padding: 14px 14px 12px; border-right: 0; border-bottom: 1px solid #e0e8ef; }
+            .sidebar-label { margin-bottom: 8px; }
+            .side-nav { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 2px; }
+            .side-link { flex: 0 0 auto; min-height: 42px; padding: 0 12px; }
+            .side-link.disabled { display: none; }
+            .sidebar-help, .sidebar-footer { display: none; }
+            .shell { padding: 30px 18px 44px; }
+        }
+        @media (max-width: 560px) {
+            :root { font-size: 14px; }
+            .shell { padding: 24px 14px 36px; }
+        }
     </style>
+    @include('layouts.sidebar-styles')
     @stack('styles')
 </head>
-<body class="bg-[#F8FAFC] text-[#101828] min-h-screen antialiased flex flex-col font-sans">
+<body>
+    {{-- Layout Portal Desa: Topbar & Sidebar untuk Pengajuan Air (F-03) & Layanan Desa --}}
+    <!-- APP FRAME: SIDEBAR + MAIN CONTENT -->
+    <div class="app-frame role-sidebar-shell">
+        @include('layouts.sidebar')
 
-    @php
-        $currentUser = Auth::user();
-        $topDesa = isset($desa) ? $desa : ($currentUser?->desa ?? \App\Models\Desa::where('nama_desa', 'like', '%Serang%')->first() ?? \App\Models\Desa::first());
-        $namaDesaDisplay = $topDesa ? (str_starts_with($topDesa->nama_desa, 'Desa ') ? $topDesa->nama_desa : 'Desa ' . $topDesa->nama_desa) : ($currentUser?->username ?? 'Desa Serang');
-        $kecamatanDisplay = $topDesa ? 'Kec. ' . $topDesa->kecamatan : 'Kab. Purbalingga';
-        $avatarInitials = strtoupper(substr($topDesa->nama_desa ?? ($currentUser->username ?? 'DS'), 0, 2));
-    @endphp
+        <div class="main-content">
+            <main class="shell">
 
-    <!-- ========================================================= -->
-    <!-- 1. TOP BAR NAVIGASI (PUTIH BERSIH PERSIS WELCOME BLADE)   -->
-    <!-- ========================================================= -->
-    <header class="bg-white sticky top-0 z-40 border-b border-[#EAECF0] shadow-xs px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
-        <!-- Sisi Kiri: Logo Lingga Air (Persis Welcome Blade) -->
-        <div class="flex items-center gap-3">
-            <a href="{{ url('/') }}" class="flex items-center group py-1">
-                <img 
-                    src="{{ asset('images/logo-lingga.png') }}" 
-                    alt="Lingga Air" 
-                    class="h-11 sm:h-14 w-auto object-contain transition-transform group-hover:scale-105" 
-                    onerror="this.onerror=null; this.src='https://placehold.co/180x60/00629B/FFFFFF?text=Lingga+Air';"
-                >
-            </a>
-            <span class="topbar-label hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-[#EBF5FB] text-[#00629B] border border-[#BAE3F5]">Portal pelayanan desa</span>
-        </div>
-
-        <!-- Sisi Tengah: Search Bar Melengkung dengan Shortcut Badge -->
-        <div class="hidden md:flex items-center flex-1 max-w-md mx-8">
-            <div class="relative w-full">
-                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                    <i class="fa-solid fa-magnifying-glass text-xs"></i>
-                </div>
-                <input 
-                    type="text" 
-                    placeholder="Cari pengajuan, desa, atau bantuan..." 
-                    class="w-full pl-9 pr-10 py-2 bg-[#F8FAFC] text-slate-800 placeholder-slate-400 text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00629B] border border-[#D0D5DD] transition shadow-xs"
-                >
-                <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none">
-                    <kbd class="px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 bg-white border border-slate-300 rounded-md">/</kbd>
-                </div>
-            </div>
-        </div>
-
-        <!-- Sisi Kanan: Lonceng Notifikasi & Profil Dropdown -->
-        <div class="flex items-center gap-4">
-            <!-- Icon Lonceng Notifikasi -->
-            <button type="button" class="relative p-2 text-[#475467] hover:text-[#101828] transition rounded-xl hover:bg-slate-100 cursor-pointer">
-                <i class="fa-regular fa-bell text-base"></i>
-                <span class="absolute top-1.5 right-1.5 w-4 h-4 bg-rose-500 text-white rounded-full text-[9px] font-bold flex items-center justify-center border-2 border-white">
-                    3
-                </span>
-            </button>
-
-            <!-- Profil User Dropdown -->
-            <div class="relative" id="user-dropdown-container">
-                <button 
-                    type="button" 
-                    onclick="toggleUserDropdown()" 
-                    class="flex items-center gap-3 p-1.5 rounded-xl hover:bg-slate-100 transition cursor-pointer text-left"
-                >
-                    <div class="w-9 h-9 rounded-full bg-[#00629B] text-white flex items-center justify-center font-extrabold text-xs shrink-0 shadow-xs">
-                        {{ $avatarInitials }}
-                    </div>
-                    <div class="hidden sm:block leading-tight">
-                        <span class="block text-xs font-bold text-[#101828] max-w-[130px] truncate">{{ $namaDesaDisplay }}</span>
-                        <span class="block text-[10px] text-[#667085] truncate">{{ $currentUser?->username ?? 'Perwakilan Desa' }}</span>
-                    </div>
-                    <i class="fa-solid fa-chevron-down text-[10px] text-[#667085]"></i>
-                </button>
-
-                <!-- Menu Dropdown Pop-up: Khusus Keluar / Logout -->
-                <div id="user-dropdown-menu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-xl border border-slate-100 py-1.5 text-xs z-50 text-slate-700 animate-in fade-in zoom-in-95 duration-150">
-                    <div class="px-4 py-2 border-b border-slate-100">
-                        <p class="font-bold text-slate-900 truncate">{{ $namaDesaDisplay }}</p>
-                        <p class="text-[10px] text-slate-500 truncate">{{ $currentUser?->username ?? $kecamatanDisplay }}</p>
-                    </div>
-                    @if(Auth::check())
-                        <form method="POST" action="{{ route('logout') }}" class="m-0">
-                            @csrf
-                            <button type="submit" class="w-full flex items-center gap-2.5 px-4 py-2.5 text-rose-600 hover:bg-rose-50 transition text-left cursor-pointer font-bold">
-                                <i class="fa-solid fa-arrow-right-from-bracket w-4 text-rose-500"></i>
-                                <span>Keluar</span>
-                            </button>
-                        </form>
-                    @else
-                        <a href="{{ route('login') }}" class="w-full flex items-center gap-2.5 px-4 py-2.5 text-[#00629B] hover:bg-[#EBF5FB] transition text-left font-bold">
-                            <i class="fa-solid fa-arrow-right-to-bracket w-4"></i>
-                            <span>Masuk</span>
-                        </a>
-                    @endif
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <!-- ========================================================= -->
-    <!-- 2. CONTAINER UTAMA: SIDEBAR KIRI + KONTEN DASHBOARD       -->
-    <!-- ========================================================= -->
-    <div class="flex-1 flex flex-col md:flex-row min-h-[calc(100vh-64px)]">
-
-        <!-- ==================== SIDEBAR KIRI (PERSIS GAMBAR ACUAN) ==================== -->
-        <aside class="w-full md:w-64 bg-white border-r border-[#EAECF0] p-4 flex flex-col justify-between shrink-0">
-            <div class="space-y-4">
-                <!-- Card Identitas Unit (Persis Kotak 'Desa Sukamaju' di Gambar) -->
-                <div class="p-3.5 bg-[#F8FAFC] border border-[#EAECF0] rounded-2xl flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-[#EBF5FB] text-[#00629B] flex items-center justify-center font-bold text-base shrink-0 border border-[#BAE3F5]">
-                        <i class="fa-solid fa-house"></i>
-                    </div>
-                    <div class="overflow-hidden">
-                        <h4 class="text-xs font-bold text-[#101828] truncate">{{ $namaDesaDisplay }}</h4>
-                        <p class="text-[10px] text-[#667085] truncate">{{ $kecamatanDisplay }}</p>
-                    </div>
-                </div>
-
-                <!-- Menu Navigasi Vertikal (Pill Aktif Biru Solid #00629B Persis Gambar Acuan) -->
-                <nav aria-label="Navigasi desa" class="space-y-6 pt-1">
-                    <!-- Group: Menu Layanan Desa -->
-                    <div>
-                        <span class="px-3 text-[10px] font-bold uppercase tracking-wider text-[#667085] block mb-2">
-                            Menu Layanan Desa
-                        </span>
-                        <ul class="space-y-1 text-xs font-semibold">
-                            <!-- 1. Dashboard Desa -->
-                            <li>
-                                <a href="{{ route('desa.dashboard') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl {{ request()->routeIs('desa.dashboard') ? 'bg-[#00629B] text-white font-bold shadow-xs' : 'text-[#344054] hover:text-[#00629B] hover:bg-[#EBF5FB]' }} transition">
-                                    <i class="fa-solid fa-table-cells-large w-4 text-center {{ request()->routeIs('desa.dashboard') ? 'text-white' : 'text-[#00629B]' }}"></i>
-                                    <span>Dashboard Desa</span>
-                                </a>
-                            </li>
-
-                            <!-- 2. Cek Kelayakan Mandiri (F-02) -->
-                            <li>
-                                <a href="{{ route('cek-kelayakan.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl {{ request()->routeIs('cek-kelayakan.*') ? 'bg-[#00629B] text-white font-bold shadow-xs' : 'text-[#344054] hover:text-[#00629B] hover:bg-[#EBF5FB]' }} transition">
-                                    <i class="fa-solid fa-circle-check w-4 text-center {{ request()->routeIs('cek-kelayakan.*') ? 'text-white' : 'text-[#00629B]' }}"></i>
-                                    <span>Cek Kelayakan</span>
-                                </a>
-                            </li>
-
-                            <!-- 3. Pengajuan Bantuan (F-03 Form Baru) -->
-                            <li>
-                                <a href="{{ route('pengajuan.create') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl {{ (request()->routeIs('pengajuan.create') || request()->routeIs('pengajuan.edit')) ? 'bg-[#00629B] text-white font-bold shadow-xs' : 'text-[#344054] hover:text-[#00629B] hover:bg-[#EBF5FB]' }} transition">
-                                    <i class="fa-solid fa-file-circle-plus w-4 text-center {{ (request()->routeIs('pengajuan.create') || request()->routeIs('pengajuan.edit')) ? 'text-white' : 'text-[#00629B]' }}"></i>
-                                    <span>Pengajuan Bantuan</span>
-                                </a>
-                            </li>
-
-                            <!-- 4. Status Pengajuan (F-03 Status & Draf) -->
-                            <li>
-                                <a href="{{ route('pengajuan.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl {{ (request()->routeIs('pengajuan.index') || request()->routeIs('pengajuan.show')) ? 'bg-[#00629B] text-white font-bold shadow-xs' : 'text-[#344054] hover:text-[#00629B] hover:bg-[#EBF5FB]' }} transition">
-                                    <i class="fa-solid fa-file-lines w-4 text-center {{ (request()->routeIs('pengajuan.index') || request()->routeIs('pengajuan.show')) ? 'text-white' : 'text-[#00629B]' }}"></i>
-                                    <span>Status Pengajuan</span>
-                                </a>
-                            </li>
-
-                            <!-- 5. Feedback & Kendala -->
-                            <li>
-                                <a href="{{ url('/desa/dashboard#feedback') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[#344054] hover:text-[#00629B] hover:bg-[#EBF5FB] transition">
-                                    <i class="fa-regular fa-comment-dots w-4 text-center text-[#00629B]"></i>
-                                    <span>Feedback</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                </nav>
-            </div>
-
-            <!-- Footer Sidebar: Bantuan Teknis BPBD -->
-            <div class="pt-4 border-t border-[#EAECF0] text-[11px] text-[#667085] space-y-1">
-                <p class="sidebar-label text-[10px] font-bold uppercase tracking-wider text-[#667085] block mb-1">Bantuan &amp; Panduan</p>
-                <div class="flex items-center gap-2 text-[#00629B] font-semibold">
-                    <i class="fa-solid fa-headset"></i>
-                    <span>Pusdalops BPBD</span>
-                </div>
-                <p class="text-[10px] text-[#667085]">Darurat Air: (0281) 891234</p>
-            </div>
-                <p class="text-[10px] text-[#667085]">Darurat Air: (0281) 891234</p>
-            </div>
-        </aside>
-
-        <!-- ==================== MAIN CONTENT WRAPPER ==================== -->
-        <div class="flex-1 flex flex-col min-w-0 overflow-y-auto">
-            <main class="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl w-full mx-auto">
                 <!-- Flash Messages -->
                 @if(session('success'))
-                    <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 flex items-start gap-3 shadow-xs">
-                        <i class="fa-solid fa-circle-check text-emerald-600 text-lg mt-0.5"></i>
+                    <div class="mb-5 p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 flex items-start gap-3 shadow-xs">
+                        <span class="text-emerald-600 font-bold text-lg leading-none mt-0.5">✓</span>
                         <div class="text-sm font-semibold">
                             {{ session('success') }}
                         </div>
@@ -552,8 +385,8 @@
                 @endif
 
                 @if(session('info'))
-                    <div class="p-4 rounded-xl border border-sky-200 bg-sky-50 text-sky-900 flex items-start gap-3 shadow-xs">
-                        <i class="fa-solid fa-circle-info text-sky-600 text-lg mt-0.5"></i>
+                    <div class="mb-5 p-4 rounded-xl border border-sky-200 bg-sky-50 text-sky-900 flex items-start gap-3 shadow-xs">
+                        <span class="text-sky-600 font-bold text-lg leading-none mt-0.5">ℹ</span>
                         <div class="text-sm font-medium">
                             {{ session('info') }}
                         </div>
@@ -561,9 +394,9 @@
                 @endif
 
                 @if($errors->any())
-                    <div class="p-4 rounded-xl border border-rose-200 bg-rose-50 text-rose-900 shadow-xs">
+                    <div class="mb-5 p-4 rounded-xl border border-rose-200 bg-rose-50 text-rose-900 shadow-xs">
                         <div class="flex items-center gap-2 text-rose-800 font-bold text-sm mb-1">
-                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <span>⚠</span>
                             <span>Mohon periksa kembali isian formulir:</span>
                         </div>
                         <ul class="list-disc list-inside text-xs space-y-1 text-rose-700 ml-4">
@@ -575,15 +408,8 @@
                 @endif
 
                 @yield('content')
-            </main>
 
-            <!-- Footer -->
-            <footer class="py-3 border-t border-[#EAECF0] text-center text-[10.5px] text-[#667085] bg-white mt-auto">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-1">
-                    <p>Pemerintah Kabupaten Purbalingga &middot; Layanan Pengajuan Bantuan Air Bersih Darurat</p>
-                    <p>&copy; {{ date('Y') }} Lingga Air &middot; Proyek Perangkat Lunak Kelompok 4</p>
-                </div>
-            </footer>
+            </main>
         </div>
     </div>
 
@@ -594,7 +420,7 @@
         @endphp
         <div id="modalKelayakanAman" class="fixed inset-0 z-[99999] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
             <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in duration-200 relative z-[100000]">
-                <div class="p-6 text-center text-white" style="background: #00629B;">
+                <div class="p-6 text-center text-white" style="background: #619DC6;">
                     <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center mx-auto mb-3 text-2xl">
                         💧
                     </div>
@@ -636,25 +462,6 @@
             </div>
         </div>
     @endif
-
-    <!-- Script JavaScript untuk Dropdown Profil User -->
-    <script>
-        function toggleUserDropdown() {
-            const menu = document.getElementById('user-dropdown-menu');
-            if (menu) {
-                menu.classList.toggle('hidden');
-            }
-        }
-
-        document.addEventListener('click', function(e) {
-            const container = document.getElementById('user-dropdown-container');
-            const menu = document.getElementById('user-dropdown-menu');
-            if (container && menu && !container.contains(e.target)) {
-                menu.classList.add('hidden');
-            }
-        });
-    </script>
-
     @stack('scripts')
 </body>
 </html>

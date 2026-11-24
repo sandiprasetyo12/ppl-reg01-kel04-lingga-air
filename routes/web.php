@@ -9,16 +9,20 @@ use App\Http\Controllers\CekKelayakanController;
 use App\Http\Controllers\PengajuanController;
 use App\Http\Controllers\VerifikasiController;
 use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\BerandaDesaController;
 
 // Route Public
 Route::get('/', function () {
     if (auth()->check()) {
         $user = auth()->user();
-        return match ($user->role) {
-            'bpbd' => redirect()->route('admin.dashboard'),
-            'penyalur' => redirect()->route('penyalur.dashboard'),
-            default => redirect()->route('desa.dashboard'),
-        };
+        // Hanya redirect ke dashboard jika pengguna sudah menyelesaikan onboarding
+        if ($user->hasCompletedOnboarding()) {
+            return match ($user->role) {
+                'bpbd' => redirect()->route('admin.dashboard'),
+                'penyalur' => redirect()->route('penyalur.dashboard'),
+                default => redirect()->route('desa.dashboard'),
+            };
+        }
     }
     return view('welcome');
 })->name('home');
@@ -67,13 +71,17 @@ Route::middleware('auth')->prefix('onboarding')->name('onboarding.')->group(func
     Route::post('/profile/penyalur', [OnboardingController::class, 'storeProfilePenyalur'])->name('profile.penyalur');
 });
 
-// Route Dashboard & Fitur Peran Desa (F-01, F-02, & F-03)
+// Fitur F-03: Pengajuan Bantuan Air Bersih (Publik / Alur Integrasi Cek Kelayakan)
+Route::get('/pengajuan', [PengajuanController::class, 'index'])->name('pengajuan.index');
+Route::get('/pengajuan/lacak', [PengajuanController::class, 'lacak'])->name('pengajuan.lacak');
+Route::get('/pengajuan/create', [PengajuanController::class, 'create'])->name('pengajuan.create');
 
+// Route Dashboard & Fitur Peran Desa (F-01, F-02, & F-03)
 Route::middleware(['auth', 'onboarding', 'role:desa'])->group(function () {
     Route::prefix('desa')->name('desa.')->group(function () {
-        Route::get('/dashboard', function () {
-            return view('desa.dashboard');
-        })->name('dashboard');
+        Route::get('/dashboard', [BerandaDesaController::class, 'index'])->name('dashboard');
+        Route::get('/profil', [BerandaDesaController::class, 'editProfile'])->name('profile.edit');
+        Route::put('/profil', [BerandaDesaController::class, 'updateProfile'])->name('profile.update');
     });
 
     // Fitur F-02: Cek Kelayakan Mandiri (AHP - SAW)
@@ -90,18 +98,6 @@ Route::middleware(['auth', 'onboarding', 'role:desa'])->group(function () {
     Route::post('/pengajuan/{pengajuan}/kirim', [PengajuanController::class, 'submit'])->name('pengajuan.submit');
     Route::delete('/berkas/{berkas}', [PengajuanController::class, 'destroyBerkas'])->name('berkas.destroy');
 });
-
-// Fitur F-03: Pengajuan Bantuan Air Bersih Desa
-Route::get('/pengajuan', [PengajuanController::class, 'index'])->name('pengajuan.index');
-Route::get('/pengajuan/create', [PengajuanController::class, 'create'])->name('pengajuan.create');
-Route::post('/pengajuan', [PengajuanController::class, 'store'])->name('pengajuan.store');
-Route::get('/pengajuan/{pengajuan}/berhasil', [PengajuanController::class, 'success'])->name('pengajuan.success');
-Route::get('/pengajuan/{pengajuan}', [PengajuanController::class, 'show'])->name('pengajuan.show');
-Route::get('/pengajuan/{pengajuan}/edit', [PengajuanController::class, 'edit'])->name('pengajuan.edit');
-Route::put('/pengajuan/{pengajuan}', [PengajuanController::class, 'update'])->name('pengajuan.update');
-Route::delete('/pengajuan/{pengajuan}', [PengajuanController::class, 'destroy'])->name('pengajuan.destroy');
-Route::post('/pengajuan/{pengajuan}/kirim', [PengajuanController::class, 'submit'])->name('pengajuan.submit');
-Route::delete('/berkas/{berkas}', [PengajuanController::class, 'destroyBerkas'])->name('berkas.destroy');
 
 // Route Dashboard & Kelola Data BPBD (Admin BPBD)
 Route::middleware(['auth', 'onboarding', 'role:bpbd'])->prefix('admin')->name('admin.')->group(function () {
