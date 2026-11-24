@@ -67,11 +67,6 @@ Route::middleware('auth')->prefix('onboarding')->name('onboarding.')->group(func
     Route::post('/profile/penyalur', [OnboardingController::class, 'storeProfilePenyalur'])->name('profile.penyalur');
 });
 
-// Route Dashboard & Fitur Peran Desa (F-01 & F-02)
-// Fitur F-03: Pengajuan Bantuan Air Bersih (Publik / Alur Integrasi Cek Kelayakan)
-Route::get('/pengajuan', [PengajuanController::class, 'index'])->name('pengajuan.index');
-Route::get('/pengajuan/create', [PengajuanController::class, 'create'])->name('pengajuan.create');
-
 // Route Dashboard & Fitur Peran Desa (F-01, F-02, & F-03)
 
 Route::middleware(['auth', 'onboarding', 'role:desa'])->group(function () {
