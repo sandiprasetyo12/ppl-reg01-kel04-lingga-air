@@ -55,15 +55,12 @@ class Penyaluran extends Model
             });
         }
 
-        static::$isSeeding = true;
         try {
             if (self::count() === 0) {
                 (new \Database\Seeders\PenyaluranSeeder())->run();
             }
         } catch (\Throwable $e) {
             // Silently fail if dependencies are not yet ready
-        } finally {
-            static::$isSeeding = false;
         }
     }
 

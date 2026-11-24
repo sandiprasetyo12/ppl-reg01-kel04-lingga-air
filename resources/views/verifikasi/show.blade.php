@@ -195,6 +195,7 @@
                         </ul>
                     </div>
 
+<<<<<<< HEAD
                     <!-- Group 2: Master Data Wilayah -->
                     <div>
                         <span class="px-3 text-[10px] font-bold uppercase tracking-wider text-[#667085] block mb-2">
@@ -209,6 +210,70 @@
                             </li>
                         </ul>
                     </div>
+=======
+                <!-- Group 2: Master Data Wilayah -->
+                <div>
+                    <span class="px-3 text-[10px] font-bold uppercase tracking-wider text-[#667085] block mb-2">
+                        Data Master
+                    </span>
+                    <ul class="space-y-1 text-xs font-semibold">
+                        <li>
+                            <a href="{{ route('admin.pemetaan.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[#344054] hover:text-[#00629B] hover:bg-[#EBF5FB] transition">
+                                <i class="fa-solid fa-map-location-dot w-4 text-center text-[#00629B]"></i>
+                                <span>Peta GIS Pemetaan</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('admin.desa.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[#344054] hover:text-[#00629B] hover:bg-[#EBF5FB] transition">
+                                <i class="fa-solid fa-building-columns w-4 text-center text-[#00629B]"></i>
+                                <span>Data Acuan Desa</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+
+        <!-- 3. Sidebar Footer: Profil Petugas BPBD -->
+        <div class="m-3 p-3.5 bg-[#F8FAFC] border border-[#E4E7EC] rounded-xl">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-[#00629B] text-white flex items-center justify-center font-bold text-xs shadow-xs">
+                    BP
+                </div>
+                <div class="overflow-hidden">
+                    <p class="text-xs font-bold text-[#101828] truncate">Petugas Verifikator</p>
+                    <p class="text-[10px] text-[#667085] truncate">admin@bpbd.purbalinggakab.go.id</p>
+                </div>
+            </div>
+            <div class="mt-2.5 pt-2 border-t border-[#EAECF0] flex items-center justify-between text-[10px] text-[#667085]">
+                <span class="flex items-center gap-1.5 font-medium text-emerald-700">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Online
+                </span>
+                
+                <!-- Tombol Logout -->
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="text-rose-600 hover:text-rose-800 font-semibold flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i> Keluar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <div class="flex-1 flex flex-col min-h-screen overflow-x-hidden">
+
+        <!-- Top Header Bar (Dengan Button Back Ke Dashboard & Ke Antrean) -->
+        <header class="bg-white/95 backdrop-blur-md border-b border-[#EAECF0] px-4 sm:px-6 py-3.5 sticky top-0 z-10 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <nav class="text-xs text-[#667085] mb-0.5 flex items-center gap-1.5 font-medium">
+                    <a href="{{ route('verifikasi.index') }}" class="hover:underline flex items-center gap-1 text-[#00629B] font-bold">
+                        <i class="fa-solid fa-arrow-left text-[10px]"></i> Antrean Verifikasi
+                    </a>
+                    <span class="text-[#D0D5DD]">/</span>
+                    <span class="text-[#101828] font-semibold font-mono">{{ $permohonan->nomor_tiket }}</span>
+>>>>>>> main
                 </nav>
             </div>
         </aside>
@@ -427,11 +492,21 @@
                                     </div>
                                     <p class="text-[11px] text-[#667085]">Dokumen surat keterangan resmi yang telah ditandatangani dan dicap stempel desa.</p>
                                 </div>
+                                @php
+                                    $suratPath = $permohonan->surat_kades;
+                                    $suratIsUrl = $suratPath && \Illuminate\Support\Str::startsWith($suratPath, ['http://', 'https://']);
+                                    $suratExists = $suratPath && !$suratIsUrl && \Illuminate\Support\Facades\Storage::disk('public')->exists($suratPath);
+                                    $suratUrl = $suratIsUrl ? $suratPath : ($suratExists ? \Illuminate\Support\Facades\Storage::url($suratPath) : null);
+                                @endphp
                                 <div class="mt-4 pt-3 border-t border-[#EAECF0] flex items-center justify-between">
-                                    <span class="text-[10px] text-[#667085] font-mono">{{ $permohonan->surat_kades ?? 'surat_resmi.pdf' }}</span>
-                                    <span class="px-2.5 py-1 bg-white border border-[#D0D5DD] rounded text-xs font-semibold text-[#344054] hover:bg-[#F2F4F7] cursor-pointer shadow-xs">
-                                        <i class="fa-solid fa-eye mr-1 text-[#00629B]"></i> Periksa Surat
-                                    </span>
+                                    <span class="text-[10px] text-[#667085] font-mono truncate max-w-[150px]">{{ $suratPath ? basename($suratPath) : 'Belum diunggah' }}</span>
+                                    @if($suratUrl)
+                                        <a href="{{ $suratUrl }}" target="_blank" class="px-2.5 py-1 bg-white border border-[#D0D5DD] rounded text-xs font-semibold text-[#344054] hover:bg-[#F2F4F7] shadow-xs">
+                                            <i class="fa-solid fa-eye mr-1 text-[#00629B]"></i> Periksa Surat
+                                        </a>
+                                    @else
+                                        <span class="text-xs text-[#667085]">Belum diunggah</span>
+                                    @endif
                                 </div>
                             </div>
 
@@ -538,10 +613,10 @@
                         <div class="flex items-center justify-between mb-4">
                             <div>
                                 <span class="text-xs uppercase font-bold tracking-wider text-[#BAE3F5] block">Hasil Penilaian SPK</span>
-                                <span class="text-[10px] text-cyan-200 font-medium"><i class="fa-solid fa-circle-check mr-1"></i>Lolos Skrining F-02 (&ge; 40.00)</span>
+                                <span class="text-[10px] text-cyan-200 font-medium"><i class="fa-solid fa-circle-check mr-1"></i>Lolos Skrining F-02 (&ge; 30.00)</span>
                             </div>
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold {{ $permohonan->skor_ahp_saw >= 70 ? 'bg-[#B42318] text-white' : ($permohonan->skor_ahp_saw >= 40 ? 'bg-[#FEDF89] text-[#B54708]' : 'bg-[#A6F4C5] text-[#027A48]') }}">
-                                {{ $permohonan->skor_ahp_saw >= 70 ? 'KRITIS' : ($permohonan->skor_ahp_saw >= 40 ? 'WASPADA' : 'AMAN') }}
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold {{ $permohonan->skor_ahp_saw >= 60 ? 'bg-[#B42318] text-white' : ($permohonan->skor_ahp_saw >= 30 ? 'bg-[#FEDF89] text-[#B54708]' : 'bg-[#A6F4C5] text-[#027A48]') }}">
+                                {{ $permohonan->skor_ahp_saw >= 60 ? 'KRITIS' : ($permohonan->skor_ahp_saw >= 30 ? 'WASPADA' : 'AMAN') }}
                             </span>
                         </div>
 
@@ -598,10 +673,10 @@
 
                         <div class="mt-5 p-3 rounded-xl bg-white/10 border border-white/15 text-xs text-slate-200">
                             <i class="fa-solid fa-lightbulb text-amber-300 mr-1.5"></i>
-                            @if($permohonan->skor_ahp_saw >= 70)
-                                <strong>Rekomendasi SPK (70 - 100):</strong> Segera disetujui untuk alokasi pengiriman truk tangki darurat (KRITIS).
+                            @if($permohonan->skor_ahp_saw >= 60)
+                                <strong>Rekomendasi SPK (60 - 100):</strong> Segera disetujui untuk alokasi pengiriman truk tangki darurat (KRITIS).
                             @else
-                                <strong>Rekomendasi SPK (40 - 69.99):</strong> Dijadwalkan untuk pengiriman tahap kedua setelah telaah berkas (WASPADA).
+                                <strong>Rekomendasi SPK (30 - 59.99):</strong> Dijadwalkan untuk pengiriman tahap kedua setelah telaah berkas (WASPADA).
                             @endif
                         </div>
                     </div>

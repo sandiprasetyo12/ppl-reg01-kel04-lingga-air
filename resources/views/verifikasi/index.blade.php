@@ -258,6 +258,145 @@
                 </div>
             </div>
 
+<<<<<<< HEAD
+=======
+            <!-- 2. Navigation Links -->
+            <nav class="p-4 space-y-6">
+                <!-- Group 1: Menu Operasional BPBD -->
+                <div>
+                    <span class="px-3 text-[10px] font-bold uppercase tracking-wider text-[#667085] block mb-2">
+                        Menu Utama BPBD
+                    </span>
+                    <ul class="space-y-1 text-xs font-semibold">
+                        <li>
+                            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[#344054] hover:text-[#00629B] hover:bg-[#EBF5FB] transition">
+                                <i class="fa-solid fa-chart-pie w-4 text-center text-[#00629B]"></i>
+                                <span>Dashboard Statistik</span>
+                            </a>
+                        </li>
+                        <li>
+                            <!-- Active Menu Fitur 4 (Verifikasi Pengajuan) -->
+                            <a href="{{ route('verifikasi.index') }}" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#00629B] text-white shadow-xs font-bold transition">
+                                <div class="flex items-center gap-3">
+                                    <i class="fa-solid fa-clipboard-check w-4 text-center text-white"></i>
+                                    <span>Verifikasi Pengajuan</span>
+                                </div>
+                                <span class="bg-white/20 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                                    {{ $ringkasan['menunggu_verifikasi'] ?? 0 }}
+                                </span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[#475467] hover:text-[#00629B] hover:bg-[#EBF5FB] transition">
+                                <i class="fa-solid fa-truck-droplet w-4 text-center text-[#667085]"></i>
+                                <span>Penugasan Armada</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[#475467] hover:text-[#00629B] hover:bg-[#EBF5FB] transition">
+                                <i class="fa-solid fa-map-location-dot w-4 text-center text-[#667085]"></i>
+                                <span>Peta Sebaran (GIS)</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('laporan.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[#475467] hover:text-[#00629B] hover:bg-[#EBF5FB] transition">
+                                <i class="fa-solid fa-file-invoice w-4 text-center text-[#667085]"></i>
+                                <span>Laporan Penyaluran</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Group 2: Master Data Wilayah -->
+                <div>
+                    <span class="px-3 text-[10px] font-bold uppercase tracking-wider text-[#667085] block mb-2">
+                        Data Master
+                    </span>
+                    <ul class="space-y-1 text-xs font-semibold">
+                        <li>
+                            <a href="{{ route('admin.pemetaan.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[#344054] hover:text-[#00629B] hover:bg-[#EBF5FB] transition">
+                                <i class="fa-solid fa-map-location-dot w-4 text-center text-[#00629B]"></i>
+                                <span>Peta GIS Pemetaan</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('admin.desa.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[#344054] hover:text-[#00629B] hover:bg-[#EBF5FB] transition">
+                                <i class="fa-solid fa-building-columns w-4 text-center text-[#00629B]"></i>
+                                <span>Data Acuan Desa</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+
+        <!-- 3. Sidebar Footer: Profil Petugas BPBD -->
+        <div class="m-3 p-3.5 bg-[#F8FAFC] border border-[#E4E7EC] rounded-xl">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-[#00629B] text-white flex items-center justify-center font-bold text-xs shadow-xs">
+                    BP
+                </div>
+                <div class="overflow-hidden">
+                    <p class="text-xs font-bold text-[#101828] truncate">Petugas Verifikator</p>
+                    <p class="text-[10px] text-[#667085] truncate">admin@bpbd.purbalinggakab.go.id</p>
+                </div>
+            </div>
+            <div class="mt-2.5 pt-2 border-t border-[#EAECF0] flex items-center justify-between text-[10px] text-[#667085]">
+                <span class="flex items-center gap-1.5 font-medium text-emerald-700">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Online
+                </span>
+                
+                <!-- Tombol Logout -->
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="text-rose-600 hover:text-rose-800 font-semibold flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i> Keluar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <div class="flex-1 flex flex-col min-h-screen overflow-x-hidden">
+
+        <!-- Top Header Bar (Dengan Button Back Ke Dashboard) -->
+        <header class="bg-white/95 backdrop-blur-md border-b border-[#EAECF0] px-4 sm:px-6 py-3.5 sticky top-0 z-10 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <h1 class="text-lg sm:text-xl font-extrabold text-[#101828] tracking-tight">Antrean Verifikasi Permohonan Air Bersih</h1>
+                <p class="text-xs text-[#475467] mt-0.5">Penetapan prioritas bantuan air bersih darurat Kabupaten Purbalingga</p>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+                <!-- Tombol Back ke Dashboard -->
+                <a 
+                    href="{{ route('admin.dashboard') }}" 
+                    class="px-3 py-1.5 bg-white text-[#344054] hover:bg-[#F2F4F7] hover:text-[#101828] border border-[#D0D5DD] rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-xs"
+                    title="Kembali ke Dashboard Utama BPBD"
+                >
+                    <i class="fa-solid fa-arrow-left text-[#00629B]"></i>
+                    <span>Kembali ke Dashboard</span>
+                </a>
+
+                <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#EBF5FB] text-[#00629B] border border-[#BAE3F5]">
+                    <i class="fa-regular fa-calendar text-[#00629B]"></i>
+                    {{ now()->translatedFormat('l, d F Y') }}
+                </span>
+
+                <a 
+                    href="{{ route('verifikasi.index') }}" 
+                    class="px-3.5 py-1.5 bg-[#00629B] text-white hover:bg-[#004F7D] rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-xs"
+                >
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span>Refresh</span>
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Body Content -->
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
+
+>>>>>>> main
             <!-- Flash Message Alerts -->
             @if(session('success'))
                 <div class="p-4 rounded-xl bg-[#ECFDF3] border border-[#A6F4C5] text-[#027A48] flex items-start gap-3 shadow-xs animate-fade-in">
@@ -376,15 +515,16 @@
                         <div class="flex flex-wrap items-center gap-2 text-xs">
                             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#FEF3F2] text-[#B42318] border border-[#FECDCA] font-bold">
                                 <span class="w-2 h-2 rounded-full bg-[#B42318]"></span>
-                                Kritis (&ge; 70.00)
+                                Kritis (&ge; 60.00)
                             </span>
                             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#FFFAEB] text-[#B54708] border border-[#FEDF89] font-bold">
                                 <span class="w-2 h-2 rounded-full bg-[#B54708]"></span>
-                                Waspada (40.00 – 69.99)
+                                Waspada (30.00 - 59.99)
                             </span>
                             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#ECFDF3] text-[#027A48] border border-[#A6F4C5] font-semibold">
                                 <span class="w-2 h-2 rounded-full bg-[#027A48]"></span>
-                                Aman (&lt; 40.00)
+                                Aman (&lt; 30.00)
+                            </span>
                             </span>
                         </div>
                     </div>
@@ -489,7 +629,7 @@
                                     <!-- Skor AHP-SAW (PBI-010) -->
                                     <td class="px-4 py-4 text-center">
                                         <div class="inline-block">
-                                            <span class="text-base font-extrabold {{ $item->skor_ahp_saw >= 70 ? 'text-[#B42318]' : ($item->skor_ahp_saw >= 40 ? 'text-[#B54708]' : 'text-[#027A48]') }}">
+                                            <span class="text-base font-extrabold {{ $item->skor_ahp_saw >= 60 ? 'text-[#B42318]' : ($item->skor_ahp_saw >= 30 ? 'text-[#B54708]' : 'text-[#027A48]') }}">
                                                 {{ number_format($item->skor_ahp_saw, 2) }}
                                             </span>
                                             <span class="text-[10px] text-[#667085] block">/ 100</span>
@@ -498,13 +638,14 @@
 
                                     <!-- Kategori Kelayakan -->
                                     <td class="px-4 py-4 text-center">
-                                        @if($item->skor_ahp_saw >= 70)
+                                        @if($item->skor_ahp_saw >= 60)
                                             <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-[#FEF3F2] text-[#B42318] border border-[#FECDCA]">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-[#B42318] mr-1.5 animate-pulse"></span> Kritis
                                             </span>
-                                        @elseif($item->skor_ahp_saw >= 40)
+                                        @elseif($item->skor_ahp_saw >= 30)
                                             <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-[#FFFAEB] text-[#B54708] border border-[#FEDF89]">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-[#B54708] mr-1.5"></span> Waspada
+                                            </span>
                                             </span>
                                         @else
                                             <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-[#ECFDF3] text-[#027A48] border border-[#A6F4C5]">
