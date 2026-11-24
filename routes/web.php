@@ -67,15 +67,13 @@ Route::middleware('auth')->prefix('onboarding')->name('onboarding.')->group(func
     Route::post('/profile/penyalur', [OnboardingController::class, 'storeProfilePenyalur'])->name('profile.penyalur');
 });
 
-<<<<<<< HEAD
 // Route Dashboard & Fitur Peran Desa (F-01 & F-02)
-=======
 // Fitur F-03: Pengajuan Bantuan Air Bersih (Publik / Alur Integrasi Cek Kelayakan)
 Route::get('/pengajuan', [PengajuanController::class, 'index'])->name('pengajuan.index');
 Route::get('/pengajuan/create', [PengajuanController::class, 'create'])->name('pengajuan.create');
 
 // Route Dashboard & Fitur Peran Desa (F-01, F-02, & F-03)
->>>>>>> main
+
 Route::middleware(['auth', 'onboarding', 'role:desa'])->group(function () {
     Route::prefix('desa')->name('desa.')->group(function () {
         Route::get('/dashboard', function () {
@@ -86,8 +84,6 @@ Route::middleware(['auth', 'onboarding', 'role:desa'])->group(function () {
     // Fitur F-02: Cek Kelayakan Mandiri (AHP - SAW)
     Route::get('/cek-kelayakan', [CekKelayakanController::class, 'index'])->name('cek-kelayakan.index');
     Route::post('/cek-kelayakan', [CekKelayakanController::class, 'calculate'])->name('cek-kelayakan.calculate');
-<<<<<<< HEAD
-=======
 
     // Fitur F-03: Kelola Pengajuan Bantuan Air Bersih Desa (Tindakan Terproteksi Akun Desa)
     Route::post('/pengajuan', [PengajuanController::class, 'store'])->name('pengajuan.store');
@@ -98,7 +94,6 @@ Route::middleware(['auth', 'onboarding', 'role:desa'])->group(function () {
     Route::delete('/pengajuan/{pengajuan}', [PengajuanController::class, 'destroy'])->name('pengajuan.destroy');
     Route::post('/pengajuan/{pengajuan}/kirim', [PengajuanController::class, 'submit'])->name('pengajuan.submit');
     Route::delete('/berkas/{berkas}', [PengajuanController::class, 'destroyBerkas'])->name('berkas.destroy');
->>>>>>> main
 });
 
 // Fitur F-03: Pengajuan Bantuan Air Bersih Desa
