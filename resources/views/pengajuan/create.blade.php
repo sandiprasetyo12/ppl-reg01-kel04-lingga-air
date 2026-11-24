@@ -103,7 +103,7 @@
             
             <div class="flex items-center justify-between border-b border-slate-100 pb-4">
                 <div class="flex items-center gap-2">
-                    <span class="text-lg leading-none" style="color: #619DC6;">▤</span>
+                    <span class="text-lg leading-none" style="color: #00629B;">▤</span>
                     <h2 class="text-base font-bold text-slate-900 m-0">Informasi Pengajuan</h2>
                 </div>
                 <span class="text-xs font-semibold px-3 py-1 rounded-full border border-sky-200 bg-sky-50 text-sky-800 flex items-center gap-1.5">

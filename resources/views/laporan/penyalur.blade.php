@@ -37,6 +37,14 @@
         <!-- Tombol Aksi Ekspor (PBI-024) -->
         <div class="flex flex-wrap items-center gap-2.5 self-start md:self-center">
             <a 
+                href="{{ route('penyalur.dashboard') }}" 
+                class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-[#344054] bg-white border border-[#D0D5DD] rounded-xl hover:bg-[#F8FAFC] hover:text-[#00629B] transition shadow-xs"
+                title="Kembali ke Dashboard Utama Penyalur"
+            >
+                <i class="fa-solid fa-house text-xs text-[#00629B]"></i>
+                <span>Dashboard</span>
+            </a>
+            <a 
                 href="{{ route('penyalur.laporan.export', array_merge(request()->query(), ['format' => 'excel'])) }}" 
                 class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-[#027A48] bg-[#ECFDF3] border border-[#A6F4C5] rounded-xl hover:bg-emerald-100 transition shadow-xs"
                 title="Unduh laporan Excel armada Anda"

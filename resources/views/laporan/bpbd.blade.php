@@ -67,138 +67,206 @@
         }
     </style>
 </head>
-<body class="bg-[#F8FAFC] text-[#101828] min-h-screen antialiased flex flex-col lg:flex-row font-sans">
+<body class="bg-[#F8FAFC] text-[#101828] min-h-screen antialiased flex flex-col font-sans">
 
-    <!-- ==================== SIDEBAR KIRI (ADMIN BPBD) ==================== -->
-    <aside class="w-full lg:w-64 bg-white text-[#101828] flex flex-col justify-between shrink-0 border-r border-[#EAECF0] z-20 shadow-xs">
-        <div>
-            <!-- 1. Logo & Brand Header -->
-            <div class="p-5 border-b border-[#EAECF0]">
-                <a href="{{ url('/') }}" class="flex items-center gap-2 block">
-                    <img 
-                        src="{{ asset('images/logo-lingga.png') }}" 
-                        alt="Lingga Air" 
-                        class="h-12 sm:h-14 w-auto max-w-[190px] object-contain" 
-                        onerror="this.onerror=null; this.src='https://placehold.co/180x60/00629B/FFFFFF?text=Lingga+Air';"
-                    >
-                </a>
-                <div class="mt-2.5">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#EBF5FB] text-[#00629B] border border-[#BAE3F5]">
-                        <span class="w-1.5 h-1.5 rounded-full bg-[#00629B] animate-pulse"></span>
-                        Portal Verifikator BPBD
-                    </span>
-                </div>
-            </div>
-
-            <!-- 2. Navigation Links -->
-            <nav class="p-4 space-y-6">
-                <!-- Group 1: Menu Operasional BPBD -->
-                <div>
-                    <span class="px-3 text-[10px] font-bold uppercase tracking-wider text-[#667085] block mb-2">
-                        Menu Utama BPBD
-                    </span>
-                    <ul class="space-y-1 text-xs font-semibold">
-                        <li>
-                            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[#344054] hover:text-[#00629B] hover:bg-[#EBF5FB] transition">
-                                <i class="fa-solid fa-chart-pie w-4 text-center text-[#00629B]"></i>
-                                <span>Dashboard Statistik</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('verifikasi.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[#344054] hover:text-[#00629B] hover:bg-[#EBF5FB] transition">
-                                <i class="fa-solid fa-clipboard-check w-4 text-center text-[#00629B]"></i>
-                                <span>Verifikasi Pengajuan</span>
-                            </a>
-                        </li>
-                        <li>
-                            <!-- Active Menu Fitur F-08: Laporan Penyaluran -->
-                            <a href="{{ route('laporan.index') }}" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#00629B] text-white shadow-xs font-bold transition">
-                                <div class="flex items-center gap-3">
-                                    <i class="fa-solid fa-file-invoice w-4 text-center text-white"></i>
-                                    <span>Laporan Penyaluran</span>
-                                </div>
-                                <span class="bg-white/20 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
-                                    {{ $ringkasan['total_semua'] ?? 0 }}
-                                </span>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- Group 2: Master Data Wilayah -->
-                <div>
-                    <span class="px-3 text-[10px] font-bold uppercase tracking-wider text-[#667085] block mb-2">
-                        Data Master
-                    </span>
-                    <ul class="space-y-1 text-xs font-semibold">
-                        <li>
-                            <a href="{{ route('admin.desa.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[#344054] hover:text-[#00629B] hover:bg-[#EBF5FB] transition">
-                                <i class="fa-solid fa-building-columns w-4 text-center text-[#00629B]"></i>
-                                <span>Data Acuan Desa</span>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </nav>
+    <!-- ========================================================= -->
+    <!-- 1. TOP BAR NAVIGASI (PUTIH BERSIH PERSIS WELCOME BLADE)   -->
+    <!-- ========================================================= -->
+    <header class="bg-white sticky top-0 z-40 border-b border-[#EAECF0] shadow-xs px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
+        <!-- Sisi Kiri: Logo Lingga Air (Persis Welcome Blade) -->
+        <div class="flex items-center">
+            <a href="{{ url('/') }}" class="flex items-center group py-1">
+                <img 
+                    src="{{ asset('images/logo-lingga.png') }}" 
+                    alt="Lingga Air" 
+                    class="h-11 sm:h-14 w-auto object-contain transition-transform group-hover:scale-105" 
+                    onerror="this.onerror=null; this.src='https://placehold.co/180x60/00629B/FFFFFF?text=Lingga+Air';"
+                >
+            </a>
         </div>
 
-        <!-- 3. Sidebar Footer: Profil Petugas BPBD -->
-        <div class="m-3 p-3.5 bg-[#F8FAFC] border border-[#E4E7EC] rounded-xl">
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-full bg-[#00629B] text-white flex items-center justify-center font-bold text-xs shadow-xs">
-                    {{ strtoupper(substr(auth()->user()->username ?? 'BP', 0, 2)) }}
+        <!-- Sisi Tengah: Search Bar Melengkung dengan Shortcut Badge -->
+        <div class="hidden md:flex items-center flex-1 max-w-md mx-8">
+            <div class="relative w-full">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                    <i class="fa-solid fa-magnifying-glass text-xs"></i>
                 </div>
-                <div class="overflow-hidden">
-                    <p class="text-xs font-bold text-[#101828] truncate">{{ auth()->user()->username ?? 'Petugas BPBD' }}</p>
-                    <p class="text-[10px] text-[#667085]">BPBD Purbalingga</p>
+                <input 
+                    type="text" 
+                    placeholder="Cari pengajuan, desa, atau bantuan..." 
+                    class="w-full pl-9 pr-10 py-2 bg-[#F8FAFC] text-slate-800 placeholder-slate-400 text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00629B] border border-[#D0D5DD] transition shadow-xs"
+                >
+                <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none">
+                    <kbd class="px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 bg-white border border-slate-300 rounded-md">/</kbd>
                 </div>
             </div>
-            <form method="POST" action="{{ route('logout') }}" class="mt-3">
-                @csrf
-                <button type="submit" class="w-full flex items-center justify-center gap-2 py-2 px-3 text-[11px] font-semibold text-[#B42318] bg-[#FEF3F2] border border-[#FECDCA] rounded-lg hover:bg-red-100 transition">
-                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
-                    Keluar Sesi
+        </div>
+
+        <!-- Sisi Kanan: Lonceng Notifikasi & Profil Dropdown -->
+        <div class="flex items-center gap-4">
+            <!-- Icon Lonceng Notifikasi -->
+            <button type="button" class="relative p-2 text-[#475467] hover:text-[#101828] transition rounded-xl hover:bg-slate-100 cursor-pointer">
+                <i class="fa-regular fa-bell text-base"></i>
+                <span class="absolute top-1.5 right-1.5 w-4 h-4 bg-rose-500 text-white rounded-full text-[9px] font-bold flex items-center justify-center border-2 border-white">
+                    {{ $ringkasan['total_semua'] ?? 10 }}
+                </span>
+            </button>
+
+            <!-- Profil User Dropdown -->
+            <div class="relative" id="user-dropdown-container">
+                <button 
+                    type="button" 
+                    onclick="toggleUserDropdown()" 
+                    class="flex items-center gap-3 p-1.5 rounded-xl hover:bg-slate-100 transition cursor-pointer text-left"
+                >
+                    <div class="w-9 h-9 rounded-full bg-[#00629B] text-white flex items-center justify-center font-extrabold text-xs shrink-0 shadow-xs">
+                        {{ strtoupper(substr(auth()->user()->username ?? 'BP', 0, 2)) }}
+                    </div>
+                    <div class="hidden sm:block leading-tight">
+                        <span class="block text-xs font-bold text-[#101828] max-w-[130px] truncate">{{ auth()->user()->username ?? 'BPBD' }}</span>
+                        <span class="block text-[10px] text-[#667085]">Petugas Verifikator</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down text-[10px] text-[#667085]"></i>
                 </button>
-            </form>
-        </div>
-    </aside>
 
-    <!-- ==================== KONTEN UTAMA (BPBD REKAP PENYALURAN) ==================== -->
-    <main class="flex-1 flex flex-col min-w-0 overflow-y-auto">
-        <!-- Topbar Sederhana -->
-        <div class="bg-white border-b border-[#EAECF0] px-6 py-4 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-10 shadow-xs">
-            <div>
-                <nav class="flex items-center gap-2 text-xs text-[#667085] mb-1">
-                    <span>Portal BPBD</span>
-                    <i class="fa-solid fa-chevron-right text-[9px]"></i>
-                    <span class="text-[#00629B] font-semibold">Laporan & Rekapitulasi</span>
+                <!-- Menu Dropdown Pop-up: Khusus Keluar / Logout -->
+                <div id="user-dropdown-menu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-xl border border-slate-100 py-1.5 text-xs z-50 text-slate-700 animate-in fade-in zoom-in-95 duration-150">
+                    <div class="px-4 py-2 border-b border-slate-100">
+                        <p class="font-bold text-slate-900 truncate">{{ auth()->user()->username ?? 'Petugas BPBD' }}</p>
+                        <p class="text-[10px] text-slate-500">BPBD Purbalingga</p>
+                    </div>
+                    <form method="POST" action="{{ route('logout') }}" class="m-0">
+                        @csrf
+                        <button type="submit" class="w-full flex items-center gap-2.5 px-4 py-2.5 text-rose-600 hover:bg-rose-50 transition text-left cursor-pointer font-bold">
+                            <i class="fa-solid fa-arrow-right-from-bracket w-4 text-rose-500"></i>
+                            <span>Keluar</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- 2. CONTAINER UTAMA: SIDEBAR KIRI + KONTEN                 -->
+    <!-- ========================================================= -->
+    <div class="flex-1 flex flex-col md:flex-row min-h-[calc(100vh-64px)]">
+
+        <!-- ==================== SIDEBAR KIRI (ADMIN BPBD) ==================== -->
+        <aside class="w-full md:w-64 bg-white border-r border-[#EAECF0] p-4 flex flex-col justify-between shrink-0">
+            <div class="space-y-4">
+                <!-- Card Identitas Unit (Persis Kotak 'Desa Sukamaju' di Gambar 2) -->
+                <div class="p-3.5 bg-[#F8FAFC] border border-[#EAECF0] rounded-2xl flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-[#EBF5FB] text-[#00629B] flex items-center justify-center font-bold text-base shrink-0 border border-[#BAE3F5]">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div class="overflow-hidden">
+                        <h2 class="text-xs font-bold text-[#101828] truncate">BPBD Purbalingga</h2>
+                        <p class="text-[10px] text-[#667085] truncate">Verifikator Bantuan Air</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Links -->
+                <nav class="space-y-6 pt-1">
+                    <!-- Group 1: Menu Operasional BPBD -->
+                    <div>
+                        <span class="px-3 text-[10px] font-bold uppercase tracking-wider text-[#667085] block mb-2">
+                            Menu Utama BPBD
+                        </span>
+                        <ul class="space-y-1 text-xs font-semibold">
+                            <li>
+                                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[#344054] hover:text-[#00629B] hover:bg-[#EBF5FB] transition">
+                                    <i class="fa-solid fa-chart-pie w-4 text-center text-[#00629B]"></i>
+                                    <span>Dashboard Statistik</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('verifikasi.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[#344054] hover:text-[#00629B] hover:bg-[#EBF5FB] transition">
+                                    <i class="fa-solid fa-clipboard-check w-4 text-center text-[#00629B]"></i>
+                                    <span>Verifikasi Pengajuan</span>
+                                </a>
+                            </li>
+                            <li>
+                                <!-- Active Menu Fitur F-08: Laporan Penyaluran -->
+                                <a href="{{ route('laporan.index') }}" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#00629B] text-white shadow-xs font-bold transition">
+                                    <div class="flex items-center gap-3">
+                                        <i class="fa-solid fa-file-invoice w-4 text-center text-white"></i>
+                                        <span>Laporan Penyaluran</span>
+                                    </div>
+                                    <span class="bg-white/20 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                                        {{ $ringkasan['total_semua'] ?? 0 }}
+                                    </span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Group 2: Master Data Wilayah -->
+                    <div>
+                        <span class="px-3 text-[10px] font-bold uppercase tracking-wider text-[#667085] block mb-2">
+                            Data Master
+                        </span>
+                        <ul class="space-y-1 text-xs font-semibold">
+                            <li>
+                                <a href="{{ route('admin.desa.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[#344054] hover:text-[#00629B] hover:bg-[#EBF5FB] transition">
+                                    <i class="fa-solid fa-building-columns w-4 text-center text-[#00629B]"></i>
+                                    <span>Data Acuan Desa</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
                 </nav>
-                <h1 class="text-xl font-bold text-[#101828]">Rekap Penyaluran Air Bersih</h1>
             </div>
+        </aside>
 
-            <!-- Tombol Aksi Ekspor (PBI-024) -->
-            <div class="flex items-center gap-2.5">
-                <a 
-                    href="{{ route('laporan.export', array_merge(request()->query(), ['format' => 'excel'])) }}" 
-                    class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-[#027A48] bg-[#ECFDF3] border border-[#A6F4C5] rounded-xl hover:bg-emerald-100 transition shadow-xs"
-                    title="Unduh berkas Excel sesuai filter aktif"
-                >
-                    <i class="fa-solid fa-file-excel text-sm"></i>
-                    <span>Ekspor Excel (.xls)</span>
-                </a>
-                <a 
-                    href="{{ route('laporan.export', array_merge(request()->query(), ['format' => 'pdf'])) }}" 
-                    target="_blank"
-                    class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-white bg-[#00629B] hover:bg-[#004F7D] rounded-xl transition shadow-xs"
-                    title="Cetak atau simpan Laporan Resmi PDF"
-                >
-                    <i class="fa-solid fa-file-pdf text-sm"></i>
-                    <span>Ekspor PDF Resmi</span>
-                </a>
+        <!-- ==================== MAIN CONTENT WRAPPER ==================== -->
+        <div class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+            <main class="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl w-full mx-auto">
+            <!-- Header Halaman & Breadcrumb (Persis Selaras dengan Verifikasi) -->
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+                <div>
+                    <div class="flex items-center gap-2 text-xs text-[#00629B] font-medium mb-1">
+                        <span>Portal BPBD</span>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+                        <span class="text-[#004F7D] font-semibold">Laporan & Rekapitulasi</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-bold text-[#101828]">Rekap Penyaluran Air Bersih</h1>
+                    <p class="text-xs text-[#475467] mt-0.5">Laporan dan evaluasi pemerataan distribusi air bersih darurat Kabupaten Purbalingga</p>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap sm:flex-nowrap shrink-0">
+                    <!-- Tombol 1: Back ke Dashboard -->
+                    <a 
+                        href="{{ route('admin.dashboard') }}" 
+                        class="px-3.5 py-2 bg-white text-[#344054] hover:bg-[#F2F4F7] hover:text-[#101828] border border-[#D0D5DD] rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs whitespace-nowrap"
+                        title="Kembali ke Dashboard Utama BPBD"
+                    >
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Kembali ke Dashboard</span>
+                    </a>
+
+                    <!-- Tombol 2: Ekspor Excel -->
+                    <a 
+                        href="{{ route('laporan.export', array_merge(request()->query(), ['format' => 'excel'])) }}" 
+                        class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition flex items-center gap-1.5 whitespace-nowrap"
+                        title="Unduh berkas Excel sesuai filter aktif"
+                    >
+                        <i class="fa-solid fa-file-excel"></i>
+                        <span>Ekspor Excel (.xls)</span>
+                    </a>
+
+                    <!-- Tombol 3: Ekspor PDF Resmi -->
+                    <a 
+                        href="{{ route('laporan.export', array_merge(request()->query(), ['format' => 'pdf'])) }}" 
+                        target="_blank"
+                        class="px-3.5 py-2 bg-[#00629B] text-white hover:bg-[#004F7D] rounded-xl text-xs font-bold shadow-xs transition flex items-center gap-1.5 whitespace-nowrap"
+                        title="Cetak atau simpan Laporan Resmi PDF"
+                    >
+                        <i class="fa-solid fa-file-pdf"></i>
+                        <span>Ekspor PDF Resmi</span>
+                    </a>
+                </div>
             </div>
-        </div>
-
-        <div class="p-6 space-y-6">
 
             <!-- 1. KPI SUMMARY CARDS (EVALUASI PEMERATAAN PENYALURAN) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -487,7 +555,7 @@
                                             @endif
                                             @if($item->foto_bukti)
                                                 <a href="{{ $item->foto_bukti }}" target="_blank" class="inline-flex items-center gap-1 text-[10px] font-semibold text-[#00629B] hover:underline mt-0.5">
-                                                    <i class="fa-solid fa-image"></i> Lihat Foto BAST
+                                                    <i class="fa-solid fa-image"></i> Lihat Bukti Penyaluran
                                                 </a>
                                             @endif
                                         </td>
@@ -528,9 +596,34 @@
                     </div>
                 @endif
             </div>
+                        </main>
 
+            <!-- Footer -->
+            <footer class="py-3 border-t border-[#EAECF0] text-center text-[10.5px] text-[#667085] bg-white mt-auto">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-1">
+                    <p>BPBD Kabupaten Purbalingga &middot; Sistem Informasi Pendukung Keputusan Distribusi Air Bersih Darurat</p>
+                    <p>&copy; {{ date('Y') }} Lingga Air &middot; Proyek Perangkat Lunak Kelompok 4</p>
+                </div>
+            </footer>
         </div>
-    </main>
+    </div>
 
+    <!-- JavaScript untuk Dropdown Profil User -->
+    <script>
+        function toggleUserDropdown() {
+            const menu = document.getElementById('user-dropdown-menu');
+            if (menu) {
+                menu.classList.toggle('hidden');
+            }
+        }
+
+        document.addEventListener('click', function(e) {
+            const container = document.getElementById('user-dropdown-container');
+            const menu = document.getElementById('user-dropdown-menu');
+            if (container && menu && !container.contains(e.target)) {
+                menu.classList.add('hidden');
+            }
+        });
+    </script>
 </body>
 </html>

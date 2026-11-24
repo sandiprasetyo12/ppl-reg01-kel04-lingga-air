@@ -22,11 +22,17 @@ class Penyaluran extends Model
         'jumlah_tangki' => 'integer',
     ];
 
+    protected static bool $isSeeding = false;
+
     /**
      * Memastikan tabel penyalurans tersedia secara otomatis dan terisi data awal jika kosong
      */
     public static function ensureTableExists(): void
     {
+        if (static::$isSeeding) {
+            return;
+        }
+
         if (!Schema::hasTable('penyalurans')) {
             Schema::create('penyalurans', function (Blueprint $table) {
                 $table->id();
@@ -49,12 +55,15 @@ class Penyaluran extends Model
             });
         }
 
+        static::$isSeeding = true;
         try {
             if (self::count() === 0) {
                 (new \Database\Seeders\PenyaluranSeeder())->run();
             }
         } catch (\Throwable $e) {
             // Silently fail if dependencies are not yet ready
+        } finally {
+            static::$isSeeding = false;
         }
     }
 

@@ -17,8 +17,6 @@ class PenyaluranSeeder extends Seeder
      */
     public function run(): void
     {
-        Penyaluran::ensureTableExists();
-
         // 1. Akun Mitra Penyalur 1: PMI Kabupaten Purbalingga
         $userPmi = User::firstOrCreate(
             ['username' => 'penyalur_pmi'],
