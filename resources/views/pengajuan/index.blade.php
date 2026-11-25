@@ -179,9 +179,15 @@
                                         </button>
 
                                         <!-- Kirim Draf (PBI-009) -->
-                                        <a href="{{ route('pengajuan.show', $draf->id) }}" class="submit py-1 px-3 min-h-0 text-xs font-bold">
-                                            Kirim →
-                                        </a>
+                                        @if($hasActiveTicket && $activeTicket)
+                                            <button type="button" onclick="openTiketAktifIndexModal()" class="submit py-1 px-3 min-h-0 text-xs font-bold" title="Tiket masih aktif - Menunggu tiket selesai">
+                                                Kirim →
+                                            </button>
+                                        @else
+                                            <a href="{{ route('pengajuan.show', $draf->id) }}" class="submit py-1 px-3 min-h-0 text-xs font-bold">
+                                                Kirim →
+                                            </a>
+                                        @endif
                                     </div>
                                 </td>
                             </tr>
@@ -307,6 +313,73 @@
     </div>
 </div>
 
+@if($hasActiveTicket && $activeTicket)
+<!-- MODAL PERINGATAN TIKET MASIH AKTIF (PADA INDEX) -->
+<div id="modalTiketAktifIndex" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-amber-200 overflow-hidden p-6 space-y-4">
+        <div class="flex items-start gap-3">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0 bg-amber-50 text-amber-700 border border-amber-200">
+                ⚠️
+            </div>
+            <div>
+                <h3 class="text-lg font-bold text-slate-900 m-0">Pengajuan Belum Dapat Dikirim</h3>
+                <p class="text-xs text-amber-800 font-semibold mt-0.5">Desa masih memiliki tiket bantuan air yang sedang aktif</p>
+            </div>
+        </div>
+
+        <div class="bg-amber-50/80 p-4 rounded-xl border border-amber-200 text-xs space-y-3">
+            <p class="text-slate-700 leading-relaxed m-0">
+                Sesuai ketentuan SOP antrean darurat air bersih, satu desa hanya dapat memiliki <strong>1 tiket aktif</strong> dalam satu waktu. Draf ini <strong>belum dapat dikirimkan</strong> karena tiket permohonan desa sebelumnya masih dalam proses penanganan.
+            </p>
+
+            <div class="bg-white p-3 rounded-lg border border-amber-200 space-y-1.5 shadow-2xs">
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-500">Nomor Tiket Aktif:</span>
+                    <span class="font-bold text-[#00629B] font-mono text-sm">{{ $activeTicket->nomor_tiket }}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-500">Status Saat Ini:</span>
+                    @php
+                        $badgeClass = match(strtolower($activeTicket->status)) {
+                            'diajukan' => 'status-waspada',
+                            'dalam telaah' => 'status-waspada',
+                            'disetujui' => 'status-aman',
+                            'dijadwalkan' => 'status-aman',
+                            'revisi' => 'status-kritis',
+                            default => 'status-draf',
+                        };
+                    @endphp
+                    <span class="status-badge {{ $badgeClass }} text-[10px] py-0.5 px-2">
+                        {{ $activeTicket->status }}
+                    </span>
+                </div>
+                @if($activeTicket->tanggal_pengajuan)
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-500">Tanggal Diajukan:</span>
+                    <span class="font-semibold text-slate-700">{{ $activeTicket->tanggal_pengajuan->translatedFormat('d F Y, H:i') }} WIB</span>
+                </div>
+                @endif
+            </div>
+
+            <div class="flex items-start gap-2 text-slate-600 bg-white/70 p-2.5 rounded-lg border border-amber-100">
+                <span class="text-amber-600 font-bold">ℹ</span>
+                <span>Harap tunggu hingga proses tiket aktif selesai disalurkan. Draf ini tetap aman tersimpan dan tombol kirim akan dapat digunakan setelah tiket aktif selesai.</span>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+            <button type="button" onclick="closeTiketAktifIndexModal()" class="reset text-xs py-2 px-4 font-bold">
+                Tutup
+            </button>
+            <a href="{{ route('pengajuan.show', $activeTicket->id) }}" class="submit text-xs py-2 px-4 font-bold inline-flex items-center gap-1.5">
+                <span>Lihat Tiket Aktif</span>
+                <span>→</span>
+            </a>
+        </div>
+    </div>
+</div>
+@endif
+
 @push('scripts')
 <script>
     function confirmDeleteDraf(id, title) {
@@ -317,6 +390,16 @@
 
     function closeHapusModal() {
         document.getElementById('modalHapus').classList.add('hidden');
+    }
+
+    function openTiketAktifIndexModal() {
+        const m = document.getElementById('modalTiketAktifIndex');
+        if (m) m.classList.remove('hidden');
+    }
+
+    function closeTiketAktifIndexModal() {
+        const m = document.getElementById('modalTiketAktifIndex');
+        if (m) m.classList.add('hidden');
     }
 </script>
 @endpush

@@ -57,6 +57,24 @@
         </div>
     </div>
 
+    @if($pengajuan->isDraft() && $hasActiveTicket && $activeTicket)
+        <!-- BANNER PERINGATAN TIKET AKTIF -->
+        <div class="border border-amber-300 bg-amber-50 rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 shadow-xs">
+            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 border border-amber-200 flex items-center justify-center shrink-0 text-base font-bold">
+                ⚠️
+            </div>
+            <div class="text-xs text-amber-950 flex-1">
+                <div class="font-bold text-sm text-amber-950 mb-1">Tiket Bantuan Air Desa Masih Aktif</div>
+                <p class="m-0 leading-relaxed text-amber-900">
+                    Desa Anda saat ini masih memiliki tiket permohonan yang aktif dengan Nomor Tiket <strong>{{ $activeTicket->nomor_tiket }}</strong> (Status: <strong>{{ $activeTicket->status }}</strong>). Berdasarkan aturan antrean darurat, draf ini belum dapat dikirimkan sampai proses tiket aktif tersebut selesai disalurkan oleh petugas.
+                </p>
+            </div>
+            <button type="button" onclick="openKirimModal()" class="text-xs font-bold text-amber-900 bg-amber-200/80 hover:bg-amber-300 px-3.5 py-2 rounded-xl shrink-0 transition">
+                Pelajari Detail
+            </button>
+        </div>
+    @endif
+
     <!-- MAIN GRID DETAIL -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         
@@ -224,10 +242,9 @@
 
                 <div id="detailMap" class="h-44 rounded-xl border border-slate-300 overflow-hidden" style="position: relative; z-index: 1; isolation: isolate;"></div>
             </div>
-            <!-- ========================================================================================================= -->
+           
             <!-- // [DI-HIDE SEMENTARA: AKHIR] BAGIAN TITIK DROP POINT PENGANTARAN TANDON & MINI PETA                         -->
-            <!-- ========================================================================================================= -->
-
+           
             <!-- Kontak Penanggung Jawab -->
             <div class="card p-5 space-y-2 text-xs">
                 <h3 class="font-bold text-slate-800 uppercase tracking-wider text-[11px] m-0">Kontak Penanggung Jawab</h3>
@@ -270,6 +287,72 @@
     </div>
 </div>
 
+@if($hasActiveTicket && $activeTicket)
+<!-- MODAL PERINGATAN TIKET MASIH AKTIF (PBI-009) -->
+<div id="modalKirim" class="fixed inset-0 z-[99999] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-amber-200 overflow-hidden p-6 space-y-4 relative z-[100000]">
+        <div class="flex items-start gap-3">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0 bg-amber-50 text-amber-700 border border-amber-200">
+                ⚠️
+            </div>
+            <div>
+                <h3 class="text-lg font-bold text-slate-900 m-0">Pengajuan Belum Dapat Dikirim</h3>
+                <p class="text-xs text-amber-800 font-semibold mt-0.5">Desa masih memiliki tiket bantuan air yang sedang aktif</p>
+            </div>
+        </div>
+
+        <div class="bg-amber-50/80 p-4 rounded-xl border border-amber-200 text-xs space-y-3">
+            <p class="text-slate-700 leading-relaxed m-0">
+                Sesuai ketentuan SOP antrean darurat air bersih, satu desa hanya dapat memiliki <strong>1 tiket aktif</strong> dalam satu waktu. Draf ini <strong>belum dapat dikirimkan</strong> karena tiket permohonan desa sebelumnya masih dalam proses penanganan.
+            </p>
+
+            <div class="bg-white p-3 rounded-lg border border-amber-200 space-y-1.5 shadow-2xs">
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-500">Nomor Tiket Aktif:</span>
+                    <span class="font-bold text-[#00629B] font-mono text-sm">{{ $activeTicket->nomor_tiket }}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-500">Status Saat Ini:</span>
+                    @php
+                        $badgeClass = match(strtolower($activeTicket->status)) {
+                            'diajukan' => 'status-waspada',
+                            'dalam telaah' => 'status-waspada',
+                            'disetujui' => 'status-aman',
+                            'dijadwalkan' => 'status-aman',
+                            'revisi' => 'status-kritis',
+                            default => 'status-draf',
+                        };
+                    @endphp
+                    <span class="status-badge {{ $badgeClass }} text-[10px] py-0.5 px-2">
+                        {{ $activeTicket->status }}
+                    </span>
+                </div>
+                @if($activeTicket->tanggal_pengajuan)
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-500">Tanggal Diajukan:</span>
+                    <span class="font-semibold text-slate-700">{{ $activeTicket->tanggal_pengajuan->translatedFormat('d F Y, H:i') }} WIB</span>
+                </div>
+                @endif
+            </div>
+
+            <div class="flex items-start gap-2 text-slate-600 bg-white/70 p-2.5 rounded-lg border border-amber-100">
+                <span class="text-amber-600 font-bold">ℹ</span>
+                <span>Harap tunggu hingga proses tiket aktif selesai disalurkan. Draf ini tetap aman tersimpan dan tombol kirim akan dapat digunakan setelah tiket aktif selesai.</span>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+            <button type="button" onclick="closeKirimModal()" class="reset text-xs py-2 px-4 font-bold">
+                Tutup
+            </button>
+            <a href="{{ route('pengajuan.show', $activeTicket->id) }}" class="submit text-xs py-2 px-4 font-bold inline-flex items-center gap-1.5">
+                <span>Lihat Tiket Aktif</span>
+                <span>→</span>
+            </a>
+        </div>
+    </div>
+</div>
+@else
 <!-- MODAL KONFIRMASI KIRIM (PBI-009) -->
 <div id="modalKirim" class="fixed inset-0 z-[99999] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden p-6 space-y-4 relative z-[100000]">
@@ -311,6 +394,7 @@
         </form>
     </div>
 </div>
+@endif
 
 @push('scripts')
 <script>
@@ -359,6 +443,12 @@
         const m = document.getElementById('detailMap');
         if (m) m.style.visibility = 'visible';
     }
+
+    @if($errors->has('tiket_aktif'))
+    document.addEventListener('DOMContentLoaded', function() {
+        openKirimModal();
+    });
+    @endif
 </script>
 @endpush
 @endsection

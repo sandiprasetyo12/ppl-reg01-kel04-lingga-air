@@ -518,6 +518,14 @@ class PengajuanBantuanAirTest extends TestCase
 
         $response->assertSessionHasErrors(['tiket_aktif']);
         $this->assertEquals('Draf', $drafKedua->fresh()->status);
+
+        // 3. Saat desa punya tiket aktif dan melihat draf, pop-up yang muncul adalah peringatan menunggu tiket selesai
+        $responseShow = $this->actingAs($this->userDesaA)->get(route('pengajuan.show', $drafKedua->id));
+        $responseShow->assertStatus(200);
+        $responseShow->assertSee('Pengajuan Belum Dapat Dikirim');
+        $responseShow->assertSee('Tiket Bantuan Air Desa Masih Aktif');
+        $responseShow->assertSee('LA-20261020-001');
+        $responseShow->assertDontSee('Ya, Kirim Sekarang →');
     }
 
     /**
