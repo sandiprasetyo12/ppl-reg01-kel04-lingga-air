@@ -219,32 +219,6 @@
                 </p>
             </div>
 
-            <!-- ========================================================================================================= -->
-            <!-- // [DI-HIDE SEMENTARA: AWAL] BAGIAN TITIK DROP POINT PENGANTARAN TANDON & MINI PETA                           -->
-            <!-- // Kodingan di bawah ini di-hide sementara dengan class "hidden" dan style="display: none;"              -->
-            <!-- // Jika nanti ingin menampilkan kembali tandon air & peta, hapus class "hidden" dan style="display: none;" -->
-            <!-- ========================================================================================================= -->
-            <div class="card p-5 space-y-3 hidden" style="display: none;">
-                <div class="flex items-center justify-between">
-                    <h3 class="font-bold text-xs text-slate-800 uppercase tracking-wider m-0">Titik Drop Point Pengantaran</h3>
-                    <a 
-                        href="https://www.google.com/maps?q={{ $pengajuan->latitude ?? $desa->latitude ?? -7.2845100 }},{{ $pengajuan->longitude ?? $desa->longitude ?? 109.4321000 }}" 
-                        target="_blank" 
-                        rel="noopener noreferrer" 
-                        class="text-[11px] font-bold text-[#086288] hover:underline inline-flex items-center gap-1"
-                    >
-                        <span>🗺</span>
-                        <span>Buka Google Maps ↗</span>
-                    </a>
-                </div>
-                <p class="text-xs font-bold text-slate-800 m-0">{{ $pengajuan->lokasi_pengantaran ?: 'Halaman Balai Desa ' . $desa->nama_desa }}</p>
-                <p class="text-[11px] text-slate-500 font-mono m-0">{{ $pengajuan->latitude ?? $desa->latitude }}, {{ $pengajuan->longitude ?? $desa->longitude }}</p>
-
-                <div id="detailMap" class="h-44 rounded-xl border border-slate-300 overflow-hidden" style="position: relative; z-index: 1; isolation: isolate;"></div>
-            </div>
-           
-            <!-- // [DI-HIDE SEMENTARA: AKHIR] BAGIAN TITIK DROP POINT PENGANTARAN TANDON & MINI PETA                         -->
-           
             <!-- Kontak Penanggung Jawab -->
             <div class="card p-5 space-y-2 text-xs">
                 <h3 class="font-bold text-slate-800 uppercase tracking-wider text-[11px] m-0">Kontak Penanggung Jawab</h3>
@@ -398,50 +372,17 @@
 
 @push('scripts')
 <script>
-    const mapLat = {{ $pengajuan->latitude ?? $desa->latitude ?? -7.2845100 }};
-    const mapLng = {{ $pengajuan->longitude ?? $desa->longitude ?? 109.4321000 }};
-    const detailMap = L.map('detailMap', { zoomControl: true }).setView([mapLat, mapLng], 15);
-
-    // Google Maps Layer 1: Roadmap (Peta Jalan Asli)
-    const googleRoadmap = L.tileLayer('https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
-        maxZoom: 20,
-        subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
-        attribution: '&copy; Google Maps'
-    }).addTo(detailMap);
-
-    // Google Maps Layer 2: Hybrid (Satelit)
-    const googleSatellite = L.tileLayer('https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
-        maxZoom: 20,
-        subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
-        attribution: '&copy; Google Maps Satelit'
-    });
-
-    L.control.layers({
-        "Google Maps (Peta Jalan)": googleRoadmap,
-        "Google Maps (Satelit)": googleSatellite
-    }, null, { position: 'topright' }).addTo(detailMap);
-
-    L.marker([mapLat, mapLng]).addTo(detailMap).bindPopup("<b>Titik Tandon Air</b><br>{{ $desa->nama_desa }}").openPopup();
-
     function confirmDeleteDraf() {
-        const m = document.getElementById('detailMap');
-        if (m) m.style.visibility = 'hidden';
         document.getElementById('modalHapus').classList.remove('hidden');
     }
     function closeHapusModal() {
         document.getElementById('modalHapus').classList.add('hidden');
-        const m = document.getElementById('detailMap');
-        if (m) m.style.visibility = 'visible';
     }
     function openKirimModal() {
-        const m = document.getElementById('detailMap');
-        if (m) m.style.visibility = 'hidden';
         document.getElementById('modalKirim').classList.remove('hidden');
     }
     function closeKirimModal() {
         document.getElementById('modalKirim').classList.add('hidden');
-        const m = document.getElementById('detailMap');
-        if (m) m.style.visibility = 'visible';
     }
 
     @if($errors->has('tiket_aktif'))

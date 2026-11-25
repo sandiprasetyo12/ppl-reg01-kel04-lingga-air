@@ -289,60 +289,7 @@
                 </div>
             </div>
 
-            <!-- ========================================================================================================= -->
-            <!-- // [DI-HIDE SEMENTARA: AWAL] BAGIAN LOKASI TANDON AIR / DROP POINT & PETA MINI GOOGLE MAPS                  -->
-            <!-- // Kodingan di bawah ini di-hide sementara dengan class "hidden" dan style="display: none;"              -->
-            <!-- // Jika nanti ingin menampilkan kembali tandon air & peta, hapus class "hidden" dan style="display: none;" -->
-            <!-- ========================================================================================================= -->
-            <div class="border-t border-slate-100 pt-5 space-y-3 hidden" style="display: none;">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <label class="mb-0">
-                            Lokasi Pengantaran / Titik Drop Point Tandon
-                        </label>
-                        <p class="hint mt-0.5">
-                            Tandon komunal tempat armada tangki menuangkan air bantuan. Geser pin pada peta Google Maps atau klik lokasi pada peta.
-                        </p>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-mono font-bold" style="color: #619DC6;" id="disp-coord">
-                            {{ $desa->latitude ?? -7.2845100 }}, {{ $desa->longitude ?? 109.4321000 }}
-                        </span>
-                        <a 
-                            id="btnGmaps" 
-                            href="https://www.google.com/maps?q={{ $desa->latitude ?? -7.2845100 }},{{ $desa->longitude ?? 109.4321000 }}" 
-                            target="_blank" 
-                            rel="noopener noreferrer" 
-                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold border border-slate-300 hover:border-slate-400 bg-white hover:bg-slate-50 text-slate-700 transition"
-                            title="Buka titik koordinat di Google Maps"
-                        >
-                            <span>🗺</span>
-                            <span>Buka Google Maps ↗</span>
-                        </a>
-                    </div>
-                </div>
-
-                <div>
-                    <input 
-                        type="text" 
-                        name="lokasi_pengantaran" 
-                        id="lokasi_pengantaran" 
-                        value="{{ old('lokasi_pengantaran') }}" 
-                        placeholder="Contoh: Halaman Balai Desa ... Kecamatan ..., RT 02 / RW 03"
-                        autocomplete="off"
-                    >
-                </div>
-
-                <!-- Google Maps Container (Isolasi CSS agar tidak tembus/timpang tindih ke atas modal) -->
-                <div class="rounded-xl overflow-hidden border border-slate-300 shadow-inner h-60 relative z-0" id="mapPreview" style="position: relative; z-index: 1; isolation: isolate;"></div>
-                <input type="hidden" name="latitude" id="input_latitude" value="{{ $desa->latitude ?? -7.2845100 }}">
-                <input type="hidden" name="longitude" id="input_longitude" value="{{ $desa->longitude ?? 109.4321000 }}">
-            </div>
-            <!-- ========================================================================================================= -->
-            <!-- // [DI-HIDE SEMENTARA: AKHIR] BAGIAN LOKASI TANDON AIR & PETA MINI GOOGLE MAPS                            -->
-            <!-- ========================================================================================================= -->
-
-            <!-- Field 7: Catatan Tambahan (Opsional) -->
+            <!-- Field 6: Catatan Tambahan (Opsional) -->
             <div class="border-t border-slate-100 pt-5">
                 <label for="catatan_tambahan">
                     Catatan Tambahan Akses Armada (Opsional)
@@ -474,18 +421,6 @@
                 <p id="modal-disp-alasan" class="text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100 leading-relaxed m-0"></p>
             </div>
 
-            <!-- ========================================================================================================= -->
-            <!-- // [DI-HIDE SEMENTARA: AWAL] RINGKASAN LOKASI PENGANTARAN DI MODAL KONFIRMASI                                -->
-            <!-- // Kodingan di bawah ini di-hide sementara dengan class "hidden" dan style="display: none;"              -->
-            <!-- ========================================================================================================= -->
-            <div class="hidden" style="display: none;">
-                <span class="font-bold text-slate-700 block mb-0.5">Lokasi Pengantaran:</span>
-                <p id="modal-disp-lokasi" class="text-slate-600 m-0"></p>
-            </div>
-            <!-- ========================================================================================================= -->
-            <!-- // [DI-HIDE SEMENTARA: AKHIR] RINGKASAN LOKASI PENGANTARAN DI MODAL KONFIRMASI                               -->
-            <!-- ========================================================================================================= -->
-
             <!-- Catatan Tambahan -->
             <div id="modal-wrapper-catatan" class="hidden">
                 <span class="font-bold text-slate-700 block mb-0.5">Catatan Tambahan:</span>
@@ -514,60 +449,6 @@
 
 @push('scripts')
 <script>
-    // Inisialisasi Peta Google Maps Asli (Roadmap & Satelit)
-    let lat = {{ $desa->latitude ?? -7.2845100 }};
-    let lng = {{ $desa->longitude ?? 109.4321000 }};
-
-    const map = L.map('mapPreview', {
-        zoomControl: true,
-        attributionControl: true
-    }).setView([lat, lng], 15);
-
-    // Google Maps Layer 1: Roadmap (Peta Jalan Resmi Google)
-    const googleRoadmap = L.tileLayer('https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
-        maxZoom: 20,
-        subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
-        attribution: '&copy; Google Maps'
-    }).addTo(map);
-
-    // Google Maps Layer 2: Hybrid (Satelit + Label Jalan Google)
-    const googleSatellite = L.tileLayer('https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
-        maxZoom: 20,
-        subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
-        attribution: '&copy; Google Maps Satelit'
-    });
-
-    // Layer switcher control (Pilihan Peta Jalan vs Satelit Google)
-    L.control.layers({
-        "Google Maps (Peta Jalan)": googleRoadmap,
-        "Google Maps (Satelit)": googleSatellite
-    }, null, { position: 'topright' }).addTo(map);
-
-    const marker = L.marker([lat, lng], { draggable: true, title: "Geser pin untuk ubah titik tandon" }).addTo(map);
-    marker.bindPopup("<b>Titik Tandon Komunal</b><br>{{ $desa->nama_desa }}<br><span style='font-size:11px; color:#64748b;'>Geser pin atau klik peta untuk mengubah titik lokasi</span>").openPopup();
-
-    function updateCoordinates(pos) {
-        const pLat = pos.lat.toFixed(7);
-        const pLng = pos.lng.toFixed(7);
-        document.getElementById('input_latitude').value = pLat;
-        document.getElementById('input_longitude').value = pLng;
-        document.getElementById('disp-coord').innerText = Number(pLat).toFixed(6) + ', ' + Number(pLng).toFixed(6);
-        const gmapsBtn = document.getElementById('btnGmaps');
-        if (gmapsBtn) {
-            gmapsBtn.href = `https://www.google.com/maps?q=${pLat},${pLng}`;
-        }
-    }
-
-    marker.on('dragend', function (e) {
-        updateCoordinates(marker.getLatLng());
-    });
-
-    map.on('click', function (e) {
-        marker.setLatLng(e.latlng);
-        updateCoordinates(e.latlng);
-        marker.openPopup();
-    });
-
     // File selection & preview management
     let selectedFiles = [];
 
@@ -673,7 +554,6 @@
         const hari = document.getElementById('hari_tanpa_air').value;
         const jarak = document.getElementById('jarak_sumber_air').value;
         const alasan = document.getElementById('alasan_pengajuan').value;
-        const lokasi = document.getElementById('lokasi_pengantaran').value;
         const catatan = document.getElementById('catatan_tambahan').value;
 
         if (!kk || !hari || !jarak || !alasan) {
@@ -691,7 +571,6 @@
         document.getElementById('modal-disp-hari').innerText = hari + ' Hari';
         document.getElementById('modal-disp-jarak').innerText = Number(jarak).toLocaleString('id-ID') + ' Meter';
         document.getElementById('modal-disp-alasan').innerText = alasan;
-        document.getElementById('modal-disp-lokasi').innerText = lokasi || '-';
 
         if (catatan.trim()) {
             document.getElementById('modal-wrapper-catatan').classList.remove('hidden');
@@ -717,20 +596,11 @@
             document.getElementById('modal-disp-surat').innerText = 'Tidak ada surat pengantar tambahan terlampir';
         }
 
-        const mapEl = document.getElementById('mapPreview');
-        if (mapEl) {
-            mapEl.style.visibility = 'hidden';
-        }
-
         document.getElementById('modalKirim').classList.remove('hidden');
     }
 
     function closeKirimModal() {
         document.getElementById('modalKirim').classList.add('hidden');
-        const mapEl = document.getElementById('mapPreview');
-        if (mapEl) {
-            mapEl.style.visibility = 'visible';
-        }
     }
 
     function confirmAndSubmit() {
