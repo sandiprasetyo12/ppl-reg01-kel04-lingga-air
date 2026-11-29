@@ -15,6 +15,7 @@ use App\Http\Controllers\DesaWeatherController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DashboardChartController;
 use App\Http\Controllers\Admin\PengumumanController;
+use App\Http\Controllers\TrackingController;
 
 // Route Public
 Route::get('/', function () {
@@ -77,9 +78,9 @@ Route::middleware('auth')->prefix('onboarding')->name('onboarding.')->group(func
     Route::post('/profile/penyalur', [OnboardingController::class, 'storeProfilePenyalur'])->name('profile.penyalur');
 });
 
-// Fitur F-03: Pengajuan Bantuan Air Bersih (Publik / Alur Integrasi Cek Kelayakan)
+// Fitur F-03 & F-07: Pengajuan Bantuan Air Bersih & Lacak Status
 Route::get('/pengajuan', [PengajuanController::class, 'index'])->name('pengajuan.index');
-Route::get('/pengajuan/lacak', [PengajuanController::class, 'lacak'])->name('pengajuan.lacak');
+Route::get('/pengajuan/lacak', [TrackingController::class, 'index'])->name('pengajuan.lacak');
 Route::get('/pengajuan/create', [PengajuanController::class, 'create'])->name('pengajuan.create');
 
 // Route Dashboard & Fitur Peran Desa (F-01, F-02, & F-03)
@@ -104,6 +105,10 @@ Route::middleware(['auth', 'onboarding', 'role:desa'])->group(function () {
     Route::delete('/pengajuan/{pengajuan}', [PengajuanController::class, 'destroy'])->name('pengajuan.destroy');
     Route::post('/pengajuan/{pengajuan}/kirim', [PengajuanController::class, 'submit'])->name('pengajuan.submit');
     Route::delete('/berkas/{berkas}', [PengajuanController::class, 'destroyBerkas'])->name('berkas.destroy');
+
+    // Fitur F-07: Tracking Status Pengajuan (PBI-020 & PBI-021)
+    Route::post('/pengajuan/{pengajuan}/tanggapi-revisi', [TrackingController::class, 'tanggapiRevisi'])->name('pengajuan.tanggapi-revisi');
+    Route::post('/pengajuan/{pengajuan}/konfirmasi', [TrackingController::class, 'konfirmasiPenerimaan'])->name('pengajuan.konfirmasi');
 });
 
 // Route Dashboard & Kelola Data BPBD (Admin BPBD)
