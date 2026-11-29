@@ -31,12 +31,19 @@ class Pengajuan extends Model
         'longitude',
         'catatan_tambahan',
         'tanggal_pengajuan',
+        'catatan_revisi_desa',
+        'waktu_revisi_desa',
+        'konfirmasi_volume',
+        'catatan_konfirmasi_desa',
+        'waktu_konfirmasi_desa',
     ];
 
     protected function casts(): array
     {
         return [
             'tanggal_pengajuan' => 'datetime',
+            'waktu_revisi_desa' => 'datetime',
+            'waktu_konfirmasi_desa' => 'datetime',
             'latitude' => 'float',
             'longitude' => 'float',
             'jumlah_kk' => 'integer',
@@ -93,6 +100,16 @@ class Pengajuan extends Model
     public function suratKepalaDesa(): HasOne
     {
         return $this->hasOne(BerkasPengajuan::class, 'pengajuan_id')->where('jenis_berkas', 'surat_kepala_desa');
+    }
+
+    public function permohonan(): HasOne
+    {
+        return $this->hasOne(Permohonan::class, 'nomor_tiket', 'nomor_tiket');
+    }
+
+    public function penyaluran(): HasOne
+    {
+        return $this->hasOne(Penyaluran::class, 'nomor_tiket', 'nomor_tiket');
     }
 
     public function isDraft(): bool

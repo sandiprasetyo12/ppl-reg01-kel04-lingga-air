@@ -55,7 +55,12 @@
                 <span class="text-[11px] font-semibold text-[#667085] uppercase tracking-wide block">Tiket Aktif</span>
                 @if($hasActiveTicket)
                     <span class="text-xl font-bold text-[#B54708] block truncate font-mono">{{ $activeTicket->nomor_tiket }}</span>
-                    <span class="text-[11px] text-[#667085]">{{ $activeTicket->status }}</span>
+                    <div class="flex items-center justify-between gap-2 mt-1">
+                        <span class="text-[11px] text-[#667085]">{{ $activeTicket->status }}</span>
+                        <a href="{{ route('pengajuan.lacak', ['id' => $activeTicket->id]) }}" class="text-xs font-bold text-[#00629B] hover:underline inline-flex items-center gap-1">
+                            Lacak Tiket &rarr;
+                        </a>
+                    </div>
                 @else
                     <span class="text-xl font-bold text-[#027A48] block">Tidak Ada Tiket Aktif</span>
                     <span class="text-[11px] text-[#667085]">Siap mengajukan baru</span>
@@ -247,9 +252,14 @@
                                     </span>
                                 </td>
                                 <td class="py-3.5 pl-4 pr-6 text-right">
-                                    <a href="{{ route('pengajuan.show', $item->id) }}" class="reset inline-flex items-center justify-end py-1 px-3 min-h-0 text-xs">
-                                        Lihat →
-                                    </a>
+                                    <div class="inline-flex items-center gap-1.5 justify-end">
+                                        <a href="{{ route('pengajuan.show', $item->id) }}" class="reset inline-flex items-center justify-end py-1 px-3 min-h-0 text-xs">
+                                            Lihat
+                                        </a>
+                                        <a href="{{ route('pengajuan.lacak', ['id' => $item->id]) }}" class="submit inline-flex items-center justify-end py-1 px-3 min-h-0 text-xs font-bold" style="background: #00629B; color: #fff;">
+                                            Lacak &rarr;
+                                        </a>
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach
