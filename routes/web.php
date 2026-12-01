@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\Admin\DesaController;
@@ -8,6 +9,7 @@ use App\Http\Controllers\Admin\PetaGisController;
 use App\Http\Controllers\CekKelayakanController;
 use App\Http\Controllers\PengajuanController;
 use App\Http\Controllers\PengumumanFeedController;
+use App\Http\Controllers\PenugasanController;
 use App\Http\Controllers\VerifikasiController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\BerandaDesaController;
@@ -46,6 +48,14 @@ Route::middleware(['auth', 'role:bpbd'])->prefix('verifikasi')->name('verifikasi
     Route::post('/{id}/keputusan', [VerifikasiController::class, 'prosesKeputusan'])->name('keputusan');
 });
 
+// Fitur F-05: Penugasan Penyalur (BPBD Purbalingga - PBI-013)
+Route::middleware(['auth', 'role:bpbd'])->prefix('penugasan')->name('penugasan.')->group(function () {
+    Route::get('/', [PenugasanController::class, 'index'])->name('index');
+    Route::get('/buat/{permohonan?}', [PenugasanController::class, 'create'])->name('create');
+    Route::post('/', [PenugasanController::class, 'store'])->name('store');
+    Route::get('/{id}', [PenugasanController::class, 'show'])->name('show');
+});
+
 // Fitur F-08: Laporan Penyaluran Air Bersih (BPBD Purbalingga - PBI-022 & PBI-024)
 Route::middleware(['auth', 'role:bpbd'])->prefix('laporan')->name('laporan.')->group(function () {
     Route::get('/', [LaporanController::class, 'indexBPBD'])->name('index');
@@ -62,6 +72,14 @@ Route::middleware('guest')->group(function () {
 
 // Route Logout
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
+
+// Route Profil Saya & Pengaturan Akun (Semua Role Login)
+Route::middleware('auth')->group(function () {
+    Route::get('/profil-saya', [AccountController::class, 'editProfile'])->name('account.profile');
+    Route::put('/profil-saya', [AccountController::class, 'updateProfile'])->name('account.profile.update');
+    Route::get('/pengaturan-akun', [AccountController::class, 'editSettings'])->name('account.settings');
+    Route::put('/pengaturan-akun', [AccountController::class, 'updateSettings'])->name('account.settings.update');
+});
 
 // Route Onboarding (Sudah Login tapi belum selesai onboarding)
 Route::middleware('auth')->prefix('onboarding')->name('onboarding.')->group(function () {
@@ -140,6 +158,12 @@ Route::middleware(['auth', 'onboarding', 'role:penyalur'])->prefix('penyalur')->
     Route::get('/dashboard', function () {
         return view('penyalur.dashboard');
     })->name('dashboard');
+
+    // Fitur F-05: Daftar Tugas & Update Progres BAST Mitra Penyalur (PBI-014 & PBI-015)
+    Route::prefix('penugasan')->name('penugasan.')->group(function () {
+        Route::get('/', [PenugasanController::class, 'indexPenyalur'])->name('index');
+        Route::patch('/{id}/status', [PenugasanController::class, 'updateStatusPenyalur'])->name('update-status');
+    });
 
     // Fitur F-08: Laporan Penyaluran Milik Penyalur (PBI-023 & PBI-024)
     Route::prefix('laporan')->name('laporan.')->group(function () {

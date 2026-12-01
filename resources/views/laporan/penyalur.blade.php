@@ -66,9 +66,15 @@
                     {{ number_format($ringkasan['total_volume_liter'] ?? 0, 0, ',', '.') }}
                     <span class="text-[10px] font-normal text-[#667085]">Liter</span>
                 </h3>
-                <p class="text-[9.5px] text-[#027A48] font-medium mt-0.5">
-                    <i class="fa-solid fa-check"></i> Sukses Terdistribusi
-                </p>
+                @if(($ringkasan['total_volume_liter'] ?? 0) > 0)
+                    <p class="text-[9.5px] text-[#027A48] font-medium mt-0.5">
+                        <i class="fa-solid fa-check"></i> Sukses Terdistribusi
+                    </p>
+                @else
+                    <p class="text-[9.5px] text-[#667085] font-medium mt-0.5">
+                        Belum ada distribusi selesai
+                    </p>
+                @endif
             </div>
             <div class="w-8 h-8 rounded-lg bg-[#EBF5FB] border border-[#BAE3F5] text-[#00629B] flex items-center justify-center text-sm">
                 <i class="fa-solid fa-droplet"></i>

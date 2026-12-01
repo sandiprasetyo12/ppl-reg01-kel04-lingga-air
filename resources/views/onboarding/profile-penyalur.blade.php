@@ -158,10 +158,7 @@
                 @enderror
             </div>
 
-            <div class="pt-3 border-t border-[#F2F4F7] flex items-center justify-between gap-3">
-                <p class="text-xs text-[#667085]">
-                    Peran: <strong class="text-[#00629B]">Penyalur</strong>
-                </p>
+            <div class="pt-3 border-t border-[#F2F4F7] flex items-center justify-end gap-3">
                 <button
                     type="submit"
                     id="profile-penyalur-submit"

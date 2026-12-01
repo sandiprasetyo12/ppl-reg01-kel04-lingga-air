@@ -329,8 +329,10 @@ class PengajuanController extends Controller
 
         $pengajuan->load(['desa', 'riwayatKelayakan', 'berkas']);
         $desa = $pengajuan->desa ?: $this->getActiveDesa();
+        $hasActiveTicket = $desa->hasActiveTicket();
+        $activeTicket = $desa->activeTicket();
 
-        return view('pengajuan.show', compact('pengajuan', 'desa'));
+        return view('pengajuan.show', compact('pengajuan', 'desa', 'hasActiveTicket', 'activeTicket'));
     }
 
     /**

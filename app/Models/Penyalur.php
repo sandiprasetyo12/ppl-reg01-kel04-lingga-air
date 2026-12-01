@@ -23,5 +23,9 @@ class Penyalur extends Model
     {
         return $query->where('status', 'aktif');
     }
-    
+
+    public function penugasans()
+    {
+        return $this->hasMany(PenugasanDistribusi::class, 'penyalur_id')->latest();
+    }
 }
