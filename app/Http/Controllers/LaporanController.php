@@ -17,6 +17,7 @@ class LaporanController extends Controller
     public function indexBPBD(Request $request)
     {
         Penyaluran::ensureTableExists();
+        Penyaluran::syncAllFromPenugasanDistribusi();
 
         $filters = $request->only(['start_date', 'end_date', 'kecamatan', 'penyalur_id', 'status']);
 
@@ -73,6 +74,7 @@ class LaporanController extends Controller
     public function indexPenyalur(Request $request)
     {
         Penyaluran::ensureTableExists();
+        Penyaluran::syncAllFromPenugasanDistribusi();
 
         $user = auth()->user();
         $penyalur = $user?->penyalur;

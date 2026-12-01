@@ -32,7 +32,7 @@
             'menus' => [
                 ['Dashboard', 'fa-table-cells-large', 'admin.dashboard', request()->routeIs('admin.dashboard')],
                 ['Verifikasi Pengajuan', 'fa-circle-check', 'verifikasi.index', request()->routeIs('verifikasi.*')],
-                ['Penugasan Penyalur', 'fa-user-group', null, false],
+                ['Penugasan Penyalur', 'fa-user-group', 'penugasan.index', request()->routeIs('penugasan.*')],
                 ['Peta Distribusi', 'fa-map', 'admin.pemetaan.index', request()->routeIs('admin.pemetaan.*')],
                 ['Laporan Penyaluran', 'fa-chart-column', 'laporan.index', request()->routeIs('laporan.*')],
                 ['Pengumuman', 'fa-bullhorn', 'admin.pengumuman.index', request()->routeIs('admin.pengumuman.*')],
@@ -59,6 +59,7 @@
             'section' => 'Mitra Penyalur',
             'menus' => [
                 ['Dashboard Penyalur', 'fa-table-cells-large', 'penyalur.dashboard', request()->routeIs('penyalur.dashboard')],
+                ['Tugas Penyaluran', 'fa-truck-droplet', 'penyalur.penugasan.index', request()->routeIs('penyalur.penugasan.*')],
                 ['Laporan Penyaluran', 'fa-chart-column', 'penyalur.laporan.index', request()->routeIs('penyalur.laporan.*')],
             ],
         ],
@@ -103,12 +104,21 @@
                     <i class="fa-solid fa-chevron-down role-header-chevron" aria-hidden="true"></i>
                 </button>
                 <div class="role-header-dropdown" data-role-header-menu hidden>
-                    <span class="role-header-dropdown-item" aria-disabled="true">
-                        <i class="fa-regular fa-user" aria-hidden="true"></i>Profil saya
-                    </span>
-                    <span class="role-header-dropdown-item" aria-disabled="true">
-                        <i class="fa-solid fa-gear" aria-hidden="true"></i>Pengaturan akun
-                    </span>
+                    @if ($sidebarUser)
+                        <a href="{{ route('account.profile') }}" class="role-header-dropdown-item">
+                            <i class="fa-regular fa-user" aria-hidden="true"></i>Profil saya
+                        </a>
+                        <a href="{{ route('account.settings') }}" class="role-header-dropdown-item">
+                            <i class="fa-solid fa-gear" aria-hidden="true"></i>Pengaturan akun
+                        </a>
+                    @else
+                        <span class="role-header-dropdown-item" aria-disabled="true">
+                            <i class="fa-regular fa-user" aria-hidden="true"></i>Profil saya
+                        </span>
+                        <span class="role-header-dropdown-item" aria-disabled="true">
+                            <i class="fa-solid fa-gear" aria-hidden="true"></i>Pengaturan akun
+                        </span>
+                    @endif
                     <hr class="role-header-dropdown-divider">
                     @if ($sidebarUser)
                         <form action="{{ route('logout') }}" method="POST">
