@@ -2,45 +2,37 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Laporan Resmi Penyaluran Air Bersih - BPBD Purbalingga</title>
-    
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    
     <style>
+        @page {
+            size: A4 landscape;
+            margin: 14mm 14mm 16mm 14mm;
+        }
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
         }
         body {
-            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-            background-color: #F8FAFC;
+            font-family: 'DejaVu Sans', Arial, sans-serif;
+            background-color: {{ !empty($isPdf) ? '#ffffff' : '#F8FAFC' }};
             color: #101828;
-            font-size: 11px;
+            font-size: 10px;
             line-height: 1.4;
-            padding: 24px;
+            padding: {{ !empty($isPdf) ? '0' : '24px' }};
         }
         .container {
             max-width: 1080px;
             margin: 0 auto;
             background: #ffffff;
-            padding: 32px 40px;
-            border-radius: 12px;
-            border: 1px solid #E4E7EC;
-            box-shadow: 0 1px 3px rgba(16, 24, 40, 0.05);
+            padding: {{ !empty($isPdf) ? '0' : '28px 32px' }};
+            border-radius: {{ !empty($isPdf) ? '0' : '12px' }};
+            border: {{ !empty($isPdf) ? 'none' : '1px solid #E4E7EC' }};
         }
-        
-        /* Toolbar Aksi Atas (Hanya tampil di browser) */
+
         .action-toolbar {
             max-width: 1080px;
             margin: 0 auto 16px auto;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
             background: #ffffff;
             padding: 12px 20px;
             border-radius: 10px;
@@ -51,17 +43,10 @@
             color: #ffffff;
             padding: 8px 16px;
             border-radius: 8px;
-            text-decoration: none;
             font-weight: 600;
             font-size: 12px;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
             cursor: pointer;
             border: none;
-        }
-        .btn-print:hover {
-            background-color: #004F7D;
         }
         .btn-close {
             background-color: #F8FAFC;
@@ -69,107 +54,101 @@
             border: 1px solid #D0D5DD;
             padding: 8px 16px;
             border-radius: 8px;
-            text-decoration: none;
             font-weight: 600;
             font-size: 12px;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
             cursor: pointer;
         }
 
-        /* Kop Surat Resmi */
-        .kop-surat {
+        /* Kop Surat Resmi (menggunakan tabel agar kompatibel penuh dengan DomPDF) */
+        .kop-table {
+            width: 100%;
+            border-collapse: collapse;
             border-bottom: 3px double #101828;
-            padding-bottom: 12px;
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            gap: 20px;
+            margin-bottom: 14px;
+        }
+        .kop-table td {
+            border: none;
+            padding-bottom: 10px;
+            vertical-align: middle;
         }
         .kop-logo {
-            width: 75px;
+            width: 64px;
             height: auto;
-            object-fit: contain;
         }
         .kop-text {
-            flex: 1;
             text-align: center;
         }
         .kop-text h2 {
-            font-size: 14px;
+            font-size: 12px;
             font-weight: 700;
             color: #101828;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
         }
         .kop-text h1 {
-            font-size: 16px;
-            font-weight: 800;
+            font-size: 14px;
+            font-weight: 700;
             color: #00629B;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
             margin: 2px 0;
         }
         .kop-text p {
-            font-size: 10px;
+            font-size: 9px;
             color: #475467;
         }
 
-        /* Judul Dokumen */
         .doc-title {
             text-align: center;
-            margin-bottom: 18px;
+            margin-bottom: 12px;
         }
         .doc-title h3 {
-            font-size: 14px;
+            font-size: 12px;
             font-weight: 700;
             text-transform: uppercase;
             color: #101828;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
         }
         .doc-title p {
-            font-size: 11px;
+            font-size: 9.5px;
             color: #667085;
             margin-top: 2px;
         }
 
         /* Parameter Filter Aktif */
-        .meta-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 8px 16px;
+        .meta-table {
+            width: 100%;
+            border-collapse: collapse;
             background: #F8FAFC;
             border: 1px solid #EAECF0;
-            padding: 10px 14px;
-            border-radius: 8px;
-            margin-bottom: 18px;
-            font-size: 10.5px;
+            margin-bottom: 14px;
+            font-size: 9.5px;
         }
-        .meta-item {
-            display: flex;
-            gap: 6px;
+        .meta-table td {
+            padding: 5px 10px;
+            border: none;
+            vertical-align: top;
         }
         .meta-label {
-            font-weight: 600;
+            font-weight: 700;
             color: #475467;
-            min-width: 110px;
+            width: 115px;
         }
         .meta-val {
             color: #101828;
-            font-weight: 500;
         }
 
         /* Tabel Data Resmi */
         table.report-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 10px;
-            margin-bottom: 18px;
+            font-size: 9px;
+            margin-bottom: 16px;
         }
-        table.report-table th, table.report-table td {
+        table.report-table th,
+        table.report-table td {
             border: 1px solid #D0D5DD;
-            padding: 6px 8px;
+            padding: 5px 7px;
             vertical-align: middle;
         }
         table.report-table th {
@@ -178,18 +157,18 @@
             font-weight: 700;
             text-align: left;
             text-transform: uppercase;
-            font-size: 9px;
-            letter-spacing: 0.3px;
+            font-size: 8.5px;
         }
         .text-center { text-align: center; }
         .text-right { text-align: right; }
-        .font-mono { font-family: monospace; }
-        
+        .font-mono { font-family: 'DejaVu Sans Mono', monospace; }
+        .font-bold { font-weight: 700; }
+
         .badge {
             display: inline-block;
             padding: 2px 6px;
-            border-radius: 4px;
-            font-size: 9px;
+            border-radius: 3px;
+            font-size: 8px;
             font-weight: 700;
             text-align: center;
         }
@@ -198,22 +177,25 @@
         .badge-jadwal { background: #FFFAEB; color: #B54708; border: 1px solid #FEDF89; }
         .badge-kendala { background: #FEF3F2; color: #B42318; border: 1px solid #FECDCA; }
 
-        /* Tanda Tangan & Pengesahan */
-        .signature-section {
-            margin-top: 30px;
-            display: flex;
-            justify-content: flex-end;
+        /* Tanda Tangan */
+        .signature-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 18px;
+        }
+        .signature-table td {
+            border: none;
+            vertical-align: top;
         }
         .signature-box {
-            width: 250px;
+            width: 260px;
             text-align: center;
-            font-size: 11px;
+            font-size: 9.5px;
         }
-        .signature-box .signature-space {
-            height: 65px;
+        .signature-space {
+            height: 52px;
         }
 
-        /* Cetak / Print Styles */
         @media print {
             body {
                 background: #ffffff;
@@ -224,93 +206,94 @@
             }
             .container {
                 border: none;
-                box-shadow: none;
                 padding: 0;
                 width: 100%;
                 max-width: 100%;
-            }
-            table.report-table th {
-                background-color: #EBF5FB !important;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-            }
-            .badge {
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
             }
         }
     </style>
 </head>
 <body>
-
-    <!-- Toolbar Aksi Layar Browser -->
-    <div class="action-toolbar">
-        <div>
-            <span style="font-weight: 700; color: #101828;">Pratinjau Cetak Dokumen Resmi</span>
-            <span style="color: #667085; font-size: 11px; margin-left: 8px;">Format Siap Cetak (A4 Landscape / Potret)</span>
+    @if(empty($isPdf))
+        <div class="action-toolbar">
+            <table style="width: 100%; border-collapse: collapse;">
+                <tr>
+                    <td style="border: none;">
+                        <span style="font-weight: 700; color: #101828;">Pratinjau Cetak Dokumen Resmi</span>
+                        <span style="color: #667085; font-size: 11px; margin-left: 8px;">Format Siap Cetak (A4 Landscape)</span>
+                    </td>
+                    <td style="border: none; text-align: right;">
+                        <button onclick="window.print()" class="btn-print">Cetak / Simpan PDF</button>
+                        <button onclick="window.close()" class="btn-close">Tutup</button>
+                    </td>
+                </tr>
+            </table>
         </div>
-        <div style="display: flex; gap: 10px;">
-            <button onclick="window.print()" class="btn-print">
-                <i class="fa-solid fa-print"></i> Cetak / Simpan PDF
-            </button>
-            <button onclick="window.close()" class="btn-close">
-                <i class="fa-solid fa-xmark"></i> Tutup
-            </button>
-        </div>
-    </div>
+    @endif
 
-    <!-- Lembar Dokumen Resmi -->
+    @php
+        $logoPath = public_path('images/logo-lingga.png');
+        $logoSrc = !empty($isPdf)
+            ? (file_exists($logoPath) ? $logoPath : null)
+            : asset('images/logo-lingga.png');
+    @endphp
+
     <div class="container">
         <!-- Kop Surat -->
-        <div class="kop-surat">
-            <img src="{{ asset('images/logo-lingga.png') }}" alt="Logo Lingga Air" class="kop-logo" onerror="this.style.display='none'">
-            <div class="kop-text">
-                <h2>Pemerintah Kabupaten Purbalingga</h2>
-                <h1>Badan Penanggulangan Bencana Daerah (BPBD)</h1>
-                <p>Jl. Mayjen Sungkono No. 37 Purbalingga, Jawa Tengah 53311 | Telp: (0281) 891011 | Email: bpbd@purbalinggakab.go.id</p>
-            </div>
-        </div>
+        <table class="kop-table">
+            <tr>
+                @if($logoSrc)
+                    <td style="width: 78px;">
+                        <img src="{{ $logoSrc }}" alt="Logo Lingga Air" class="kop-logo">
+                    </td>
+                @endif
+                <td class="kop-text">
+                    <h2>Pemerintah Kabupaten Purbalingga</h2>
+                    <h1>Badan Penanggulangan Bencana Daerah (BPBD)</h1>
+                    <p>Jl. Mayjen Sungkono No. 37 Purbalingga, Jawa Tengah 53311 | Telp: (0281) 891011 | Email: bpbd@purbalinggakab.go.id</p>
+                </td>
+                @if($logoSrc)
+                    <td style="width: 78px;"></td>
+                @endif
+            </tr>
+        </table>
 
         <!-- Judul Laporan -->
         <div class="doc-title">
             <h3>Laporan Rekapitulasi Penyaluran Bantuan Air Bersih Darurat</h3>
-            <p>Sistem Informasi Penyaluran Air Bersih Tanggap Darurat Kekeringan (Lingga Air)</p>
+            <p>Sistem Informasi Penyaluran Air Bersih Tanggap Darurat Kekeringan (Lingga Air) &bull; Dicetak: {{ $tanggalCetak }}</p>
         </div>
 
         <!-- Parameter Metadata Filter -->
-        <div class="meta-grid">
-            <div class="meta-item">
-                <span class="meta-label">Periode Tanggal</span>
-                <span class="meta-val">: {{ !empty($filters['start_date']) ? \Carbon\Carbon::parse($filters['start_date'])->translatedFormat('d M Y') : 'Semua Tanggal' }} s/d {{ !empty($filters['end_date']) ? \Carbon\Carbon::parse($filters['end_date'])->translatedFormat('d M Y') : 'Sekarang' }}</span>
-            </div>
-            <div class="meta-item">
-                <span class="meta-label">Wilayah Kecamatan</span>
-                <span class="meta-val">: {{ !empty($filters['kecamatan']) ? 'Kec. ' . $filters['kecamatan'] : 'Seluruh Kecamatan' }}</span>
-            </div>
-            <div class="meta-item">
-                <span class="meta-label">Mitra Penyalur</span>
-                <span class="meta-val">: {{ $penyalurAktif ? $penyalurAktif->nama_penyalur : ($isPenyalur ? 'Armada Penyalur' : 'Seluruh Mitra Penyalur (PMI/PDAM/BPBD)') }}</span>
-            </div>
-            <div class="meta-item">
-                <span class="meta-label">Status Distribusi</span>
-                <span class="meta-val">: {{ !empty($filters['status']) ? $filters['status'] : 'Seluruh Status Penyaluran' }}</span>
-            </div>
-        </div>
+        <table class="meta-table">
+            <tr>
+                <td class="meta-label">Periode Tanggal</td>
+                <td class="meta-val">: {{ !empty($filters['start_date']) ? \Carbon\Carbon::parse($filters['start_date'])->translatedFormat('d M Y') : 'Semua Tanggal' }} s/d {{ !empty($filters['end_date']) ? \Carbon\Carbon::parse($filters['end_date'])->translatedFormat('d M Y') : 'Sekarang' }}</td>
+                <td class="meta-label">Wilayah Kecamatan</td>
+                <td class="meta-val">: {{ !empty($filters['kecamatan']) ? 'Kec. ' . $filters['kecamatan'] : 'Seluruh Kecamatan' }}</td>
+            </tr>
+            <tr>
+                <td class="meta-label">Mitra Penyalur</td>
+                <td class="meta-val">: {{ $penyalurAktif ? $penyalurAktif->nama_penyalur : ($isPenyalur ? 'Armada Penyalur' : 'Seluruh Mitra Penyalur (PMI/PDAM/BPBD)') }}</td>
+                <td class="meta-label">Status Distribusi</td>
+                <td class="meta-val">: {{ !empty($filters['status']) ? $filters['status'] : 'Seluruh Status Penyaluran' }}</td>
+            </tr>
+        </table>
 
         <!-- Tabel Data -->
         <table class="report-table">
             <thead>
                 <tr>
-                    <th class="text-center" style="width: 25px;">No</th>
-                    <th style="width: 85px;">Kode Penyaluran</th>
-                    <th style="width: 70px;">Tanggal</th>
-                    <th>Desa & Kecamatan</th>
+                    <th class="text-center" style="width: 24px;">No</th>
+                    <th style="width: 82px;">Kode Penyaluran</th>
+                    <th style="width: 62px;">Tanggal</th>
+                    <th>Desa &amp; Kecamatan</th>
                     <th>Titik Serah Terima</th>
-                    <th>Mitra & No Polisi</th>
-                    <th class="text-right" style="width: 60px;">Volume</th>
-                    <th class="text-center" style="width: 45px;">Tangki</th>
+                    <th>Mitra &amp; No Polisi</th>
+                    <th class="text-right" style="width: 56px;">Volume</th>
+                    <th class="text-center" style="width: 40px;">Tangki</th>
                     <th>Penerima</th>
-                    <th class="text-center" style="width: 70px;">Status</th>
+                    <th class="text-center" style="width: 68px;">Status</th>
                 </tr>
             </thead>
             <tbody>
@@ -321,19 +304,19 @@
                         <td>{{ $row->tanggal_penyaluran ? \Carbon\Carbon::parse($row->tanggal_penyaluran)->translatedFormat('d/m/Y') : '-' }}</td>
                         <td>
                             <strong>Desa {{ $row->desa->nama_desa ?? $row->kode_desa }}</strong><br>
-                            <span style="color: #667085; font-size: 9px;">Kec. {{ $row->desa->kecamatan ?? '-' }}</span>
+                            <span style="color: #667085; font-size: 8px;">Kec. {{ $row->desa->kecamatan ?? '-' }}</span>
                         </td>
                         <td>{{ $row->titik_serah_terima ?? '-' }}</td>
                         <td>
                             {{ $row->penyalur->nama_penyalur ?? 'BPBD' }}<br>
-                            <span class="font-mono" style="color: #667085; font-size: 9px;">{{ $row->armada_nopol ?? '-' }}</span>
+                            <span class="font-mono" style="color: #667085; font-size: 8px;">{{ $row->armada_nopol ?? '-' }}</span>
                         </td>
                         <td class="text-right font-bold">{{ number_format($row->volume_air_liter, 0, ',', '.') }} L</td>
                         <td class="text-center">{{ $row->jumlah_tangki }}</td>
                         <td>
                             {{ $row->nama_penerima ?? '-' }}
                             @if($row->no_telepon_penerima)
-                                <br><span style="color: #667085; font-size: 9px;">{{ $row->no_telepon_penerima }}</span>
+                                <br><span style="color: #667085; font-size: 8px;">{{ $row->no_telepon_penerima }}</span>
                             @endif
                         </td>
                         <td class="text-center">
@@ -350,7 +333,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="10" class="text-center" style="padding: 24px; color: #667085;">
+                        <td colspan="10" class="text-center" style="padding: 20px; color: #667085;">
                             Tidak ada catatan penyaluran air bersih yang sesuai dengan filter yang dipilih.
                         </td>
                     </tr>
@@ -369,36 +352,37 @@
         </table>
 
         <!-- Lembar Tanda Tangan & Pengesahan -->
-        <div class="signature-section">
-            <div class="signature-box">
-                <p>Purbalingga, {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}</p>
-                <p style="font-weight: 600; margin-top: 4px;">
-                    @if($isPenyalur && $penyalurAktif)
-                        Koordinator Armada {{ $penyalurAktif->nama_penyalur }}
-                    @else
-                        a.n. Kepala Pelaksana BPBD Kab. Purbalingga<br>
-                        Kabid Kedaruratan & Logistik
-                    @endif
-                </p>
-                <div class="signature-space"></div>
-                <p style="font-weight: 700; text-decoration: underline;">
-                    @if($isPenyalur && $penyalurAktif)
-                        ( {{ $user->username ?? 'Petugas Armada' }} )
-                    @else
-                        ( Raditya Wibowo, S.STP, M.Si )
-                    @endif
-                </p>
-                <p style="color: #667085; font-size: 9.5px;">
-                    @if($isPenyalur)
-                        Petugas Operasional Terdaftar
-                    @else
-                        NIP. 19820412 200604 1 008
-                    @endif
-                </p>
-            </div>
-        </div>
-
+        <table class="signature-table">
+            <tr>
+                <td>&nbsp;</td>
+                <td class="signature-box">
+                    <p>Purbalingga, {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}</p>
+                    <p style="font-weight: 700; margin-top: 3px;">
+                        @if($isPenyalur && $penyalurAktif)
+                            Koordinator Armada {{ $penyalurAktif->nama_penyalur }}
+                        @else
+                            a.n. Kepala Pelaksana BPBD Kab. Purbalingga<br>
+                            Kabid Kedaruratan &amp; Logistik
+                        @endif
+                    </p>
+                    <div class="signature-space"></div>
+                    <p style="font-weight: 700; text-decoration: underline;">
+                        @if($isPenyalur && $penyalurAktif)
+                            ( {{ $user->username ?? 'Petugas Armada' }} )
+                        @else
+                            ( Raditya Wibowo, S.STP, M.Si )
+                        @endif
+                    </p>
+                    <p style="color: #667085; font-size: 8.5px;">
+                        @if($isPenyalur)
+                            Petugas Operasional Terdaftar
+                        @else
+                            NIP. 19820412 200604 1 008
+                        @endif
+                    </p>
+                </td>
+            </tr>
+        </table>
     </div>
-
 </body>
 </html>

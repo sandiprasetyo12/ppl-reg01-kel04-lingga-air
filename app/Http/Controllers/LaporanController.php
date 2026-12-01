@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\LaporanPenyaluranExport;
 use App\Models\Desa;
 use App\Models\Penyalur;
 use App\Models\Penyaluran;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Maatwebsite\Excel\Facades\Excel;
 
 class LaporanController extends Controller
 {
@@ -141,6 +143,7 @@ class LaporanController extends Controller
     public function export(Request $request)
     {
         Penyaluran::ensureTableExists();
+        Penyaluran::syncAllFromPenugasanDistribusi();
 
         $user = auth()->user();
         $isBpbd = $user && $user->isBpbd();
@@ -175,50 +178,44 @@ class LaporanController extends Controller
             ->orderByDesc('id')
             ->get();
 
-        $format = strtolower($request->get('format', 'excel'));
+        $format = strtolower((string) $request->get('format', 'excel'));
+        $scopeSlug = $isPenyalur
+            ? preg_replace('/[^A-Za-z0-9_-]/', '_', $user->penyalur->nama_penyalur)
+            : 'BPBD-Purbalingga';
+        $timestamp = date('Ymd_His');
 
-        // =========================================================================
-        // EKSPOR FORMAT EXCEL (.xls spreadsheet murni berbasis tabel HTML)
-        // =========================================================================
-        if ($format === 'excel' || $format === 'csv') {
-            $filename = 'Laporan-Penyaluran-Air-' . ($isPenyalur ? preg_replace('/[^A-Za-z0-9_-]/', '_', $user->penyalur->nama_penyalur) : 'BPBD-Purbalingga') . '-' . date('Ymd_His') . '.xls';
-
-            $totalVolume = $data->where('status', 'Terkirim')->sum('volume_air_liter');
-            $totalTangki = $data->where('status', 'Terkirim')->sum('jumlah_tangki');
-
-            $html = view('laporan.export-excel', [
-                'data' => $data,
-                'filters' => $filters,
-                'isPenyalur' => $isPenyalur,
-                'penyalurAktif' => $isPenyalur ? $user->penyalur : $penyalur,
-                'totalVolume' => $totalVolume,
-                'totalTangki' => $totalTangki,
-                'tanggalCetak' => Carbon::now()->isoFormat('D MMMM Y, HH:mm') . ' WIB',
-            ])->render();
-
-            return response($html, 200, [
-                'Content-Type' => 'application/vnd.ms-excel; charset=UTF-8',
-                'Content-Disposition' => 'attachment; filename="' . $filename . '"',
-                'Cache-Control' => 'max-age=0',
-                'Pragma' => 'public',
-            ]);
-        }
-
-        // =========================================================================
-        // EKSPOR FORMAT PDF (Print-Ready Layout Resmi Standar Pemerintahan)
-        // =========================================================================
-        $totalVolume = $data->where('status', 'Terkirim')->sum('volume_air_liter');
-        $totalTangki = $data->where('status', 'Terkirim')->sum('jumlah_tangki');
-
-        return view('laporan.export-pdf', [
+        $viewData = [
             'data' => $data,
             'filters' => $filters,
             'isPenyalur' => $isPenyalur,
             'penyalurAktif' => $isPenyalur ? $user->penyalur : $penyalur,
-            'totalVolume' => $totalVolume,
-            'totalTangki' => $totalTangki,
+            'totalVolume' => $data->where('status', 'Terkirim')->sum('volume_air_liter'),
+            'totalTangki' => $data->where('status', 'Terkirim')->sum('jumlah_tangki'),
             'tanggalCetak' => Carbon::now()->isoFormat('D MMMM Y, HH:mm') . ' WIB',
             'user' => $user,
-        ]);
+        ];
+
+        // =========================================================================
+        // EKSPOR FORMAT EXCEL (.xlsx native via Maatwebsite Excel)
+        // =========================================================================
+        if ($format === 'excel' || $format === 'csv') {
+            $extension = $format === 'csv' ? 'csv' : 'xlsx';
+            $filename = "Laporan-Penyaluran-Air-{$scopeSlug}-{$timestamp}.{$extension}";
+
+            return Excel::download(new LaporanPenyaluranExport($viewData), $filename);
+        }
+
+        // =========================================================================
+        // EKSPOR FORMAT PDF (Unduhan PDF resmi via DomPDF)
+        // =========================================================================
+        if ($request->boolean('preview')) {
+            return view('laporan.export-pdf', array_merge($viewData, ['isPdf' => false]));
+        }
+
+        $pdfFilename = "Laporan-Penyaluran-Air-{$scopeSlug}-{$timestamp}.pdf";
+
+        return Pdf::loadView('laporan.export-pdf', array_merge($viewData, ['isPdf' => true]))
+            ->setPaper('a4', 'landscape')
+            ->download($pdfFilename);
     }
 }

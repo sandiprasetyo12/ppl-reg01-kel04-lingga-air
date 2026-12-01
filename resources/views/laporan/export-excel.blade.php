@@ -76,12 +76,12 @@
 
     <table>
         <tr>
-            <td colspan="15" class="header-title">
+            <td colspan="16" class="header-title">
                 LAPORAN REKAPITULASI PENYALURAN AIR BERSIH DARURAT KEKERINGAN
             </td>
         </tr>
         <tr>
-            <td colspan="15" class="header-sub">
+            <td colspan="16" class="header-sub">
                 @if($isPenyalur && $penyalurAktif)
                     Mitra Penyalur: {{ $penyalurAktif->nama_penyalur }} | Kabupaten Purbalingga
                 @else
@@ -89,7 +89,7 @@
                 @endif
             </td>
         </tr>
-        <tr><td colspan="15" style="border:none;">&nbsp;</td></tr>
+        <tr><td colspan="16" style="border:none;">&nbsp;</td></tr>
     </table>
 
     <!-- Metadata Laporan -->

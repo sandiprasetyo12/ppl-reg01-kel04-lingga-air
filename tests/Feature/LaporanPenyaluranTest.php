@@ -3,11 +3,15 @@
 namespace Tests\Feature;
 
 use App\Models\Desa;
+use App\Models\PenugasanDistribusi;
 use App\Models\Penyalur;
 use App\Models\Penyaluran;
+use App\Models\Permohonan;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Tests\TestCase;
 
 class LaporanPenyaluranTest extends TestCase
@@ -165,31 +169,126 @@ class LaporanPenyaluranTest extends TestCase
     }
 
     /**
-     * PBI-024: BPBD dan Penyalur dapat mengekspor laporan ke format Excel dan PDF
+     * PBI-024: BPBD dan Penyalur dapat mengekspor laporan ke format Excel (.xlsx) dan PDF (.pdf)
      */
     public function test_export_excel_and_pdf(): void
     {
-        // BPBD ekspor Excel
+        // BPBD ekspor Excel (.xlsx asli via Maatwebsite Excel)
         $excelResponse = $this->actingAs($this->bpbdUser)->get(route('laporan.export', ['format' => 'excel']));
         $excelResponse->assertStatus(200);
         $excelResponse->assertHeader('Content-Disposition');
         $this->assertStringContainsString('attachment', $excelResponse->headers->get('Content-Disposition'));
+        $this->assertStringContainsString('.xlsx', $excelResponse->headers->get('Content-Disposition'));
+        $bpbdExcelText = $this->extractXlsxText($excelResponse->baseResponse);
+        $this->assertStringContainsString('TEST-PMI-001', $bpbdExcelText);
+        $this->assertStringContainsString('TEST-PDAM-001', $bpbdExcelText);
 
-        // BPBD ekspor PDF
+        // BPBD ekspor PDF (.pdf asli via DomPDF)
         $pdfResponse = $this->actingAs($this->bpbdUser)->get(route('laporan.export', ['format' => 'pdf']));
         $pdfResponse->assertStatus(200);
-        $pdfResponse->assertSee('Laporan Rekapitulasi Penyaluran Bantuan Air Bersih Darurat');
+        $this->assertStringContainsString('application/pdf', (string) $pdfResponse->headers->get('Content-Type'));
+        $this->assertStringContainsString('.pdf', (string) $pdfResponse->headers->get('Content-Disposition'));
+        $this->assertStringStartsWith('%PDF-', $pdfResponse->getContent());
+
+        // Pratinjau HTML PDF BPBD memuat judul resmi
+        $pdfPreview = $this->actingAs($this->bpbdUser)->get(route('laporan.export', ['format' => 'pdf', 'preview' => 1]));
+        $pdfPreview->assertStatus(200);
+        $pdfPreview->assertSee('Laporan Rekapitulasi Penyaluran Bantuan Air Bersih Darurat');
 
         // Penyalur ekspor Excel (hanya miliknya)
         $penyalurExcel = $this->actingAs($this->pmiUser)->get(route('penyalur.laporan.export', ['format' => 'excel']));
         $penyalurExcel->assertStatus(200);
-        $penyalurExcel->assertSee('TEST-PMI-001');
-        $penyalurExcel->assertDontSee('TEST-PDAM-001');
+        $penyalurExcelText = $this->extractXlsxText($penyalurExcel->baseResponse);
+        $this->assertStringContainsString('TEST-PMI-001', $penyalurExcelText);
+        $this->assertStringNotContainsString('TEST-PDAM-001', $penyalurExcelText);
 
-        // Penyalur ekspor PDF (hanya miliknya)
+        // Penyalur ekspor PDF (binary valid + isolasi data pada konten PDF)
         $penyalurPdf = $this->actingAs($this->pmiUser)->get(route('penyalur.laporan.export', ['format' => 'pdf']));
         $penyalurPdf->assertStatus(200);
-        $penyalurPdf->assertSee('TEST-PMI-001');
-        $penyalurPdf->assertDontSee('TEST-PDAM-001');
+        $this->assertStringStartsWith('%PDF-', $penyalurPdf->getContent());
+
+        $penyalurPdfPreview = $this->actingAs($this->pmiUser)->get(route('penyalur.laporan.export', ['format' => 'pdf', 'preview' => 1]));
+        $penyalurPdfPreview->assertStatus(200);
+        $penyalurPdfPreview->assertSee('TEST-PMI-001');
+        $penyalurPdfPreview->assertDontSee('TEST-PDAM-001');
+    }
+
+    /**
+     * Foto BAST dari storage F-05 dirender dengan URL /storage/ dan URL eksternal tetap utuh,
+     * serta export() otomatis menyinkronkan data F-05 terbaru.
+     */
+    public function test_bast_photo_url_and_export_sync_from_penugasan(): void
+    {
+        $synced = Penyaluran::create([
+            'kode_penyaluran' => 'TEST-BAST-001',
+            'nomor_tiket' => 'TKT-BAST-001',
+            'kode_desa' => $this->desa1->kode_desa,
+            'penyalur_id' => $this->penyalurPmi->id,
+            'tanggal_penyaluran' => Carbon::now()->toDateString(),
+            'volume_air_liter' => 5000,
+            'jumlah_tangki' => 1,
+            'status' => 'Terkirim',
+            'foto_bukti' => 'penugasan/bast/sample-bast.jpg',
+        ]);
+
+        $external = Penyaluran::make([
+            'foto_bukti' => 'https://example.com/bast.jpg',
+        ]);
+
+        $this->assertStringEndsWith('/storage/penugasan/bast/sample-bast.jpg', (string) $synced->foto_bukti_url);
+        $this->assertSame('https://example.com/bast.jpg', $external->foto_bukti_url);
+
+        $bpbdIndex = $this->actingAs($this->bpbdUser)->get(route('laporan.index'));
+        $bpbdIndex->assertStatus(200);
+        $bpbdIndex->assertSee('/storage/penugasan/bast/sample-bast.jpg', false);
+
+        $penyalurIndex = $this->actingAs($this->pmiUser)->get(route('penyalur.laporan.index'));
+        $penyalurIndex->assertStatus(200);
+        $penyalurIndex->assertSee('/storage/penugasan/bast/sample-bast.jpg', false);
+
+        // Pastikan endpoint export() menyinkronkan PenugasanDistribusi yang belum masuk penyalurans
+        $permohonan = Permohonan::create([
+            'nomor_tiket' => 'TKT-SYNC-999',
+            'kode_desa' => $this->desa2->kode_desa,
+            'status' => 'Disetujui',
+            'kk_terdampak' => 50,
+            'hari_tanpa_air' => 3,
+            'jarak_sumber_air' => 800,
+            'kebutuhan_tangki' => 1,
+            'skor_ahp_saw' => 55.00,
+        ]);
+
+        PenugasanDistribusi::create([
+            'kode_penugasan' => 'DIST-SYNC-999',
+            'permohonan_id' => $permohonan->id,
+            'penyalur_id' => $this->penyalurPmi->id,
+            'ditugaskan_oleh' => $this->bpbdUser->id,
+            'tanggal_distribusi' => Carbon::now()->toDateString(),
+            'jam_distribusi' => '09:00',
+            'volume_air_liter' => 5000,
+            'status' => 'Dijadwalkan',
+        ]);
+
+        $exportResp = $this->actingAs($this->bpbdUser)->get(route('laporan.export', ['format' => 'excel']));
+        $exportResp->assertStatus(200);
+        $this->assertStringContainsString('DIST-SYNC-999', $this->extractXlsxText($exportResp->baseResponse));
+    }
+
+    private function extractXlsxText(mixed $response): string
+    {
+        $this->assertInstanceOf(BinaryFileResponse::class, $response);
+        $spreadsheet = IOFactory::load($response->getFile()->getPathname());
+        $sheet = $spreadsheet->getActiveSheet();
+
+        $values = [];
+        foreach ($sheet->toArray() as $row) {
+            foreach ($row as $cell) {
+                if ($cell !== null && $cell !== '') {
+                    $values[] = (string) $cell;
+                }
+            }
+        }
+
+        return implode("\n", $values);
     }
 }

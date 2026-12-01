@@ -96,9 +96,8 @@
                 </a>
                 <a 
                     href="{{ route('laporan.export', array_merge(request()->query(), ['format' => 'pdf'])) }}" 
-                    target="_blank"
                     class="h-8 px-3 inline-flex items-center gap-1.5 text-[11px] font-semibold text-white bg-[#00629B] hover:bg-[#004F7D] rounded-lg transition shadow-xs"
-                    title="Cetak atau simpan Laporan Resmi PDF"
+                    title="Unduh Laporan Resmi PDF"
                 >
                     <i class="fa-solid fa-file-pdf text-[11px]"></i>
                     <span>Ekspor PDF</span>
@@ -393,8 +392,8 @@
                                                     <i class="fa-solid fa-phone text-[7.5px] text-[#00629B]"></i> {{ $item->no_telepon_penerima }}
                                                 </div>
                                             @endif
-                                            @if($item->foto_bukti)
-                                                <a href="{{ $item->foto_bukti }}" target="_blank" class="inline-flex items-center gap-1 text-[9px] font-semibold text-[#00629B] hover:underline mt-0.5">
+                                            @if($item->foto_bukti_url)
+                                                <a href="{{ $item->foto_bukti_url }}" target="_blank" class="inline-flex items-center gap-1 text-[9px] font-semibold text-[#00629B] hover:underline mt-0.5">
                                                     <i class="fa-solid fa-image"></i> Foto BAST
                                                 </a>
                                             @endif

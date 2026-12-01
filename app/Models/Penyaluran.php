@@ -116,6 +116,28 @@ class Penyaluran extends Model
     }
 
     /**
+     * Hasilkan URL foto bukti BAST yang valid untuk URL eksternal maupun path storage F-05.
+     */
+    public function getFotoBuktiUrlAttribute(): ?string
+    {
+        $path = trim((string) ($this->foto_bukti ?? ''));
+        if ($path === '') {
+            return null;
+        }
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '/')) {
+            return $path;
+        }
+
+        $normalized = ltrim($path, '/');
+        if (str_starts_with($normalized, 'storage/')) {
+            return asset($normalized);
+        }
+
+        return asset('storage/' . $normalized);
+    }
+
+    /**
      * Sinkronkan satu record PenugasanDistribusi (F-05) ke tabel penyalurans (F-08).
      */
     public static function syncFromPenugasan(PenugasanDistribusi $penugasan): void
