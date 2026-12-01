@@ -49,12 +49,11 @@
             <span class="text-[9.5px] leading-none">Riwayat</span>
         </a>
 
-        <!-- 5. Lacak Pengajuan (Warna & font sama, tidak bisa dibuka) -->
+        <!-- 5. Lacak Pengajuan -->
         <a 
-            href="javascript:void(0)" 
-            class="min-h-[44px] flex flex-col items-center justify-center gap-1 py-1 rounded-lg text-center text-[#667085] hover:text-[#101828] transition cursor-pointer"
-            role="button"
-            title="Lacak Pengajuan"
+            href="{{ route('pengajuan.lacak') }}" 
+            class="min-h-[44px] flex flex-col items-center justify-center gap-1 py-1 rounded-lg transition text-center {{ request()->routeIs('pengajuan.lacak') ? 'text-[#00629B] font-bold' : 'text-[#667085] hover:text-[#101828]' }}"
+            @if(request()->routeIs('pengajuan.lacak')) aria-current="page" @endif
         >
             <svg class="w-4 h-4 text-current shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/>

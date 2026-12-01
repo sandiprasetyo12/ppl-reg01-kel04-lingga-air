@@ -201,8 +201,12 @@
                 </p>
             </div>
 
-            <!-- Titik Pengantaran Tandon & Mini Peta -->
-            <div class="card p-5 space-y-3">
+            <!-- ========================================================================================================= -->
+            <!-- // [DI-HIDE SEMENTARA: AWAL] BAGIAN TITIK DROP POINT PENGANTARAN TANDON & MINI PETA                           -->
+            <!-- // Kodingan di bawah ini di-hide sementara dengan class "hidden" dan style="display: none;"              -->
+            <!-- // Jika nanti ingin menampilkan kembali tandon air & peta, hapus class "hidden" dan style="display: none;" -->
+            <!-- ========================================================================================================= -->
+            <div class="card p-5 space-y-3 hidden" style="display: none;">
                 <div class="flex items-center justify-between">
                     <h3 class="font-bold text-xs text-slate-800 uppercase tracking-wider m-0">Titik Drop Point Pengantaran</h3>
                     <a 
@@ -220,13 +224,16 @@
 
                 <div id="detailMap" class="h-44 rounded-xl border border-slate-300 overflow-hidden" style="position: relative; z-index: 1; isolation: isolate;"></div>
             </div>
+            <!-- ========================================================================================================= -->
+            <!-- // [DI-HIDE SEMENTARA: AKHIR] BAGIAN TITIK DROP POINT PENGANTARAN TANDON & MINI PETA                         -->
+            <!-- ========================================================================================================= -->
 
-            <!-- Kontak Penanggung Jawab -->
+            <!-- Kontak Perwakilan Desa -->
             <div class="card p-5 space-y-2 text-xs">
-                <h3 class="font-bold text-slate-800 uppercase tracking-wider text-[11px] m-0">Kontak Penanggung Jawab</h3>
+                <h3 class="font-bold text-slate-800 uppercase tracking-wider text-[11px] m-0">Kontak Perwakilan Desa</h3>
                 <div class="space-y-1.5 text-slate-600">
                     <div class="flex justify-between">
-                        <span class="text-slate-400">Nama PJ:</span>
+                        <span class="text-slate-400">Nama:</span>
                         <span class="font-bold text-slate-800">{{ $desa->nama_pj }}</span>
                     </div>
                     <div class="flex justify-between">
@@ -263,6 +270,55 @@
     </div>
 </div>
 
+@if($hasActiveTicket && $activeTicket)
+<!-- MODAL PERINGATAN TIKET MASIH AKTIF (PBI-009) -->
+<div id="modalKirim" class="fixed inset-0 z-[99999] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-amber-200 overflow-hidden p-6 space-y-4 relative z-[100000]">
+        <div class="flex items-start gap-3">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0 bg-amber-50 text-amber-700 border border-amber-200">
+                ⚠️
+            </div>
+            <div>
+                <h3 class="text-lg font-bold text-slate-900 m-0">Pengajuan Belum Dapat Dikirim</h3>
+                <p class="text-xs text-amber-800 font-semibold mt-0.5">Pengajuan baru dapat diajukan kembali setelah 1 hari (24 jam) atau tiket aktif selesai</p>
+            </div>
+        </div>
+
+        <div class="bg-amber-50/80 p-4 rounded-xl border border-amber-200 text-xs space-y-3">
+            <p class="text-slate-700 leading-relaxed m-0">
+                Desa <strong>{{ $desa->nama_desa }}</strong> saat ini masih memiliki tiket pengajuan yang sedang aktif. Draf ini <strong>belum dapat dikirimkan</strong> dan baru dapat diajukan kembali setelah <strong>1 hari (1x24 jam)</strong> atau setelah tiket aktif selesai diproses.
+            </p>
+
+            <div class="bg-white p-3 rounded-lg border border-amber-200 space-y-1.5 shadow-2xs">
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-500">Nomor Tiket Aktif:</span>
+                    <span class="font-bold text-[#00629B] font-mono text-sm">{{ $activeTicket->nomor_tiket }}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-500">Status Saat Ini:</span>
+                    <span class="font-bold text-amber-800">{{ $activeTicket->status }}</span>
+                </div>
+                @if($activeTicket->tanggal_pengajuan)
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-500">Tanggal Diajukan:</span>
+                    <span class="font-semibold text-slate-700">{{ $activeTicket->tanggal_pengajuan->translatedFormat('d F Y, H:i') }} WIB</span>
+                </div>
+                @endif
+            </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+            <button type="button" onclick="closeKirimModal()" class="reset text-xs py-2 px-4 font-bold">
+                Tutup
+            </button>
+            <a href="{{ route('pengajuan.show', $activeTicket->id) }}" class="submit text-xs py-2 px-4 font-bold inline-flex items-center gap-1.5">
+                <span>Lihat Tiket Aktif</span>
+                <span>→</span>
+            </a>
+        </div>
+    </div>
+</div>
+@else
 <!-- MODAL KONFIRMASI KIRIM (PBI-009) -->
 <div id="modalKirim" class="fixed inset-0 z-[99999] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden p-6 space-y-4 relative z-[100000]">
@@ -304,6 +360,7 @@
         </form>
     </div>
 </div>
+@endif
 
 @push('scripts')
 <script>

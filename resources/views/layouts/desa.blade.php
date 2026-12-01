@@ -208,7 +208,7 @@
 <body class="bg-[#F8FAFC] text-[#101828] min-h-screen flex flex-col antialiased font-sans">
 
     {{-- TOP NAVBAR (NAVIGASI ATAS TANPA SIDEBAR) --}}
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#EAECF0] shadow-xs">
+    <header class="sticky top-0 z-40 bg-white border-b border-[#EAECF0] shadow-xs">
         <div class="w-full px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
             
             <!-- Kiri: Brand Logo -->
@@ -268,12 +268,11 @@
                     <span>Riwayat Pengajuan</span>
                 </a>
 
-                <!-- 5. Lacak Pengajuan (Warna & font sama, tidak bisa dibuka) -->
+                <!-- 5. Lacak Pengajuan -->
                 <a 
-                    href="javascript:void(0)" 
-                    class="whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#475467] hover:text-[#101828] hover:bg-[#F2F4F7] transition flex items-center gap-1.5 cursor-pointer"
-                    role="button"
-                    title="Lacak Pengajuan"
+                    href="{{ route('pengajuan.lacak') }}" 
+                    class="whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5 {{ request()->routeIs('pengajuan.lacak') ? 'bg-[#EBF5FB] text-[#00629B] font-semibold border border-[#BAE3F5] shadow-xs' : 'text-[#475467] font-medium hover:text-[#101828] hover:bg-[#F2F4F7]' }}"
+                    @if(request()->routeIs('pengajuan.lacak')) aria-current="page" @endif
                 >
                     <svg class="w-3.5 h-3.5 text-current shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -344,7 +343,7 @@
 
     {{-- KONTEN UTAMA --}}
     <main class="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-        @if (session('success'))
+        @if (session('success') && !request()->routeIs('pengajuan.success'))
             <div role="status" class="p-4 rounded-2xl bg-[#ECFDF3] border border-[#A6F4C5] text-[#027A48] text-xs sm:text-sm font-semibold flex items-center gap-2.5 shadow-xs">
                 <i class="fa-solid fa-circle-check text-base"></i>
                 <span>{{ session('success') }}</span>
@@ -396,6 +395,56 @@
             }
         });
     </script>
+
+    <!-- MODAL POP-UP KELAYAKAN STATUS AMAN -->
+    @if(session('modal_kelayakan_aman'))
+        @php
+            $modalAman = session('modal_kelayakan_aman');
+        @endphp
+        <div id="modalKelayakanAman" class="fixed inset-0 z-[99999] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in duration-200 relative z-[100000]">
+                <div class="p-6 text-center text-white" style="background: #00629B;">
+                    <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center mx-auto mb-3 text-2xl">
+                        💧
+                    </div>
+                    <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-white/20 text-white mb-1">
+                        Status Cek Kelayakan: AMAN
+                    </span>
+                    <h3 class="text-xl font-extrabold">Pengajuan Tidak Dapat Diproses</h3>
+                    <p class="text-xs text-sky-100 mt-1">Desa {{ $modalAman['desa'] ?? (Auth::user()?->desa?->nama_desa ?? '') }}</p>
+                </div>
+
+                <div class="p-6 space-y-4">
+                    <div class="border border-emerald-200 bg-emerald-50 rounded-xl p-4 flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-bold text-emerald-800 uppercase tracking-wider block">Skor Prioritas SPK (AHP-SAW)</span>
+                            <span class="text-2xl font-extrabold text-emerald-700">{{ number_format($modalAman['skor'] ?? 48.1, 1) }}</span>
+                            <span class="text-xs font-semibold text-emerald-600">/ 100 (Kategori Aman)</span>
+                        </div>
+                        <span class="status-badge status-aman">
+                            Kondisi Terkendali
+                        </span>
+                    </div>
+
+                    <div class="text-xs text-slate-600 space-y-2 leading-relaxed">
+                        <p class="font-medium text-slate-800">
+                            {{ $modalAman['pesan'] ?? 'Berdasarkan hasil Cek Kelayakan Mandiri (F-02), kondisi ketersediaan air di desa Anda dinyatakan dalam kondisi AMAN.' }}
+                        </p>
+                        <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 text-[11px] text-slate-600">
+                            <span class="font-bold text-slate-800 block mb-0.5">Ketentuan SOP Bantuan Air BPBD:</span>
+                            Armada tangki distribusi air bersih hanya diprioritaskan bagi desa yang berada pada status <strong class="text-rose-700">KRITIS</strong> atau <strong class="text-amber-700">WASPADA</strong>. Desa dengan status <strong>AMAN</strong> tidak dapat mengakses formulir pengajuan bantuan.
+                        </div>
+                    </div>
+
+                    <div class="pt-2">
+                        <button type="button" onclick="document.getElementById('modalKelayakanAman').classList.add('hidden')" class="w-full h-10 px-4 rounded-xl bg-[#00629B] hover:bg-[#004F7D] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center transition">
+                            Mengerti & Kembali
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
 
     @stack('scripts')
 </body>

@@ -114,4 +114,65 @@ class Penyaluran extends Model
 
         return $query;
     }
+
+    /**
+     * Sinkronkan satu record PenugasanDistribusi (F-05) ke tabel penyalurans (F-08).
+     */
+    public static function syncFromPenugasan(PenugasanDistribusi $penugasan): void
+    {
+        self::ensureTableExists();
+
+        $penugasan->loadMissing(['permohonan.desa', 'penyalur', 'buktiPenyaluran']);
+        $permohonan = $penugasan->permohonan;
+        $desa = $permohonan?->desa;
+        $penyalur = $penugasan->penyalur;
+        $latestBukti = $penugasan->buktiPenyaluran->first();
+
+        if (!$permohonan || !$permohonan->kode_desa) {
+            return;
+        }
+
+        $mappedStatus = match ($penugasan->status) {
+            'Selesai' => 'Terkirim',
+            'Dalam Perjalanan', 'Tiba di Lokasi' => 'Dalam Pengiriman',
+            default => 'Dijadwalkan',
+        };
+
+        $kapasitas = max(1, (int) ($penyalur->kapasitas_tangki_liter ?? 5000));
+        $jumlahTangki = max(1, (int) ceil($penugasan->volume_air_liter / $kapasitas));
+
+        self::updateOrCreate(
+            ['kode_penyaluran' => $penugasan->kode_penugasan],
+            [
+                'nomor_tiket' => $permohonan->nomor_tiket,
+                'kode_desa' => $permohonan->kode_desa,
+                'penyalur_id' => $penugasan->penyalur_id,
+                'tanggal_penyaluran' => $penugasan->tanggal_distribusi,
+                'volume_air_liter' => (int) $penugasan->volume_air_liter,
+                'jumlah_tangki' => $jumlahTangki,
+                'status' => $mappedStatus,
+                'titik_serah_terima' => $desa?->lokasi_drop_point ?: ('Balai Desa ' . ($desa?->nama_desa ?? '')),
+                'nama_penerima' => $desa?->nama_pj,
+                'no_telepon_penerima' => $desa?->no_wa,
+                'armada_nopol' => $penugasan->armada_nopol,
+                'nama_driver' => $penugasan->nama_driver,
+                'catatan' => $latestBukti?->catatan_kendala ?: $penugasan->catatan_admin,
+                'foto_bukti' => $latestBukti?->path_foto,
+            ]
+        );
+    }
+
+    /**
+     * Sinkronkan seluruh penugasan F-05 yang belum/sudah ada ke tabel penyalurans.
+     */
+    public static function syncAllFromPenugasanDistribusi(): void
+    {
+        if (!Schema::hasTable('penugasan_distribusi')) {
+            return;
+        }
+
+        PenugasanDistribusi::with(['permohonan.desa', 'penyalur', 'buktiPenyaluran'])
+            ->get()
+            ->each(fn (PenugasanDistribusi $p) => self::syncFromPenugasan($p));
+    }
 }
