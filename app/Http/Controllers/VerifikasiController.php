@@ -38,7 +38,9 @@ class VerifikasiController extends Controller
                     $p->update(['nomor_tiket' => $nomorTiket]);
                 }
 
-                if (!Permohonan::where('nomor_tiket', $nomorTiket)->exists()) {
+                $existing = Permohonan::where('nomor_tiket', $nomorTiket)->first();
+
+                if (!$existing) {
                     $desa = $p->desa;
                     $riwayat = $p->riwayatKelayakan;
                     $skor = $riwayat ? (float)$riwayat->skor : 75.00;
@@ -52,6 +54,7 @@ class VerifikasiController extends Controller
                             'Disetujui' => 'Disetujui',
                             'Ditolak' => 'Ditolak',
                             'Revisi' => 'Revisi',
+                            'Selesai' => 'Selesai',
                             default => 'Menunggu Verifikasi',
                         },
                         'kk_terdampak' => $p->jumlah_kk ?? ($riwayat->kk_terdampak ?? 100),
@@ -71,6 +74,8 @@ class VerifikasiController extends Controller
                         'surat_kades' => $p->suratKepalaDesa?->path_file,
                         'foto_lapangan' => $p->fotoKondisi->first()?->path_file,
                     ]);
+                } else {
+                    $this->syncBerkasFromPengajuan($existing, $p);
                 }
             }
         }
@@ -118,11 +123,45 @@ class VerifikasiController extends Controller
      */
     public function show($id)
     {
-        $permohonan = Permohonan::with(['desa', 'keputusanPermohonans.user'])
+        $permohonan = Permohonan::with(['desa', 'keputusanPermohonans.user', 'penugasans'])
             ->where('skor_ahp_saw', '>=', CekKelayakanService::AMBANG_WASPADA)
             ->findOrFail($id);
 
-        return view('verifikasi.show', compact('permohonan'));
+        $pengajuanTerkait = null;
+        if (\Illuminate\Support\Facades\Schema::hasTable('pengajuan') && $permohonan->nomor_tiket) {
+            $pengajuanTerkait = Pengajuan::with(['suratKepalaDesa', 'fotoKondisi'])
+                ->where('nomor_tiket', $permohonan->nomor_tiket)
+                ->first();
+
+            if ($pengajuanTerkait) {
+                $this->syncBerkasFromPengajuan($permohonan, $pengajuanTerkait);
+            }
+        }
+
+        return view('verifikasi.show', compact('permohonan', 'pengajuanTerkait'));
+    }
+
+    /**
+     * Sinkronkan berkas lampiran terbaru (termasuk hasil revisi susulan dari desa di F-07)
+     * agar detail verifikasi BPBD selalu menampilkan surat & foto lapangan terkini.
+     */
+    private function syncBerkasFromPengajuan(Permohonan $permohonan, Pengajuan $pengajuan): void
+    {
+        $updates = [];
+
+        $latestSurat = $pengajuan->suratKepalaDesa?->path_file;
+        if ($latestSurat && $latestSurat !== $permohonan->surat_kades) {
+            $updates['surat_kades'] = $latestSurat;
+        }
+
+        $latestFoto = $pengajuan->fotoKondisi->last()?->path_file;
+        if ($latestFoto && $latestFoto !== $permohonan->foto_lapangan) {
+            $updates['foto_lapangan'] = $latestFoto;
+        }
+
+        if ($updates !== []) {
+            $permohonan->update($updates);
+        }
     }
 
     /**
@@ -132,6 +171,13 @@ class VerifikasiController extends Controller
     public function prosesKeputusan(Request $request, $id)
     {
         $permohonan = Permohonan::with('desa')->findOrFail($id);
+
+        // Cegah keputusan ulang jika permohonan sudah diputuskan (Disetujui, Ditolak, atau Revisi)
+        if ($permohonan->status !== 'Menunggu Verifikasi') {
+            return redirect()
+                ->route('verifikasi.show', $permohonan->id)
+                ->with('error', "Permohonan {$permohonan->nomor_tiket} sudah berstatus {$permohonan->status} dan tidak dapat diputuskan ulang.");
+        }
 
         // Validasi input
         $request->validate([

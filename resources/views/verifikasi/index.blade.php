@@ -203,6 +203,7 @@
                             <option value="Menunggu Verifikasi" {{ request('status') == 'Menunggu Verifikasi' ? 'selected' : '' }}>Menunggu Verifikasi</option>
                             <option value="Revisi" {{ request('status') == 'Revisi' ? 'selected' : '' }}>Revisi</option>
                             <option value="Disetujui" {{ request('status') == 'Disetujui' ? 'selected' : '' }}>Disetujui</option>
+                            <option value="Selesai" {{ request('status') == 'Selesai' ? 'selected' : '' }}>Selesai</option>
                             <option value="Ditolak" {{ request('status') == 'Ditolak' ? 'selected' : '' }}>Ditolak</option>
                         </select>
 
@@ -377,6 +378,10 @@
                                         @elseif($item->status == 'Revisi')
                                             <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-semibold bg-[#FFFAEB] text-[#B54708] border border-[#FEDF89]">
                                                 Revisi
+                                            </span>
+                                        @elseif($item->status == 'Selesai')
+                                            <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-semibold bg-[#EBF5FB] text-[#00629B] border border-[#BAE3F5]">
+                                                Selesai
                                             </span>
                                         @else
                                             <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-semibold bg-[#FEF3F2] text-[#B42318] border border-[#FECDCA]">
