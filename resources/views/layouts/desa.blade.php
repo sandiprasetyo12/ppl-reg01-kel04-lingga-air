@@ -428,7 +428,7 @@
 
                     <div class="text-xs text-slate-600 space-y-2 leading-relaxed">
                         <p class="font-medium text-slate-800">
-                            {{ $modalAman['pesan'] ?? 'Berdasarkan hasil Cek Kelayakan Mandiri (F-02), kondisi ketersediaan air di desa Anda dinyatakan dalam kondisi AMAN.' }}
+                            {{ $modalAman['pesan'] ?? 'Berdasarkan hasil Cek Kelayakan Mandiri, kondisi ketersediaan air di desa Anda dinyatakan dalam kondisi AMAN.' }}
                         </p>
                         <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 text-[11px] text-slate-600">
                             <span class="font-bold text-slate-800 block mb-0.5">Ketentuan SOP Bantuan Air BPBD:</span>

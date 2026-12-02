@@ -219,13 +219,19 @@ class PengajuanController extends Controller
             $riwayat = $desa->latestRiwayatKelayakan;
         }
 
+        if (!$riwayat) {
+            return back()->withInput()->withErrors([
+                'kelayakan' => 'Silakan lakukan Cek Kelayakan Mandiri terlebih dahulu sebelum mengisi atau mengirim pengajuan.',
+            ]);
+        }
+
         if ($riwayat && strtolower($riwayat->status) === 'aman') {
             return redirect()->route('pengajuan.index')->with('modal_kelayakan_aman', [
                 'desa' => $desa->nama_desa,
                 'skor' => $riwayat->skor,
                 'status' => 'AMAN',
                 'rekomendasi' => $riwayat->rekomendasi ?? 'Kondisi air desa masih dalam batas aman terkendali.',
-                'pesan' => 'Pengajuan ditolak. Berdasarkan hasil Cek Kelayakan Mandiri (F-02), desa Anda berstatus AMAN. Pengajuan bantuan air bersih hanya dapat diproses untuk status Kritis atau Waspada.',
+                'pesan' => 'Pengajuan ditolak. Berdasarkan hasil Cek Kelayakan Mandiri, desa Anda berstatus AMAN. Pengajuan bantuan air bersih hanya dapat diproses untuk status Kritis atau Waspada.',
             ]);
         }
 

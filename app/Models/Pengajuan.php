@@ -117,6 +117,16 @@ class Pengajuan extends Model
         return $this->status === 'Draf';
     }
 
+    public function draftNumber(): string
+    {
+        $urutan = self::where('kode_desa', $this->kode_desa)
+            ->where('status', 'Draf')
+            ->where('id', '<=', $this->id)
+            ->count();
+
+        return str_pad((string) max(1, $urutan), 4, '0', STR_PAD_LEFT);
+    }
+
     public function isActive(): bool
     {
         return in_array($this->status, ['Diajukan', 'Dalam Telaah', 'Disetujui', 'Dijadwalkan', 'Revisi']);

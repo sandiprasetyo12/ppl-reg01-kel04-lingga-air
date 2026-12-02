@@ -33,7 +33,7 @@
             <div class="text-xs">
                 <p class="font-bold text-xs text-slate-800">Data Cek Kelayakan Belum Diisi</p>
                 <p class="mt-0.5 text-[#475467]">
-                    Formulir pengajuan bantuan air membutuhkan data dari hasil <strong>Cek Kelayakan Mandiri (F-02)</strong>. Nilai parameter kebutuhan akan terkunci dan terisi otomatis setelah Anda menjalankan simulasi kelayakan untuk desa Anda.
+                    Formulir pengajuan bantuan air membutuhkan data dari hasil <strong>Cek Kelayakan Mandiri</strong>. Nilai parameter kebutuhan akan terkunci dan terisi otomatis setelah Anda menjalankan simulasi kelayakan untuk desa Anda.
                 </p>
                 <a href="{{ route('cek-kelayakan.index') }}" class="submit mt-2 text-xs py-1.5 px-3 inline-flex">
                     Mulai Cek Kelayakan Sekarang →
@@ -133,7 +133,7 @@
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                         <i class="fa-solid fa-lock text-gray-500" aria-hidden="true"></i>
-                        <span>Parameter Kebutuhan (Terkunci dari Cek Kelayakan F-02)</span>
+                        <span>Parameter Kebutuhan (Terkunci dari Cek Kelayakan)</span>
                     </span>
                     <span class="text-[11px] font-bold text-slate-600 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full">
                         Nilai Terkunci Otomatis
@@ -207,6 +207,7 @@
             </div>
 
             <!-- Field 3: Alasan Pengajuan -->
+            <fieldset @disabled(!$simulasi) class="space-y-5 border-0 p-0 m-0 min-w-0 {{ !$simulasi ? 'opacity-60 select-none' : '' }}">
             <div class="pt-2">
                 <label for="alasan_pengajuan" class="block font-semibold text-xs sm:text-sm text-[#344054] mb-1.5">
                     Alasan Pengajuan &amp; Kondisi Sumber Air
@@ -216,8 +217,9 @@
                     id="alasan_pengajuan" 
                     rows="3" 
                     required 
-                    class="w-full !p-3.5 !rounded-lg !border !border-[#D0D5DD] focus:!border-[#00629B] focus:!ring-2 focus:!ring-[#00629B]/20 outline-none !text-xs sm:!text-sm text-[#101828] placeholder-[#98A2B3] !leading-relaxed shadow-xs"
-                    placeholder="Contoh: Sumber air sumur gali dan mata air desa mengering total selama dua minggu terakhir akibat musim kemarau panjang. Warga terpaksa membeli air pikulan..." 
+                    @disabled(!$simulasi)
+                    class="w-full !p-3.5 !rounded-lg !border !border-[#D0D5DD] focus:!border-[#00629B] focus:!ring-2 focus:!ring-[#00629B]/20 outline-none !text-xs sm:!text-sm text-[#101828] placeholder-[#98A2B3] !leading-relaxed shadow-xs {{ !$simulasi ? '!bg-slate-100 cursor-not-allowed' : '' }}"
+                    placeholder="{{ $simulasi ? 'Contoh: Sumber air sumur gali dan mata air desa mengering total selama dua minggu terakhir akibat musim kemarau panjang. Warga terpaksa membeli air pikulan...' : 'Lakukan Cek Kelayakan Mandiri terlebih dahulu untuk mengaktifkan pengisian formulir...' }}" 
                 >{{ old('alasan_pengajuan') }}</textarea>
                 <p class="hint">Jelaskan kondisi riil sumur, embung, atau aliran air pipa warga saat ini.</p>
             </div>
@@ -239,7 +241,7 @@
                 </div>
 
                 <!-- Dropzone / Picker -->
-                <div class="group border-2 border-dashed border-slate-300 hover:border-sky-500 rounded-xl p-5 text-center bg-slate-50 hover:bg-sky-50/30 transition cursor-pointer" onclick="document.getElementById('foto_lapangan').click()">
+                <div class="group border-2 border-dashed border-slate-300 rounded-xl p-5 text-center bg-slate-50 transition {{ $simulasi ? 'hover:border-sky-500 hover:bg-sky-50/30 cursor-pointer' : 'cursor-not-allowed pointer-events-none' }}" @if($simulasi) onclick="document.getElementById('foto_lapangan').click()" @endif>
                     <input 
                         type="file" 
                         name="foto_lapangan[]" 
@@ -278,10 +280,10 @@
                 <div
                     id="suratDropzone"
                     role="button"
-                    tabindex="0"
+                    tabindex="{{ $simulasi ? '0' : '-1' }}"
                     aria-controls="surat_kepala_desa"
-                    class="rounded-xl border-2 border-dashed border-gray-300 bg-white p-5 text-center transition-colors hover:border-sky-400 hover:bg-sky-50/40 cursor-pointer"
-                    onclick="if (event.target.id !== 'surat_kepala_desa') document.getElementById('surat_kepala_desa').click()"
+                    class="rounded-xl border-2 border-dashed border-gray-300 bg-white p-5 text-center transition-colors {{ $simulasi ? 'hover:border-sky-400 hover:bg-sky-50/40 cursor-pointer' : 'bg-slate-50 cursor-not-allowed pointer-events-none' }}"
+                    @if($simulasi) onclick="if (event.target.id !== 'surat_kepala_desa') document.getElementById('surat_kepala_desa').click()" @endif
                 >
                     <input 
                         type="file" 
@@ -362,10 +364,12 @@
                     name="catatan_tambahan" 
                     id="catatan_tambahan" 
                     rows="3" 
-                    class="!px-4 !py-3 !min-h-0 !rounded-lg !border !border-[#D0D5DD] focus:!border-[#00629B] focus:!ring-2 focus:!ring-[#00629B]/20 outline-none !text-xs sm:!text-sm text-[#101828] placeholder:text-gray-400 !leading-relaxed shadow-xs resize-y"
+                    @disabled(!$simulasi)
+                    class="!px-4 !py-3 !min-h-0 !rounded-lg !border !border-[#D0D5DD] focus:!border-[#00629B] focus:!ring-2 focus:!ring-[#00629B]/20 outline-none !text-xs sm:!text-sm text-[#101828] placeholder:text-gray-400 !leading-relaxed shadow-xs resize-y {{ !$simulasi ? '!bg-slate-100 cursor-not-allowed' : '' }}"
                     placeholder="Contoh: Akses mobil tangki lewat gerbang utama balai desa"
                 >{{ old('catatan_tambahan') }}</textarea>
             </div>
+            </fieldset>
 
         </div>
 

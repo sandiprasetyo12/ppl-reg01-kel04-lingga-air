@@ -48,11 +48,14 @@
         </div>
     @else
         {{-- Card layout mobile-first agar mudah diakses dari ponsel pintar --}}
-        <div class="{{ $penugasanList->count() === 1 ? 'grid grid-cols-1 max-w-2xl mx-auto gap-4' : 'grid grid-cols-1 lg:grid-cols-2 gap-4' }}">
+        <div class="{{ $penugasanList->count() === 1 ? 'grid grid-cols-1 max-w-3xl mx-auto gap-5' : 'grid grid-cols-1 lg:grid-cols-2 gap-5' }}">
             @foreach($penugasanList as $tugas)
                 @php
                     $desa = $tugas->permohonan->desa ?? null;
                     $nextStatus = $tugas->nextAllowedStatus();
+                    $steps = ['Dijadwalkan', 'Dalam Perjalanan', 'Tiba di Lokasi', 'Selesai'];
+                    $currentIdx = array_search($tugas->status, $steps, true);
+                    $currentIdx = $currentIdx === false ? 0 : $currentIdx;
                     $badgeClass = match($tugas->status) {
                         'Dijadwalkan' => 'bg-amber-50 text-amber-800 border-amber-200',
                         'Dalam Perjalanan' => 'bg-sky-50 text-sky-800 border-sky-200',
@@ -61,11 +64,11 @@
                         default => 'bg-slate-100 text-slate-700 border-slate-200',
                     };
                 @endphp
-                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-4">
-                    <div class="flex items-start justify-between gap-2">
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+                    <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
                         <div>
                             <span class="font-mono font-bold text-xs text-[#00629B]">{{ $tugas->kode_penugasan }}</span>
-                            <h2 class="text-base font-bold text-slate-900 mt-0.5 mb-0">
+                            <h2 class="text-base sm:text-lg font-bold text-slate-900 mt-0.5 mb-0">
                                 Desa {{ $desa->nama_desa ?? '-' }}
                             </h2>
                             <span class="text-[11px] text-slate-500">Kec. {{ $desa->kecamatan ?? '-' }} &middot; Tiket {{ $tugas->permohonan->nomor_tiket ?? '-' }}</span>
@@ -73,6 +76,17 @@
                         <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border shrink-0 {{ $badgeClass }}">
                             {{ $tugas->status }}
                         </span>
+                    </div>
+
+                    {{-- Mini Stepper Progres --}}
+                    <div class="grid grid-cols-4 gap-1.5">
+                        @foreach($steps as $idx => $stepLabel)
+                            @php $done = $idx <= $currentIdx; @endphp
+                            <div class="text-center">
+                                <div class="h-1.5 rounded-full mb-1.5 {{ $done ? ($tugas->status === 'Selesai' ? 'bg-emerald-500' : 'bg-[#00629B]') : 'bg-slate-200' }}"></div>
+                                <span class="block text-[10px] leading-tight {{ $done ? 'font-bold text-slate-800' : 'text-slate-400' }}">{{ $stepLabel }}</span>
+                            </div>
+                        @endforeach
                     </div>
 
                     {{-- Info Jadwal, Volume, Titik Drop, Kontak PJ --}}
@@ -106,7 +120,7 @@
                         @endif
                     </div>
 
-                    @if($tugas->catatan_admin)
+                    @if($tugas->catatan_admin && trim($tugas->catatan_admin) !== '-')
                         <div class="text-xs bg-sky-50 border border-sky-200 text-sky-900 rounded-xl p-3">
                             <strong>Instruksi BPBD:</strong> {{ $tugas->catatan_admin }}
                         </div>
@@ -163,8 +177,39 @@
                             </button>
                         </form>
                     @else
-                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-emerald-700 font-bold">
-                            <span>✓ Penyaluran Selesai &amp; Bukti BAST Tersimpan ({{ $tugas->buktiPenyaluran->count() }} foto)</span>
+                        <div class="pt-3 border-t border-slate-100 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-emerald-700">
+                                    ✓ Penyaluran Selesai ({{ $tugas->buktiPenyaluran->count() }} bukti BAST)
+                                </span>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-[10px] font-bold text-slate-600">
+                                    🔒 Terkunci (Tidak Dapat Diubah)
+                                </span>
+                            </div>
+
+                            @foreach($tugas->buktiPenyaluran as $bukti)
+                                <div class="grid grid-cols-1 sm:grid-cols-12 rounded-xl border border-slate-200 overflow-hidden bg-slate-50">
+                                    <div class="sm:col-span-5 bg-slate-200">
+                                        <img src="{{ asset('storage/' . $bukti->path_foto) }}" alt="Bukti BAST {{ $tugas->kode_penugasan }}" class="w-full h-36 sm:h-full object-cover">
+                                    </div>
+                                    <div class="sm:col-span-7 p-3.5 bg-white text-xs flex flex-col justify-between space-y-2">
+                                        <div class="space-y-1">
+                                            <div class="font-bold text-slate-900 truncate">{{ $bukti->nama_file ?? 'Foto Bukti BAST' }}</div>
+                                            <div class="text-[11px] text-slate-500">Diunggah: {{ $bukti->waktu_unggah?->translatedFormat('d M Y, H:i') }} WIB</div>
+                                            @if($bukti->catatan_kendala)
+                                                <div class="mt-1.5 p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px]">
+                                                    <strong>Catatan:</strong> {{ $bukti->catatan_kendala }}
+                                                </div>
+                                            @endif
+                                        </div>
+                                        <div>
+                                            <a href="{{ asset('storage/' . $bukti->path_foto) }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-bold transition">
+                                                <span>Lihat Foto Penuh ↗</span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
                         </div>
                     @endif
                 </div>

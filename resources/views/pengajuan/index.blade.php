@@ -3,7 +3,7 @@
 @section('title', 'Draf & Status Pengajuan | Lingga Air')
 
 @section('content')
-<div class="space-y-6">
+<div class="space-y-4">
 
     <!-- HEADER TITLE & TOP ACTIONS -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-[#EAECF0]">
@@ -33,13 +33,13 @@
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-stretch">
         
         <!-- Card 1: Draf Tersimpan -->
-        <div class="card p-4 flex flex-col gap-2 h-full min-h-[124px]">
-            <div class="w-9 h-9 rounded-lg bg-[#F8FAFC] border border-[#D0D5DD] flex items-center justify-center shrink-0 text-[#667085]">
+        <div class="card p-3.5 flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-[#F8FAFC] border border-[#D0D5DD] flex items-center justify-center shrink-0 text-[#667085]">
                 <i class="fa-solid fa-file-pen text-sm text-[#00629B]"></i>
             </div>
             <div class="min-w-0">
                 <span class="text-[11px] font-semibold text-[#667085] uppercase tracking-wide block">Draf Tersimpan</span>
-                <span class="text-xl font-bold text-[#101828] block" style="font-variant-numeric: tabular-nums;">
+                <span class="text-lg font-bold text-[#101828] block leading-tight" style="font-variant-numeric: tabular-nums;">
                     {{ $drafList->total() }}
                 </span>
                 <span class="text-[11px] text-[#667085]">Dapat diubah atau dihapus</span>
@@ -47,35 +47,35 @@
         </div>
 
         <!-- Card 2: Tiket Aktif -->
-        <div class="card p-4 flex flex-col gap-2 h-full min-h-[124px]">
-            <div class="w-9 h-9 rounded-lg bg-[#F8FAFC] border border-[#D0D5DD] flex items-center justify-center shrink-0 text-[#667085]">
+        <div class="card p-3.5 flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-[#F8FAFC] border border-[#D0D5DD] flex items-center justify-center shrink-0 text-[#667085]">
                 <i class="fa-solid fa-ticket text-sm text-[#00629B]"></i>
             </div>
-            <div class="min-w-0">
+            <div class="min-w-0 flex-1">
                 <span class="text-[11px] font-semibold text-[#667085] uppercase tracking-wide block">Tiket Aktif</span>
                 @if($hasActiveTicket)
-                    <span class="text-xl font-bold text-[#B54708] block truncate font-mono">{{ $activeTicket->nomor_tiket }}</span>
-                    <div class="flex items-center justify-between gap-2 mt-1">
+                    <span class="text-base font-bold text-[#B54708] block truncate font-mono leading-tight">{{ $activeTicket->nomor_tiket }}</span>
+                    <div class="flex items-center justify-between gap-2 mt-0.5">
                         <span class="text-[11px] text-[#667085]">{{ $activeTicket->status }}</span>
-                        <a href="{{ route('pengajuan.lacak', ['id' => $activeTicket->id]) }}" class="text-xs font-bold text-[#00629B] hover:underline inline-flex items-center gap-1">
+                        <a href="{{ route('pengajuan.lacak', ['id' => $activeTicket->id]) }}" class="text-[11px] font-bold text-[#00629B] hover:underline inline-flex items-center gap-1">
                             Lacak Tiket &rarr;
                         </a>
                     </div>
                 @else
-                    <span class="text-xl font-bold text-[#027A48] block">Tidak Ada Tiket Aktif</span>
+                    <span class="text-base font-bold text-[#027A48] block leading-tight">Tidak Ada Tiket Aktif</span>
                     <span class="text-[11px] text-[#667085]">Siap mengajukan baru</span>
                 @endif
             </div>
         </div>
 
         <!-- Card 3: Riwayat Terkirim -->
-        <div class="card p-4 flex flex-col gap-2 h-full min-h-[124px]">
-            <div class="w-9 h-9 rounded-lg bg-[#F8FAFC] border border-[#D0D5DD] flex items-center justify-center shrink-0 text-[#667085]">
+        <div class="card p-3.5 flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-[#F8FAFC] border border-[#D0D5DD] flex items-center justify-center shrink-0 text-[#667085]">
                 <i class="fa-solid fa-hourglass-half text-sm text-[#00629B]"></i>
             </div>
             <div class="min-w-0">
                 <span class="text-[11px] font-semibold text-[#667085] uppercase tracking-wide block">Dalam Antrean</span>
-                <span class="text-xl font-bold text-[#101828] block" style="font-variant-numeric: tabular-nums;">
+                <span class="text-lg font-bold text-[#101828] block leading-tight" style="font-variant-numeric: tabular-nums;">
                     {{ $riwayatList->total() }}
                 </span>
                 <span class="text-[11px] text-[#667085]">Pengajuan yang telah dikirim</span>
@@ -86,12 +86,12 @@
 
     <!-- SEKSI 1: TABEL DRAF PENGAJUAN (PBI-008) -->
     <div class="card overflow-hidden">
-        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between" style="background: #fafcfe;">
+        <div class="px-5 py-3 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1" style="background: #fafcfe;">
             <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-                <h2 class="text-base font-bold text-slate-800 m-0">Draf Pengajuan Belum Dikirim ({{ $drafList->total() }})</h2>
+                <h2 class="text-sm sm:text-base font-bold text-slate-800 m-0">Draf Pengajuan Belum Dikirim ({{ $drafList->total() }})</h2>
             </div>
-            <span class="text-xs text-slate-500">Draf milik desa Anda yang masih dapat diubah atau dihapus</span>
+            <span class="text-[11px] text-slate-500">Draf milik desa Anda yang masih dapat diubah atau dihapus</span>
         </div>
 
         @if($drafList->count() > 0)
@@ -111,7 +111,7 @@
                         @foreach($drafList as $draf)
                             <tr class="hover:bg-slate-50 transition">
                                 <td class="py-3.5 px-4">
-                                    <div class="font-bold text-slate-900 font-mono">#DRAF-{{ str_pad($draf->id, 4, '0', STR_PAD_LEFT) }}</div>
+                                    <div class="font-bold text-slate-900 font-mono">#DRAF-{{ $draf->draftNumber() }}</div>
                                     <div class="text-[11px] text-slate-500 mt-0.5">{{ $draf->created_at->translatedFormat('d M Y, H:i') }} WIB</div>
                                 </td>
 
@@ -173,7 +173,7 @@
                                         </a>
 
                                         <!-- Hapus Draf dengan Konfirmasi -->
-                                        <button type="button" onclick="confirmDeleteDraf({{ $draf->id }}, 'DRAF-{{ str_pad($draf->id, 4, '0', STR_PAD_LEFT) }}')" class="btn-danger py-1 px-2.5 min-h-0 text-xs" title="Hapus Draf">
+                                        <button type="button" onclick="confirmDeleteDraf({{ $draf->id }}, 'DRAF-{{ $draf->draftNumber() }}')" class="btn-danger py-1 px-2.5 min-h-0 text-xs" title="Hapus Draf">
                                             Hapus
                                         </button>
 
@@ -201,12 +201,12 @@
 
     <!-- SEKSI 2: RIWAYAT PENGAJUAN TERKIRIM (NON-DRAF) -->
     <div class="card overflow-hidden">
-        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between" style="background: #fafcfe;">
+        <div class="px-5 py-3 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1" style="background: #fafcfe;">
             <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full" style="background: #00629B;"></span>
-                <h2 class="text-base font-bold text-slate-800 m-0">Riwayat Pengajuan Terkirim &amp; Tiket Aktif ({{ $riwayatList->total() }})</h2>
+                <h2 class="text-sm sm:text-base font-bold text-slate-800 m-0">Riwayat Pengajuan Terkirim &amp; Tiket Aktif ({{ $riwayatList->total() }})</h2>
             </div>
-            <span class="text-xs text-slate-500">Pengajuan yang sudah dikirim terkunci dan tidak dapat diubah</span>
+            <span class="text-[11px] text-slate-500">Pengajuan yang sudah dikirim terkunci dan tidak dapat diubah</span>
         </div>
 
         @if($riwayatList->count() > 0)

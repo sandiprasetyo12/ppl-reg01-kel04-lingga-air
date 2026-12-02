@@ -338,5 +338,12 @@ class PenugasanPenyalurTest extends TestCase
         $resLaporan = $this->actingAs($this->userPenyalurA)->get(route('penyalur.laporan.index'));
         $resLaporan->assertStatus(200);
         $resLaporan->assertSee('5.000');
+
+        // 8. Di halaman Tugas Penyaluran, bukti BAST bisa dilihat kembali (read-only) namun terkunci (tidak bisa diedit)
+        $resTugasSelesai = $this->actingAs($this->userPenyalurA)->get(route('penyalur.penugasan.index'));
+        $resTugasSelesai->assertStatus(200);
+        $resTugasSelesai->assertSee('Terkunci (Tidak Dapat Diubah)');
+        $resTugasSelesai->assertSee('Lihat Foto Penuh');
+        $resTugasSelesai->assertDontSee('Unggah BAST &amp; Selesaikan Tugas', false);
     }
 }

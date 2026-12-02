@@ -49,7 +49,7 @@
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                         <span>🔒</span>
-                        <span>Parameter Kebutuhan (Terkunci dari Cek Kelayakan F-02)</span>
+                        <span>Parameter Kebutuhan (Terkunci dari Cek Kelayakan)</span>
                     </span>
                     <span class="text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
                         Nilai Terkunci Otomatis

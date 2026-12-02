@@ -302,7 +302,7 @@ class PengajuanBantuanAirTest extends TestCase
         // 1. Cek pada form pembuatan pengajuan baru
         $responseCreate = $this->actingAs($this->userDesaA)->get(route('pengajuan.create'));
         $responseCreate->assertStatus(200);
-        $responseCreate->assertSee('Parameter Kebutuhan (Terkunci dari Cek Kelayakan F-02)');
+        $responseCreate->assertSee('Parameter Kebutuhan (Terkunci dari Cek Kelayakan)');
         $responseCreate->assertSee('readonly', false);
         $responseCreate->assertSee('jumlah_kk_display');
         $responseCreate->assertSee('hari_tanpa_air_display');
@@ -321,7 +321,7 @@ class PengajuanBantuanAirTest extends TestCase
 
         $responseEdit = $this->actingAs($this->userDesaA)->get(route('pengajuan.edit', $draf->id));
         $responseEdit->assertStatus(200);
-        $responseEdit->assertSee('Parameter Kebutuhan (Terkunci dari Cek Kelayakan F-02)');
+        $responseEdit->assertSee('Parameter Kebutuhan (Terkunci dari Cek Kelayakan)');
         $responseEdit->assertSee('readonly', false);
         $responseEdit->assertSee('Nilai Terkunci Otomatis');
     }
@@ -557,5 +557,32 @@ class PengajuanBantuanAirTest extends TestCase
         $responseCek->assertStatus(200);
         $responseCek->assertSee('Pengajuan Bantuan Air');
         $responseCek->assertSee(route('pengajuan.create'));
+
+        // 5. Desa yang belum pernah cek kelayakan: form create terkunci (disabled) dan POST store ditolak
+        $userBaru = \App\Models\User::factory()->create(['role' => 'desa']);
+        Desa::create([
+            'kode_desa' => '33.03.99.9999',
+            'user_id' => $userBaru->id,
+            'nama_desa' => 'Desa Belum Cek',
+            'kecamatan' => 'Padamara',
+            'jumlah_kk_total' => 300,
+            'jumlah_jiwa_total' => 1000,
+            'jumlah_balita' => 30,
+            'jumlah_lansia' => 40,
+            'jumlah_disabilitas' => 5,
+        ]);
+
+        $resBelumCek = $this->actingAs($userBaru)->get(route('pengajuan.create'));
+        $resBelumCek->assertStatus(200);
+        $resBelumCek->assertSee('disabled', false);
+
+        $resPostBelumCek = $this->actingAs($userBaru)->post(route('pengajuan.store'), [
+            'action' => 'draf',
+            'jumlah_kk' => 100,
+            'hari_tanpa_air' => 5,
+            'jarak_sumber_air' => 1000,
+            'alasan_pengajuan' => 'Mencoba isi pengajuan tanpa cek kelayakan.',
+        ]);
+        $resPostBelumCek->assertSessionHasErrors(['kelayakan']);
     }
 }

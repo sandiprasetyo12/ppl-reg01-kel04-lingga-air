@@ -19,19 +19,8 @@ use App\Http\Controllers\Admin\DashboardChartController;
 use App\Http\Controllers\Admin\PengumumanController;
 use App\Http\Controllers\TrackingController;
 
-// Route Public
+// Route Public (Beranda)
 Route::get('/', function () {
-    if (auth()->check()) {
-        $user = auth()->user();
-        // Hanya redirect ke dashboard jika pengguna sudah menyelesaikan onboarding
-        if ($user->hasCompletedOnboarding()) {
-            return match ($user->role) {
-                'bpbd' => redirect()->route('admin.dashboard'),
-                'penyalur' => redirect()->route('penyalur.dashboard'),
-                default => redirect()->route('desa.dashboard'),
-            };
-        }
-    }
     return view('welcome');
 })->name('home');
 

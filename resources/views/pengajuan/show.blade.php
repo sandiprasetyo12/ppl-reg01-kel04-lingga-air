@@ -11,7 +11,7 @@
             <div class="eyebrow">Layanan Desa</div>
             <div class="flex items-center gap-3">
                 <h1 class="text-lg sm:text-xl font-bold text-[#101828] tracking-tight font-mono m-0">
-                    {{ $pengajuan->isDraft() ? 'Draf #' . str_pad($pengajuan->id, 4, '0', STR_PAD_LEFT) : $pengajuan->nomor_tiket }}
+                    {{ $pengajuan->isDraft() ? 'Draf #' . $pengajuan->draftNumber() : $pengajuan->nomor_tiket }}
                 </h1>
                 @php
                     $badge = match($pengajuan->status) {
@@ -168,8 +168,8 @@
 
         </div>
 
-        <!-- KOLOM KANAN: MAPS & HASIL EVALUASI (4 Kolom) -->
-        <div class="lg:col-span-4 space-y-6">
+        <!-- KOLOM KANAN: RINGKASAN & HASIL EVALUASI (4 Kolom) -->
+        <div class="lg:col-span-4 space-y-4">
             
             <!-- Hasil Cek Kelayakan SPK -->
             <div class="card p-5 space-y-3" style="background: #f0f8fb; border-color: #cae4ef;">
@@ -201,32 +201,26 @@
                 </p>
             </div>
 
-            <!-- ========================================================================================================= -->
-            <!-- // [DI-HIDE SEMENTARA: AWAL] BAGIAN TITIK DROP POINT PENGANTARAN TANDON & MINI PETA                           -->
-            <!-- // Kodingan di bawah ini di-hide sementara dengan class "hidden" dan style="display: none;"              -->
-            <!-- // Jika nanti ingin menampilkan kembali tandon air & peta, hapus class "hidden" dan style="display: none;" -->
-            <!-- ========================================================================================================= -->
-            <div class="card p-5 space-y-3 hidden" style="display: none;">
-                <div class="flex items-center justify-between">
-                    <h3 class="font-bold text-xs text-slate-800 uppercase tracking-wider m-0">Titik Drop Point Pengantaran</h3>
-                    <a 
-                        href="https://www.google.com/maps?q={{ $pengajuan->latitude ?? $desa->latitude ?? -7.2845100 }},{{ $pengajuan->longitude ?? $desa->longitude ?? 109.4321000 }}" 
-                        target="_blank" 
-                        rel="noopener noreferrer" 
-                        class="text-[11px] font-bold text-[#086288] hover:underline inline-flex items-center gap-1"
-                    >
-                        <span>🗺</span>
-                        <span>Buka Google Maps ↗</span>
-                    </a>
+            <!-- Ringkasan Estimasi & Kelengkapan Berkas -->
+            <div class="card p-5 space-y-2.5 text-xs">
+                <h3 class="font-bold text-slate-800 uppercase tracking-wider text-[11px] m-0 pb-2 border-b border-slate-100">Ringkasan Kebutuhan &amp; Berkas</h3>
+                <div class="space-y-2 text-slate-600">
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Estimasi Pasokan:</span>
+                        <span class="font-bold text-[#086288]">{{ number_format($pengajuan->estimasiLiter(), 0, ',', '.') }} L ({{ $pengajuan->estimasiTangki() }} Tangki)</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Foto Lapangan:</span>
+                        <span class="font-bold text-slate-800">{{ $pengajuan->fotoKondisi->count() }} / 3 Foto</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Surat Kades:</span>
+                        <span class="font-bold {{ $pengajuan->suratKepalaDesa ? 'text-emerald-700' : 'text-amber-700' }}">
+                            {{ $pengajuan->suratKepalaDesa ? 'Terlampir' : 'Belum diunggah' }}
+                        </span>
+                    </div>
                 </div>
-                <p class="text-xs font-bold text-slate-800 m-0">{{ $pengajuan->lokasi_pengantaran ?: 'Halaman Balai Desa ' . $desa->nama_desa }}</p>
-                <p class="text-[11px] text-slate-500 font-mono m-0">{{ $pengajuan->latitude ?? $desa->latitude }}, {{ $pengajuan->longitude ?? $desa->longitude }}</p>
-
-                <div id="detailMap" class="h-44 rounded-xl border border-slate-300 overflow-hidden" style="position: relative; z-index: 1; isolation: isolate;"></div>
             </div>
-            <!-- ========================================================================================================= -->
-            <!-- // [DI-HIDE SEMENTARA: AKHIR] BAGIAN TITIK DROP POINT PENGANTARAN TANDON & MINI PETA                         -->
-            <!-- ========================================================================================================= -->
 
             <!-- Kontak Perwakilan Desa -->
             <div class="card p-5 space-y-2 text-xs">
