@@ -272,6 +272,62 @@ class LaporanPenyaluranTest extends TestCase
         $exportResp = $this->actingAs($this->bpbdUser)->get(route('laporan.export', ['format' => 'excel']));
         $exportResp->assertStatus(200);
         $this->assertStringContainsString('DIST-SYNC-999', $this->extractXlsxText($exportResp->baseResponse));
+
+        // Nama penerima yang sudah dikonfirmasi custom tidak tertimpa saat sync ulang
+        Penyaluran::where('kode_penyaluran', 'DIST-SYNC-999')->update(['nama_penerima' => 'Ketua RT 02 Setempat']);
+        Penyaluran::syncAllFromPenugasanDistribusi();
+        $this->assertDatabaseHas('penyalurans', [
+            'kode_penyaluran' => 'DIST-SYNC-999',
+            'nama_penerima' => 'Ketua RT 02 Setempat',
+        ]);
+    }
+
+    /**
+     * Ekspor mengikuti filter aktif, isolasi parameter di route ekspor penyalur, dan otorisasi role.
+     */
+    public function test_filtered_export_export_isolation_and_role_authorization(): void
+    {
+        // Otorisasi antar-role
+        $this->actingAs($this->pmiUser)->get(route('laporan.index'))->assertStatus(403);
+        $this->actingAs($this->bpbdUser)->get(route('penyalur.laporan.index'))->assertStatus(403);
+
+        // BPBD ekspor dengan filter kecamatan aktif (hanya Karangreja -> TEST-PMI-001)
+        $filteredExcel = $this->actingAs($this->bpbdUser)->get(route('laporan.export', [
+            'format' => 'excel',
+            'kecamatan' => 'Karangreja',
+        ]));
+        $filteredExcel->assertStatus(200);
+        $filteredExcelText = $this->extractXlsxText($filteredExcel->baseResponse);
+        $this->assertStringContainsString('TEST-PMI-001', $filteredExcelText);
+        $this->assertStringNotContainsString('TEST-PDAM-001', $filteredExcelText);
+
+        $filteredPdfPreview = $this->actingAs($this->bpbdUser)->get(route('laporan.export', [
+            'format' => 'pdf',
+            'preview' => 1,
+            'kecamatan' => 'Karangreja',
+        ]));
+        $filteredPdfPreview->assertStatus(200);
+        $filteredPdfPreview->assertSee('TEST-PMI-001');
+        $filteredPdfPreview->assertDontSee('TEST-PDAM-001');
+
+        // Manipulasi ?penyalur_id= pada route ekspor penyalur tetap hanya mengekspor milik penyalur login
+        $manipulatedExcel = $this->actingAs($this->pmiUser)->get(route('penyalur.laporan.export', [
+            'format' => 'excel',
+            'penyalur_id' => $this->penyalurPdam->id,
+        ]));
+        $manipulatedExcel->assertStatus(200);
+        $manipulatedText = $this->extractXlsxText($manipulatedExcel->baseResponse);
+        $this->assertStringContainsString('TEST-PMI-001', $manipulatedText);
+        $this->assertStringNotContainsString('TEST-PDAM-001', $manipulatedText);
+
+        $manipulatedPdf = $this->actingAs($this->pmiUser)->get(route('penyalur.laporan.export', [
+            'format' => 'pdf',
+            'preview' => 1,
+            'penyalur_id' => $this->penyalurPdam->id,
+        ]));
+        $manipulatedPdf->assertStatus(200);
+        $manipulatedPdf->assertSee('TEST-PMI-001');
+        $manipulatedPdf->assertDontSee('TEST-PDAM-001');
     }
 
     private function extractXlsxText(mixed $response): string

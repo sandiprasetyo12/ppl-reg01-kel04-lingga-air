@@ -162,6 +162,7 @@ class Penyaluran extends Model
 
         $kapasitas = max(1, (int) ($penyalur->kapasitas_tangki_liter ?? 5000));
         $jumlahTangki = max(1, (int) ceil($penugasan->volume_air_liter / $kapasitas));
+        $existing = self::where('kode_penyaluran', $penugasan->kode_penugasan)->first();
 
         self::updateOrCreate(
             ['kode_penyaluran' => $penugasan->kode_penugasan],
@@ -174,7 +175,7 @@ class Penyaluran extends Model
                 'jumlah_tangki' => $jumlahTangki,
                 'status' => $mappedStatus,
                 'titik_serah_terima' => $desa?->lokasi_drop_point ?: ('Balai Desa ' . ($desa?->nama_desa ?? '')),
-                'nama_penerima' => $desa?->nama_pj,
+                'nama_penerima' => $existing?->nama_penerima ?: $desa?->nama_pj,
                 'no_telepon_penerima' => $desa?->no_wa,
                 'armada_nopol' => $penugasan->armada_nopol,
                 'nama_driver' => $penugasan->nama_driver,
