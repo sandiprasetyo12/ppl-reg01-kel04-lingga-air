@@ -208,7 +208,7 @@
 <body class="bg-[#F8FAFC] text-[#101828] min-h-screen flex flex-col antialiased font-sans">
 
     {{-- TOP NAVBAR (NAVIGASI ATAS TANPA SIDEBAR) --}}
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#EAECF0] shadow-xs">
+    <header class="sticky top-0 z-40 bg-white border-b border-[#EAECF0] shadow-xs">
         <div class="w-full px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
             
             <!-- Kiri: Brand Logo -->
@@ -268,12 +268,11 @@
                     <span>Riwayat Pengajuan</span>
                 </a>
 
-                <!-- 5. Lacak Pengajuan (Warna & font sama, tidak bisa dibuka) -->
+                <!-- 5. Lacak Pengajuan -->
                 <a 
-                    href="javascript:void(0)" 
-                    class="whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#475467] hover:text-[#101828] hover:bg-[#F2F4F7] transition flex items-center gap-1.5 cursor-pointer"
-                    role="button"
-                    title="Lacak Pengajuan"
+                    href="{{ route('pengajuan.lacak') }}" 
+                    class="whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5 {{ request()->routeIs('pengajuan.lacak') ? 'bg-[#EBF5FB] text-[#00629B] font-semibold border border-[#BAE3F5] shadow-xs' : 'text-[#475467] font-medium hover:text-[#101828] hover:bg-[#F2F4F7]' }}"
+                    @if(request()->routeIs('pengajuan.lacak')) aria-current="page" @endif
                 >
                     <svg class="w-3.5 h-3.5 text-current shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -344,7 +343,7 @@
 
     {{-- KONTEN UTAMA --}}
     <main class="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-        @if (session('success'))
+        @if (session('success') && !request()->routeIs('pengajuan.success'))
             <div role="status" class="p-4 rounded-2xl bg-[#ECFDF3] border border-[#A6F4C5] text-[#027A48] text-xs sm:text-sm font-semibold flex items-center gap-2.5 shadow-xs">
                 <i class="fa-solid fa-circle-check text-base"></i>
                 <span>{{ session('success') }}</span>

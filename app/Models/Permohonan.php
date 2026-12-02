@@ -25,4 +25,9 @@ class Permohonan extends Model
     {
         return $this->hasMany(KeputusanPermohonan::class)->latest();
     }
+
+    public function penugasans()
+    {
+        return $this->hasMany(PenugasanDistribusi::class, 'permohonan_id')->latest();
+    }
 }

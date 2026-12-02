@@ -33,6 +33,7 @@
         {{-- Nav Links --}}
         <nav aria-label="Navigasi Utama" class="hidden md:flex items-center gap-8 text-sm font-medium">
             <a href="#hero" class="nav-link text-white font-semibold border-b-2 border-white py-1 transition-colors">Beranda</a>
+            <a href="{{ route('pengumuman.public') }}" class="nav-link text-white/90 hover:text-white transition-colors">Pengumuman</a>
             <a href="{{ route('cek-kelayakan.index') }}" class="nav-link text-white/90 hover:text-white transition-colors">Cek Kelayakan</a>
             <a href="#gis" class="nav-link text-white/90 hover:text-white transition-colors">Peta GIS</a>
             <a href="#tentang" class="nav-link text-white/90 hover:text-white transition-colors">Tentang Layanan</a>
@@ -902,7 +903,7 @@
 </footer>
 @endsection
 
-@push('scripts')
+@push('styles')
 <link
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -938,6 +939,9 @@
         line-height: 1.4;
     }
 </style>
+@endpush
+
+@push('scripts')
 <script
     src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
@@ -953,6 +957,14 @@
             zoom: 11,
             zoomControl: true,
             scrollWheelZoom: false,
+        });
+
+        window.setTimeout(() => {
+            map.invalidateSize();
+        }, 200);
+
+        window.addEventListener('resize', () => {
+            map.invalidateSize();
         });
 
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
