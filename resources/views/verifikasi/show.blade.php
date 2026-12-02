@@ -306,9 +306,7 @@
                                 </div>
                                 @php
                                     $suratPath = $permohonan->surat_kades;
-                                    $suratIsUrl = $suratPath && \Illuminate\Support\Str::startsWith($suratPath, ['http://', 'https://']);
-                                    $suratExists = $suratPath && !$suratIsUrl && \Illuminate\Support\Facades\Storage::disk('public')->exists($suratPath);
-                                    $suratUrl = $suratIsUrl ? $suratPath : ($suratExists ? \Illuminate\Support\Facades\Storage::url($suratPath) : null);
+                                    $suratUrl = $permohonan->surat_kades_url;
                                 @endphp
                                 <div class="mt-4 pt-3 border-t border-[#EAECF0] flex items-center justify-between">
                                     <span class="text-[10px] text-[#667085] font-mono truncate max-w-[150px]">{{ $suratPath ? basename($suratPath) : 'Belum diunggah' }}</span>
@@ -331,22 +329,26 @@
                                     </div>
                                     <p class="text-[11px] text-[#667085]">Bukti visual kondisi sumur atau bak warga yang mengalami kekeringan.</p>
                                 </div>
+                                @php
+                                    $fotoPath = $permohonan->foto_lapangan;
+                                    $fotoUrl = $permohonan->foto_lapangan_url;
+                                @endphp
                                 <div class="mt-4 pt-3 border-t border-[#EAECF0] flex items-center justify-between">
-                                    <span class="text-[10px] text-[#667085]">Bukti Lapangan</span>
-                                    @if($permohonan->foto_lapangan)
-                                        <a href="{{ $permohonan->foto_lapangan }}" target="_blank" class="px-2.5 py-1 bg-[#00629B] text-white rounded text-xs font-semibold hover:bg-[#004F7D]">
+                                    <span class="text-[10px] text-[#667085] font-mono truncate max-w-[150px]">{{ $fotoPath ? basename($fotoPath) : 'Bukti Lapangan' }}</span>
+                                    @if($fotoUrl)
+                                        <a href="{{ $fotoUrl }}" target="_blank" class="px-2.5 py-1 bg-[#00629B] text-white rounded text-xs font-semibold hover:bg-[#004F7D]">
                                             <i class="fa-solid fa-up-right-from-square mr-1"></i> Lihat Foto Penuh
                                         </a>
                                     @else
-                                        <span class="text-xs text-[#667085]">Tidak ada foto</span>
+                                        <span class="text-xs text-[#667085]">{{ $fotoPath ? 'File tidak ditemukan' : 'Tidak ada foto' }}</span>
                                     @endif
                                 </div>
                             </div>
                         </div>
 
-                        @if($permohonan->foto_lapangan)
-                            <div class="mt-4 rounded-xl overflow-hidden border border-[#E4E7EC] max-h-72 bg-[#101828]">
-                                <img src="{{ $permohonan->foto_lapangan }}" alt="Foto Dokumentasi Lapangan" class="w-full h-72 object-cover hover:opacity-95 transition">
+                        @if($fotoUrl)
+                            <div class="mt-4 rounded-xl overflow-hidden border border-[#E4E7EC] max-h-72 bg-[#F8FAFC]">
+                                <img src="{{ $fotoUrl }}" alt="Foto Dokumentasi Lapangan" class="w-full h-72 object-cover hover:opacity-95 transition">
                             </div>
                         @endif
                     </div>

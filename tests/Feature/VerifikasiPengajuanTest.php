@@ -6,6 +6,8 @@ use App\Models\Desa;
 use App\Models\Permohonan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class VerifikasiPengajuanTest extends TestCase
@@ -114,5 +116,35 @@ class VerifikasiPengajuanTest extends TestCase
         $ditolakView->assertDontSee('Setujui Permohonan Bantuan');
         $ditolakView->assertDontSee('Minta Perbaikan / Revisi Berkas');
         $ditolakView->assertSee('Permohonan Telah Ditolak');
+    }
+
+    public function test_url_foto_lapangan_dan_surat_kades_menggunakan_storage_url(): void
+    {
+        Storage::fake('public');
+
+        $fotoPath = UploadedFile::fake()->image('kondisi.jpg')->store('pengajuan/foto', 'public');
+        $suratPath = UploadedFile::fake()->create('surat.pdf', 100, 'application/pdf')->store('pengajuan/surat', 'public');
+
+        $permohonan = Permohonan::create([
+            'nomor_tiket' => 'TKT-BERKAS-001',
+            'kode_desa' => $this->desa->kode_desa,
+            'status' => 'Menunggu Verifikasi',
+            'kk_terdampak' => 100,
+            'hari_tanpa_air' => 4,
+            'jarak_sumber_air' => 900,
+            'jiwa_rentan' => 20,
+            'kebutuhan_tangki' => 2,
+            'alasan_permohonan' => 'Kekeringan.',
+            'skor_ahp_saw' => 70.00,
+            'status_kelayakan' => 'Kritis',
+            'foto_lapangan' => $fotoPath,
+            'surat_kades' => $suratPath,
+        ]);
+
+        $response = $this->actingAs($this->bpbdUser)->get(route('verifikasi.show', $permohonan->id));
+        $response->assertOk();
+        $response->assertSee('/storage/' . $fotoPath, false);
+        $response->assertSee('/storage/' . $suratPath, false);
+        $response->assertDontSee('/verifikasi/pengajuan/foto/', false);
     }
 }
