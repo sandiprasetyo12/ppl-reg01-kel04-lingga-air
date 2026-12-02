@@ -2,7 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\BerkasPengajuan;
 use App\Models\Desa;
+use App\Models\Pengajuan;
+use App\Models\PenugasanDistribusi;
+use App\Models\Penyalur;
 use App\Models\Permohonan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -146,5 +150,99 @@ class VerifikasiPengajuanTest extends TestCase
         $response->assertSee('/storage/' . $fotoPath, false);
         $response->assertSee('/storage/' . $suratPath, false);
         $response->assertDontSee('/verifikasi/pengajuan/foto/', false);
+    }
+
+    public function test_sinkronisasi_berkas_revisi_desa_status_selesai_dan_tautan_penugasan(): void
+    {
+        Storage::fake('public');
+
+        $pengajuan = Pengajuan::create([
+            'nomor_tiket' => 'TKT-FLOW-001',
+            'kode_desa' => $this->desa->kode_desa,
+            'status' => 'Diajukan',
+            'jumlah_kk' => 100,
+            'hari_tanpa_air' => 5,
+            'jarak_sumber_air' => 1000,
+            'alasan_pengajuan' => 'Kekeringan berat.',
+            'catatan_revisi_desa' => 'Surat Kades berstempel basah dan foto terbaru sudah diunggah ulang.',
+            'waktu_revisi_desa' => now(),
+        ]);
+
+        $newSurat = UploadedFile::fake()->create('surat_revisi.pdf', 100, 'application/pdf')->store('pengajuan/surat', 'public');
+        $newFoto = UploadedFile::fake()->image('foto_revisi.jpg')->store('pengajuan/foto', 'public');
+
+        BerkasPengajuan::create([
+            'pengajuan_id' => $pengajuan->id,
+            'jenis_berkas' => 'surat_kepala_desa',
+            'nama_file' => 'surat_revisi.pdf',
+            'path_file' => $newSurat,
+            'mime_type' => 'application/pdf',
+            'ukuran_file' => 100,
+        ]);
+        BerkasPengajuan::create([
+            'pengajuan_id' => $pengajuan->id,
+            'jenis_berkas' => 'foto_kondisi',
+            'nama_file' => 'foto_revisi.jpg',
+            'path_file' => $newFoto,
+            'mime_type' => 'image/jpeg',
+            'ukuran_file' => 100,
+        ]);
+
+        $permohonan = Permohonan::create([
+            'nomor_tiket' => 'TKT-FLOW-001',
+            'kode_desa' => $this->desa->kode_desa,
+            'status' => 'Menunggu Verifikasi',
+            'kk_terdampak' => 100,
+            'hari_tanpa_air' => 5,
+            'jarak_sumber_air' => 1000,
+            'jiwa_rentan' => 20,
+            'kebutuhan_tangki' => 2,
+            'alasan_permohonan' => 'Kekeringan berat.',
+            'skor_ahp_saw' => 75.00,
+            'status_kelayakan' => 'Kritis',
+            'surat_kades' => 'pengajuan/surat/surat_lama_terhapus.pdf',
+            'foto_lapangan' => 'pengajuan/foto/foto_lama.jpg',
+        ]);
+
+        // 1. Detail F-04 otomatis menyinkronkan berkas revisi & menampilkan tanggapan desa
+        $showRes = $this->actingAs($this->bpbdUser)->get(route('verifikasi.show', $permohonan->id));
+        $showRes->assertOk();
+        $showRes->assertSee('/storage/' . $newSurat, false);
+        $showRes->assertSee('/storage/' . $newFoto, false);
+        $showRes->assertSee('Surat Kades berstempel basah dan foto terbaru sudah diunggah ulang.');
+
+        // 2. Saat disetujui & sudah punya penugasan F-05, tautan mengarah ke penugasan.show
+        $permohonan->update(['status' => 'Disetujui']);
+        $userPenyalur = User::factory()->create(['role' => 'penyalur']);
+        $penyalur = Penyalur::create([
+            'user_id' => $userPenyalur->id,
+            'nama_penyalur' => 'PMI Test',
+            'kapasitas_tangki_liter' => 5000,
+            'no_telepon' => '0811111111',
+            'status' => 'aktif',
+        ]);
+        $tugas = PenugasanDistribusi::create([
+            'kode_penugasan' => 'PNG-FLOW-001',
+            'permohonan_id' => $permohonan->id,
+            'penyalur_id' => $penyalur->id,
+            'ditugaskan_oleh' => $this->bpbdUser->id,
+            'tanggal_distribusi' => now()->toDateString(),
+            'jam_distribusi' => '08:00',
+            'volume_air_liter' => 5000,
+            'status' => 'Dijadwalkan',
+        ]);
+
+        $assignedRes = $this->actingAs($this->bpbdUser)->get(route('verifikasi.show', $permohonan->id));
+        $assignedRes->assertOk();
+        $assignedRes->assertSee('Lihat Penugasan Penyalur (PNG-FLOW-001)');
+        $assignedRes->assertDontSee('Lanjut ke Penugasan Penyalur');
+
+        // 3. Status Selesai tampil sebagai Selesai Disalurkan (bukan Ditolak)
+        $permohonan->update(['status' => 'Selesai']);
+        $doneShow = $this->actingAs($this->bpbdUser)->get(route('verifikasi.show', $permohonan->id));
+        $doneShow->assertOk();
+        $doneShow->assertSee('Selesai Disalurkan');
+        $doneShow->assertSee('Penyaluran Bantuan Selesai');
+        $doneShow->assertDontSee('Permohonan Telah Ditolak');
     }
 }

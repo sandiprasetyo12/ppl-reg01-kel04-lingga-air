@@ -158,6 +158,10 @@
                             <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#FFFAEB] text-[#B54708] border border-[#FEDF89] flex items-center gap-1.5">
                                 <i class="fa-solid fa-pen-to-square"></i> Perlu Revisi
                             </span>
+                        @elseif($permohonan->status == 'Selesai')
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#EBF5FB] text-[#00629B] border border-[#BAE3F5] flex items-center gap-1.5">
+                                <i class="fa-solid fa-flag-checkered"></i> Selesai Disalurkan
+                            </span>
                         @else
                             <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#FEF3F2] text-[#B42318] border border-[#FECDCA] flex items-center gap-1.5">
                                 <i class="fa-solid fa-xmark"></i> Ditolak
@@ -364,6 +368,24 @@
                             </span>
                         </div>
 
+                        @if(!empty($pengajuanTerkait?->catatan_revisi_desa))
+                            <div class="mb-4 p-4 rounded-xl bg-[#EBF5FB] border border-[#BAE3F5] space-y-1.5">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
+                                    <span class="font-bold text-[#00629B] flex items-center gap-1.5">
+                                        <i class="fa-solid fa-reply"></i> Tanggapan Revisi Terbaru dari Desa
+                                    </span>
+                                    @if($pengajuanTerkait->waktu_revisi_desa)
+                                        <span class="text-[11px] text-[#475467]">
+                                            {{ $pengajuanTerkait->waktu_revisi_desa->format('d M Y, H:i') }} WIB
+                                        </span>
+                                    @endif
+                                </div>
+                                <p class="text-xs text-[#101828] bg-white p-3 rounded-lg border border-[#BAE3F5]/60 italic">
+                                    &ldquo;{{ $pengajuanTerkait->catatan_revisi_desa }}&rdquo;
+                                </p>
+                            </div>
+                        @endif
+
                         @if($permohonan->keputusanPermohonans->count() > 0)
                             <div class="space-y-3">
                                 @foreach($permohonan->keputusanPermohonans as $log)
@@ -514,6 +536,12 @@
                                 'title' => 'Menunggu Perbaikan Berkas Desa',
                                 'desc' => 'Permohonan telah dikembalikan untuk revisi. Tombol verifikasi akan aktif kembali setelah perwakilan desa mengirim perbaikan.',
                             ],
+                            'Selesai' => [
+                                'box' => 'bg-[#EBF5FB] border-[#BAE3F5] text-[#00629B]',
+                                'icon' => 'fa-circle-check',
+                                'title' => 'Penyaluran Bantuan Selesai',
+                                'desc' => 'Distribusi air bersih telah dilaksanakan dan dikonfirmasi diterima oleh perwakilan desa.',
+                            ],
                             default => [
                                 'box' => 'bg-[#FEF3F2] border-[#FECDCA] text-[#B42318]',
                                 'icon' => 'fa-circle-xmark',
@@ -580,7 +608,18 @@
                                 @endif
                             </div>
 
-                            @if($permohonan->status === 'Disetujui' && Route::has('penugasan.create'))
+                            @php
+                                $latestPenugasan = $permohonan->penugasans->first();
+                            @endphp
+                            @if($latestPenugasan && Route::has('penugasan.show'))
+                                <a
+                                    href="{{ route('penugasan.show', $latestPenugasan->id) }}"
+                                    class="mt-3 w-full py-2.5 px-4 bg-[#00629B] hover:bg-[#004F7D] text-white rounded-xl text-xs font-bold shadow-xs transition flex items-center justify-center gap-2"
+                                >
+                                    <i class="fa-solid fa-truck-droplet"></i>
+                                    <span>Lihat Penugasan Penyalur ({{ $latestPenugasan->kode_penugasan }})</span>
+                                </a>
+                            @elseif($permohonan->status === 'Disetujui' && Route::has('penugasan.create'))
                                 <a
                                     href="{{ route('penugasan.create', $permohonan->id) }}"
                                     class="mt-3 w-full py-2.5 px-4 bg-[#00629B] hover:bg-[#004F7D] text-white rounded-xl text-xs font-bold shadow-xs transition flex items-center justify-center gap-2"
