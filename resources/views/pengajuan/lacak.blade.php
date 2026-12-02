@@ -76,7 +76,8 @@
 
             $isRejected = ($status === 'Ditolak');
             $isRevision = ($status === 'Revisi');
-            $isDone = ($status === 'Selesai');
+            // Status Selesai ditetapkan saat penyalur merampungkan tugas; konfirmasi desa dicatat terpisah.
+            $isDone = !is_null($selectedPengajuan->waktu_konfirmasi_desa);
         @endphp
 
         <!-- SWITCHER TIKET (JIKA ADA LEBIH DARI 1 TIKET) -->

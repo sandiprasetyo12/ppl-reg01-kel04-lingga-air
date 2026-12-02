@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class User extends Authenticatable
@@ -38,6 +39,16 @@ class User extends Authenticatable
     public function penyalur(): HasOne
     {
         return $this->hasOne(Penyalur::class);
+    }
+
+    public function feedbackDibuat(): HasMany
+    {
+        return $this->hasMany(FeedbackPenyaluran::class, 'pemohon_id');
+    }
+
+    public function feedbackDitanggapi(): HasMany
+    {
+        return $this->hasMany(FeedbackPenyaluran::class, 'ditanggapi_oleh');
     }
 
     // Role helper methods (case-insensitive in PHP, covers both 'desa'/'pemohon' and 'bpbd'/'admin')
