@@ -133,6 +133,13 @@ class VerifikasiController extends Controller
     {
         $permohonan = Permohonan::with('desa')->findOrFail($id);
 
+        // Cegah keputusan ulang jika permohonan sudah diputuskan (Disetujui, Ditolak, atau Revisi)
+        if ($permohonan->status !== 'Menunggu Verifikasi') {
+            return redirect()
+                ->route('verifikasi.show', $permohonan->id)
+                ->with('error', "Permohonan {$permohonan->nomor_tiket} sudah berstatus {$permohonan->status} dan tidak dapat diputuskan ulang.");
+        }
+
         // Validasi input
         $request->validate([
             'status_keputusan' => 'required|in:Disetujui,Ditolak,Revisi',
