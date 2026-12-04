@@ -10,6 +10,7 @@ use App\Models\Permohonan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -227,28 +228,21 @@ class TrackingController extends Controller
 
         $namaPenerima = $validated['nama_penerima'] ?: ($user->desa->nama_pj_darurat ?: $user->name);
 
-        // Update status tiket menjadi Selesai (Acceptance Criteria 1 & 2)
-        $pengajuan->update([
-            'status' => 'Selesai',
-            'konfirmasi_volume' => $validated['konfirmasi_volume'],
-            'catatan_konfirmasi_desa' => $validated['catatan_konfirmasi'] ?? null,
-            'waktu_konfirmasi_desa' => now(),
-        ]);
+        DB::transaction(function () use ($pengajuan, $penyaluran, $validated, $namaPenerima) {
+            // Status proses distribusi/konfirmasi disimpan di pengajuan.
+            // permohonans.status hanya memuat status verifikasi BPBD.
+            $pengajuan->update([
+                'status' => 'Selesai',
+                'konfirmasi_volume' => $validated['konfirmasi_volume'],
+                'catatan_konfirmasi_desa' => $validated['catatan_konfirmasi'] ?? null,
+                'waktu_konfirmasi_desa' => now(),
+            ]);
 
-        // Update status penyaluran mitra
-        if ($penyaluran) {
             $penyaluran->update([
                 'status' => 'Terkirim',
                 'nama_penerima' => $namaPenerima,
             ]);
-        }
-
-        // Sinkronkan status permohonan antrean verifikasi
-        if (Schema::hasTable('permohonans')) {
-            Permohonan::where('nomor_tiket', $pengajuan->nomor_tiket)->update([
-                'status' => 'Selesai',
-            ]);
-        }
+        });
 
         return redirect()->route('pengajuan.lacak', ['id' => $pengajuan->id])
             ->with('success', 'Konfirmasi penerimaan bantuan air berhasil disimpan. Penyaluran telah tuntas selesai.');

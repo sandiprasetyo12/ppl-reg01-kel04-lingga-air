@@ -30,7 +30,10 @@
     @else
         <script src="https://cdn.tailwindcss.com"></script>
         <script>
-            tailwind.config = { darkMode: 'class' };
+            tailwind.config = {
+                darkMode: 'class',
+                theme: { extend: { colors: { idds: { blue: { DEFAULT: '#00629B', hover: '#004F7D', active: '#003B5C', tint: '#EBF5FB', stroke: '#BAE3F5' } } } }
+            };
         </script>
     @endif
 

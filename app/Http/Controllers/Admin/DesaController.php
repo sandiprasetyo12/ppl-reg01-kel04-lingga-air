@@ -30,8 +30,10 @@ class DesaController extends Controller
         // Daftar kecamatan unik untuk dropdown filter
         $kecamatans = Desa::select('kecamatan')->distinct()->orderBy('kecamatan')->pluck('kecamatan');
 
-        // Pagination 20 per halaman
-        $desas = $query->orderBy('kecamatan')->orderBy('nama_desa')->paginate(20)->withQueryString();
+        $perPage = in_array((int) $request->query('per_page'), [10, 20, 50], true)
+            ? (int) $request->query('per_page')
+            : 20;
+        $desas = $query->orderBy('kecamatan')->orderBy('nama_desa')->paginate($perPage)->withQueryString()->onEachSide(1);
 
         return view('admin.desa.index', compact('desas', 'kecamatans'));
     }

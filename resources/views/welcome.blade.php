@@ -33,7 +33,6 @@
         {{-- Nav Links --}}
         <nav aria-label="Navigasi Utama" class="hidden md:flex items-center gap-8 text-sm font-medium">
             <a href="#hero" class="nav-link text-white font-semibold border-b-2 border-white py-1 transition-colors">Beranda</a>
-            <a href="{{ route('pengumuman.public') }}" class="nav-link text-white/90 hover:text-white transition-colors">Pengumuman</a>
             <a href="{{ route('cek-kelayakan.index') }}" class="nav-link text-white/90 hover:text-white transition-colors">Cek Kelayakan</a>
             <a href="#gis" class="nav-link text-white/90 hover:text-white transition-colors">Peta GIS</a>
             <a href="#tentang" class="nav-link text-white/90 hover:text-white transition-colors">Tentang Layanan</a>
@@ -155,6 +154,31 @@
     </div>
 
     {{-- 3. SECTION: KENAPA SISTEM INI DIBUTUHKAN (COLLAGE + 4 POIN) --}}
+    <section id="pengumuman-terbaru" class="border-t border-[#EAECF0] bg-[#F8FAFC] py-14 sm:py-16">
+        <div class="mx-auto max-w-7xl px-6 sm:px-8">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-[#00629B]">Informasi BPBD</p>
+                    <h2 class="mt-1 text-2xl font-bold tracking-tight text-[#101828]">Pengumuman Terbaru</h2>
+                    <p class="mt-1 text-sm text-[#667085]">Informasi status kekeringan dan kebijakan bantuan untuk desa.</p>
+                </div>
+                <a href="{{ route('pengumuman.public') }}" class="inline-flex min-h-[40px] items-center gap-2 text-sm font-semibold text-[#00629B] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00629B]">Lihat semua pengumuman <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+                @forelse ($pengumumanTerbaru as $pengumuman)
+                    <article class="rounded-2xl border border-[#EAECF0] bg-white p-5 shadow-xs transition hover:border-[#BAE3F5] hover:shadow-sm">
+                        <p class="text-[11px] font-semibold text-[#667085]">{{ $pengumuman->published_at?->translatedFormat('d F Y') }}</p>
+                        <h3 class="mt-2 text-sm font-bold text-[#101828]">{{ $pengumuman->judul }}</h3>
+                        <p class="mt-2 line-clamp-3 text-xs leading-5 text-[#475467]">{{ $pengumuman->isi }}</p>
+                        <span class="mt-4 inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold {{ $pengumuman->badge_class }}">{{ $pengumuman->tingkat_label }}</span>
+                    </article>
+                @empty
+                    <div class="md:col-span-3 rounded-xl border border-dashed border-[#D0D5DD] bg-white px-5 py-8 text-center text-sm text-[#667085]">Belum ada pengumuman terbaru.</div>
+                @endforelse
+            </div>
+        </div>
+    </section>
+
     <section id="tentang" class="border-t border-[#EAECF0] py-20 bg-[#F8FAFC]">
         <div class="max-w-7xl mx-auto px-6">
             {{-- Centered Header --}}

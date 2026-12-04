@@ -129,84 +129,19 @@
     {{-- PBI-016: 4 Kartu Metrik Agregat Utama --}}
     <section aria-labelledby="section-ringkasan-metrik">
         <h2 id="section-ringkasan-metrik" class="sr-only">Ringkasan Metrik Dashboard</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
 
             {{-- Kartu 1: Total Pengajuan --}}
-            <div class="bg-white border border-[#EAECF0] rounded-xl p-4 shadow-sm hover:shadow transition-shadow">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-medium text-[#475467]">Total pengajuan</span>
-                    <div class="w-8 h-8 rounded-lg bg-[#EBF5FB] text-[#00629B] flex items-center justify-center text-sm">
-                        <i class="fa-regular fa-file-lines"></i>
-                    </div>
-                </div>
-                <div class="mt-3">
-                    <span class="text-2xl lg:text-3xl font-bold text-[#101828] tabular-nums tracking-tight">
-                        {{ number_format($totalPengajuan, 0, ',', '.') }}
-                    </span>
-                    <p class="text-xs text-[#667085] mt-1 flex items-center gap-1">
-                        <span>Dari {{ number_format($desaTerdampak, 0, ',', '.') }} desa terdampak</span>
-                    </p>
-                </div>
-            </div>
+            <x-stat-card title="Total pengajuan" :value="number_format($totalPengajuan, 0, ',', '.')" :description="'Dari ' . number_format($desaTerdampak, 0, ',', '.') . ' desa terdampak'" icon="fa-file-lines" />
 
             {{-- Kartu 2: Menunggu Verifikasi --}}
-            <div class="bg-white border border-[#EAECF0] rounded-xl p-4 shadow-sm hover:shadow transition-shadow">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-medium text-[#475467]">Menunggu verifikasi</span>
-                    <div class="w-8 h-8 rounded-lg bg-[#FEF0C7] text-[#D97706] flex items-center justify-center text-sm">
-                        <i class="fa-regular fa-clock"></i>
-                    </div>
-                </div>
-                <div class="mt-3">
-                    <span class="text-2xl lg:text-3xl font-bold text-[#D97706] tabular-nums tracking-tight">
-                        {{ number_format($menungguVerifikasi, 0, ',', '.') }}
-                    </span>
-                    <p class="text-xs text-[#667085] mt-1 flex items-center gap-1">
-                        @if ($menungguVerifikasi > 0)
-                            <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#D97706]"></span>
-                            <span>Status Diajukan & Dalam Telaah</span>
-                        @else
-                            <span class="text-[#059669]">Tidak ada antrean tertunda</span>
-                        @endif
-                    </p>
-                </div>
-            </div>
+            <x-stat-card title="Menunggu verifikasi" :value="number_format($menungguVerifikasi, 0, ',', '.')" :description="$menungguVerifikasi > 0 ? 'Status Diajukan & Dalam Telaah' : 'Tidak ada antrean tertunda'" icon="fa-clock" tone="amber" />
 
             {{-- Kartu 3: Desa Terdampak --}}
-            <div class="bg-white border border-[#EAECF0] rounded-xl p-4 shadow-sm hover:shadow transition-shadow">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-medium text-[#475467]">Desa terdampak</span>
-                    <div class="w-8 h-8 rounded-lg bg-[#F2F4F7] text-[#344054] flex items-center justify-center text-sm">
-                        <i class="fa-solid fa-map-location-dot"></i>
-                    </div>
-                </div>
-                <div class="mt-3">
-                    <span class="text-2xl lg:text-3xl font-bold text-[#101828] tabular-nums tracking-tight">
-                        {{ number_format($desaTerdampak, 0, ',', '.') }}
-                    </span>
-                    <p class="text-xs text-[#667085] mt-1 flex items-center gap-1">
-                        <span>Dari {{ number_format($totalDesa, 0, ',', '.') }} desa di Purbalingga</span>
-                    </p>
-                </div>
-            </div>
+            <x-stat-card title="Desa terdampak" :value="number_format($desaTerdampak, 0, ',', '.')" :description="'Dari ' . number_format($totalDesa, 0, ',', '.') . ' desa di Purbalingga'" icon="fa-map-location-dot" />
 
             {{-- Kartu 4: Distribusi Selesai --}}
-            <div class="bg-white border border-[#EAECF0] rounded-xl p-4 shadow-sm hover:shadow transition-shadow">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-medium text-[#475467]">Penyaluran selesai</span>
-                    <div class="w-8 h-8 rounded-lg bg-[#D1FADF] text-[#059669] flex items-center justify-center text-sm">
-                        <i class="fa-regular fa-circle-check"></i>
-                    </div>
-                </div>
-                <div class="mt-3">
-                    <span class="text-2xl lg:text-3xl font-bold text-[#059669] tabular-nums tracking-tight">
-                        {{ number_format($distribusiSelesai, 0, ',', '.') }}
-                    </span>
-                    <p class="text-xs text-[#667085] mt-1 flex items-center gap-1">
-                        <span>Penyaluran air selesai tuntas</span>
-                    </p>
-                </div>
-            </div>
+            <x-stat-card title="Penyaluran selesai" :value="number_format($distribusiSelesai, 0, ',', '.')" description="Penyaluran air selesai tuntas" icon="fa-circle-check" tone="green" />
 
         </div>
     </section>

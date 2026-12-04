@@ -432,7 +432,7 @@
 
                     <!-- Pagination Links (PBI-022) -->
                     <div class="p-3 border-t border-[#EAECF0] bg-[#F8FAFC]">
-                        {{ $penyaluran->links() }}
+                        {{ $penyaluran->links('components.pagination') }}
                     </div>
                 @endif
             </div>
