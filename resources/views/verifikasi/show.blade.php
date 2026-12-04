@@ -117,6 +117,16 @@
                 </div>
             @endif
 
+            @if(session('error'))
+                <div class="p-4 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] text-[#B42318] flex items-start gap-3 shadow-xs">
+                    <i class="fa-solid fa-circle-exclamation text-[#B42318] text-xl mt-0.5"></i>
+                    <div class="flex-1">
+                        <h4 class="font-bold text-sm">Aksi Tidak Dapat Diproses</h4>
+                        <p class="text-xs text-[#B42318] mt-0.5">{{ session('error') }}</p>
+                    </div>
+                </div>
+            @endif
+
             @if($errors->any())
                 <div class="p-4 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] text-[#B42318] flex items-start gap-3 shadow-xs">
                     <i class="fa-solid fa-triangle-exclamation text-[#B42318] text-xl mt-0.5"></i>
@@ -147,6 +157,10 @@
                         @elseif($permohonan->status == 'Revisi')
                             <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#FFFAEB] text-[#B54708] border border-[#FEDF89] flex items-center gap-1.5">
                                 <i class="fa-solid fa-pen-to-square"></i> Perlu Revisi
+                            </span>
+                        @elseif($permohonan->status == 'Selesai')
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#EBF5FB] text-[#00629B] border border-[#BAE3F5] flex items-center gap-1.5">
+                                <i class="fa-solid fa-flag-checkered"></i> Selesai Disalurkan
                             </span>
                         @else
                             <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#FEF3F2] text-[#B42318] border border-[#FECDCA] flex items-center gap-1.5">
@@ -296,9 +310,7 @@
                                 </div>
                                 @php
                                     $suratPath = $permohonan->surat_kades;
-                                    $suratIsUrl = $suratPath && \Illuminate\Support\Str::startsWith($suratPath, ['http://', 'https://']);
-                                    $suratExists = $suratPath && !$suratIsUrl && \Illuminate\Support\Facades\Storage::disk('public')->exists($suratPath);
-                                    $suratUrl = $suratIsUrl ? $suratPath : ($suratExists ? \Illuminate\Support\Facades\Storage::url($suratPath) : null);
+                                    $suratUrl = $permohonan->surat_kades_url;
                                 @endphp
                                 <div class="mt-4 pt-3 border-t border-[#EAECF0] flex items-center justify-between">
                                     <span class="text-[10px] text-[#667085] font-mono truncate max-w-[150px]">{{ $suratPath ? basename($suratPath) : 'Belum diunggah' }}</span>
@@ -321,22 +333,26 @@
                                     </div>
                                     <p class="text-[11px] text-[#667085]">Bukti visual kondisi sumur atau bak warga yang mengalami kekeringan.</p>
                                 </div>
+                                @php
+                                    $fotoPath = $permohonan->foto_lapangan;
+                                    $fotoUrl = $permohonan->foto_lapangan_url;
+                                @endphp
                                 <div class="mt-4 pt-3 border-t border-[#EAECF0] flex items-center justify-between">
-                                    <span class="text-[10px] text-[#667085]">Bukti Lapangan</span>
-                                    @if($permohonan->foto_lapangan)
-                                        <a href="{{ $permohonan->foto_lapangan }}" target="_blank" class="px-2.5 py-1 bg-[#00629B] text-white rounded text-xs font-semibold hover:bg-[#004F7D]">
+                                    <span class="text-[10px] text-[#667085] font-mono truncate max-w-[150px]">{{ $fotoPath ? basename($fotoPath) : 'Bukti Lapangan' }}</span>
+                                    @if($fotoUrl)
+                                        <a href="{{ $fotoUrl }}" target="_blank" class="px-2.5 py-1 bg-[#00629B] text-white rounded text-xs font-semibold hover:bg-[#004F7D]">
                                             <i class="fa-solid fa-up-right-from-square mr-1"></i> Lihat Foto Penuh
                                         </a>
                                     @else
-                                        <span class="text-xs text-[#667085]">Tidak ada foto</span>
+                                        <span class="text-xs text-[#667085]">{{ $fotoPath ? 'File tidak ditemukan' : 'Tidak ada foto' }}</span>
                                     @endif
                                 </div>
                             </div>
                         </div>
 
-                        @if($permohonan->foto_lapangan)
-                            <div class="mt-4 rounded-xl overflow-hidden border border-[#E4E7EC] max-h-72 bg-[#101828]">
-                                <img src="{{ $permohonan->foto_lapangan }}" alt="Foto Dokumentasi Lapangan" class="w-full h-72 object-cover hover:opacity-95 transition">
+                        @if($fotoUrl)
+                            <div class="mt-4 rounded-xl overflow-hidden border border-[#E4E7EC] max-h-72 bg-[#F8FAFC]">
+                                <img src="{{ $fotoUrl }}" alt="Foto Dokumentasi Lapangan" class="w-full h-72 object-cover hover:opacity-95 transition">
                             </div>
                         @endif
                     </div>
@@ -351,6 +367,24 @@
                                 {{ $permohonan->keputusanPermohonans->count() }} Catatan
                             </span>
                         </div>
+
+                        @if(!empty($pengajuanTerkait?->catatan_revisi_desa))
+                            <div class="mb-4 p-4 rounded-xl bg-[#EBF5FB] border border-[#BAE3F5] space-y-1.5">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
+                                    <span class="font-bold text-[#00629B] flex items-center gap-1.5">
+                                        <i class="fa-solid fa-reply"></i> Tanggapan Revisi Terbaru dari Desa
+                                    </span>
+                                    @if($pengajuanTerkait->waktu_revisi_desa)
+                                        <span class="text-[11px] text-[#475467]">
+                                            {{ $pengajuanTerkait->waktu_revisi_desa->format('d M Y, H:i') }} WIB
+                                        </span>
+                                    @endif
+                                </div>
+                                <p class="text-xs text-[#101828] bg-white p-3 rounded-lg border border-[#BAE3F5]/60 italic">
+                                    &ldquo;{{ $pengajuanTerkait->catatan_revisi_desa }}&rdquo;
+                                </p>
+                            </div>
+                        @endif
 
                         @if($permohonan->keputusanPermohonans->count() > 0)
                             <div class="space-y-3">
@@ -484,46 +518,117 @@
                     </div>
 
                     <!-- Panel Aksi Verifikasi (PBI-011 & PBI-012) -->
+                    @php
+                        $isMenungguVerifikasi = $permohonan->status === 'Menunggu Verifikasi';
+                        $latestKeputusan = $permohonan->keputusanPermohonans->first();
+                        $statusSummaryMeta = match ($permohonan->status) {
+                            'Disetujui' => [
+                                'box' => 'bg-[#ECFDF3] border-[#A6F4C5] text-[#027A48]',
+                                'icon' => 'fa-circle-check',
+                                'title' => 'Permohonan Telah Disetujui',
+                                'desc' => $latestKeputusan?->volume_air_disetujui
+                                    ? 'Alokasi air sebesar ' . number_format($latestKeputusan->volume_air_disetujui) . ' Liter telah ditetapkan dan siap ditindaklanjuti ke penugasan armada.'
+                                    : 'Keputusan persetujuan telah ditetapkan dan masuk antrean penugasan penyalur.',
+                            ],
+                            'Revisi' => [
+                                'box' => 'bg-[#FFFAEB] border-[#FEDF89] text-[#B54708]',
+                                'icon' => 'fa-pen-to-square',
+                                'title' => 'Menunggu Perbaikan Berkas Desa',
+                                'desc' => 'Permohonan telah dikembalikan untuk revisi. Tombol verifikasi akan aktif kembali setelah perwakilan desa mengirim perbaikan.',
+                            ],
+                            'Selesai' => [
+                                'box' => 'bg-[#EBF5FB] border-[#BAE3F5] text-[#00629B]',
+                                'icon' => 'fa-circle-check',
+                                'title' => 'Penyaluran Bantuan Selesai',
+                                'desc' => 'Distribusi air bersih telah dilaksanakan dan dikonfirmasi diterima oleh perwakilan desa.',
+                            ],
+                            default => [
+                                'box' => 'bg-[#FEF3F2] border-[#FECDCA] text-[#B42318]',
+                                'icon' => 'fa-circle-xmark',
+                                'title' => 'Permohonan Telah Ditolak',
+                                'desc' => 'Keputusan penolakan telah tercatat resmi pada audit trail sistem dan bersifat final.',
+                            ],
+                        };
+                    @endphp
                     <div class="bg-white rounded-2xl border border-[#E4E7EC] shadow-xs p-6">
                         <h3 class="text-sm font-bold text-[#101828] border-b border-[#EAECF0] pb-3 mb-3">
                             Penetapan Keputusan Admin BPBD
                         </h3>
 
-                        <p class="text-xs text-[#475467] mb-4">
-                            Pilih keputusan telaah verifikasi untuk permohonan ini. Keputusan tercatat resmi dalam audit trail sistem.
-                        </p>
+                        @if($isMenungguVerifikasi)
+                            <p class="text-xs text-[#475467] mb-4">
+                                Pilih keputusan telaah verifikasi untuk permohonan ini. Keputusan tercatat resmi dalam audit trail sistem.
+                            </p>
 
-                        <div class="space-y-2.5">
-                            <!-- Tombol Setujui (PBI-011) -->
-                            <button 
-                                type="button" 
-                                onclick="openModal('modal-setujui')" 
-                                class="w-full py-2.5 px-4 bg-[#027A48] hover:bg-[#02663c] active:bg-[#01472a] text-white rounded-xl text-xs font-bold shadow-xs hover:shadow transition flex items-center justify-center gap-2 cursor-pointer"
-                            >
-                                <i class="fa-solid fa-check"></i>
-                                <span>Setujui Permohonan Bantuan</span>
-                            </button>
+                            <div class="space-y-2.5">
+                                <!-- Tombol Setujui (PBI-011) -->
+                                <button 
+                                    type="button" 
+                                    onclick="openModal('modal-setujui')" 
+                                    class="w-full py-2.5 px-4 bg-[#027A48] hover:bg-[#02663c] active:bg-[#01472a] text-white rounded-xl text-xs font-bold shadow-xs hover:shadow transition flex items-center justify-center gap-2 cursor-pointer"
+                                >
+                                    <i class="fa-solid fa-check"></i>
+                                    <span>Setujui Permohonan Bantuan</span>
+                                </button>
 
-                            <!-- Tombol Minta Revisi (PBI-012) -->
-                            <button 
-                                type="button" 
-                                onclick="openModal('modal-revisi')" 
-                                class="w-full py-2.5 px-4 bg-[#B54708] hover:bg-[#9a3c07] text-white rounded-xl text-xs font-bold shadow-xs hover:shadow transition flex items-center justify-center gap-2 cursor-pointer"
-                            >
-                                <i class="fa-solid fa-pen-to-square"></i>
-                                <span>Minta Perbaikan / Revisi Berkas</span>
-                            </button>
+                                <!-- Tombol Minta Revisi (PBI-012) -->
+                                <button 
+                                    type="button" 
+                                    onclick="openModal('modal-revisi')" 
+                                    class="w-full py-2.5 px-4 bg-[#B54708] hover:bg-[#9a3c07] text-white rounded-xl text-xs font-bold shadow-xs hover:shadow transition flex items-center justify-center gap-2 cursor-pointer"
+                                >
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                    <span>Minta Perbaikan / Revisi Berkas</span>
+                                </button>
 
-                            <!-- Tombol Tolak (PBI-011) -->
-                            <button 
-                                type="button" 
-                                onclick="openModal('modal-tolak')" 
-                                class="w-full py-2.5 px-4 bg-[#B42318] hover:bg-[#911c13] active:bg-[#70150e] text-white rounded-xl text-xs font-bold shadow-xs hover:shadow transition flex items-center justify-center gap-2 cursor-pointer"
-                            >
-                                <i class="fa-solid fa-xmark"></i>
-                                <span>Tolak Permohonan</span>
-                            </button>
-                        </div>
+                                <!-- Tombol Tolak (PBI-011) -->
+                                <button 
+                                    type="button" 
+                                    onclick="openModal('modal-tolak')" 
+                                    class="w-full py-2.5 px-4 bg-[#B42318] hover:bg-[#911c13] active:bg-[#70150e] text-white rounded-xl text-xs font-bold shadow-xs hover:shadow transition flex items-center justify-center gap-2 cursor-pointer"
+                                >
+                                    <i class="fa-solid fa-xmark"></i>
+                                    <span>Tolak Permohonan</span>
+                                </button>
+                            </div>
+                        @else
+                            <div class="p-4 rounded-xl border {{ $statusSummaryMeta['box'] }} space-y-2">
+                                <div class="flex items-center gap-2 font-bold text-xs">
+                                    <i class="fa-solid {{ $statusSummaryMeta['icon'] }} text-sm"></i>
+                                    <span>{{ $statusSummaryMeta['title'] }}</span>
+                                </div>
+                                <p class="text-[11px] leading-relaxed">
+                                    {{ $statusSummaryMeta['desc'] }}
+                                </p>
+                                @if($latestKeputusan)
+                                    <p class="text-[10.5px] opacity-90 pt-1 border-t border-current/15">
+                                        Diputuskan oleh <strong>{{ $latestKeputusan->user->name ?? 'Admin BPBD' }}</strong>
+                                        pada {{ $latestKeputusan->created_at->format('d M Y, H:i') }} WIB.
+                                    </p>
+                                @endif
+                            </div>
+
+                            @php
+                                $latestPenugasan = $permohonan->penugasans->first();
+                            @endphp
+                            @if($latestPenugasan && Route::has('penugasan.show'))
+                                <a
+                                    href="{{ route('penugasan.show', $latestPenugasan->id) }}"
+                                    class="mt-3 w-full py-2.5 px-4 bg-[#00629B] hover:bg-[#004F7D] text-white rounded-xl text-xs font-bold shadow-xs transition flex items-center justify-center gap-2"
+                                >
+                                    <i class="fa-solid fa-truck-droplet"></i>
+                                    <span>Lihat Penugasan Penyalur ({{ $latestPenugasan->kode_penugasan }})</span>
+                                </a>
+                            @elseif($permohonan->status === 'Disetujui' && Route::has('penugasan.create'))
+                                <a
+                                    href="{{ route('penugasan.create', $permohonan->id) }}"
+                                    class="mt-3 w-full py-2.5 px-4 bg-[#00629B] hover:bg-[#004F7D] text-white rounded-xl text-xs font-bold shadow-xs transition flex items-center justify-center gap-2"
+                                >
+                                    <i class="fa-solid fa-truck-droplet"></i>
+                                    <span>Lanjut ke Penugasan Penyalur</span>
+                                </a>
+                            @endif
+                        @endif
 
                         <div class="mt-4 pt-3 border-t border-[#EAECF0] text-[10.5px] text-[#667085]">
                             <i class="fa-solid fa-shield-halved text-[#00629B] mr-1"></i>
@@ -537,6 +642,7 @@
 
         </main>
 
+        @if($isMenungguVerifikasi)
         <!-- Modals Aksi Keputusan -->
         <!-- 1. Modal Setujui Permohonan -->
         <div id="modal-setujui" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
@@ -716,6 +822,7 @@
                 </form>
             </div>
         </div>
+        @endif
 
         <!-- Footer Institusional Bersih -->
         <footer class="mt-auto py-4 border-t border-[#EAECF0] bg-white text-xs text-[#667085]">
