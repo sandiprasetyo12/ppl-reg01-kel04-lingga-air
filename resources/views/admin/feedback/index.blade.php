@@ -13,10 +13,10 @@
         </div>
     </div>
 
-    <section class="grid grid-cols-1 gap-3 sm:grid-cols-3" aria-label="Ringkasan feedback">
-        <div class="rounded-xl border border-[#EAECF0] bg-white p-4 shadow-xs"><p class="text-xs font-medium text-[#667085]">Total feedback</p><p class="mt-2 text-2xl font-bold text-[#101828]">{{ number_format((int) $summary->total, 0, ',', '.') }}</p></div>
-        <div class="rounded-xl border border-[#EAECF0] bg-white p-4 shadow-xs"><p class="text-xs font-medium text-[#667085]">Rata-rata kualitas air</p><p class="mt-2 text-2xl font-bold text-[#101828]">{{ $summary->rata_kualitas_air === null ? 'â€”' : number_format((float) $summary->rata_kualitas_air, 1, ',', '.') }} <span class="text-sm font-medium text-[#667085]">/ 5</span></p></div>
-        <div class="rounded-xl border border-[#EAECF0] bg-white p-4 shadow-xs"><p class="text-xs font-medium text-[#667085]">Rata-rata ketepatan waktu</p><p class="mt-2 text-2xl font-bold text-[#101828]">{{ $summary->rata_ketepatan_waktu === null ? 'â€”' : number_format((float) $summary->rata_ketepatan_waktu, 1, ',', '.') }} <span class="text-sm font-medium text-[#667085]">/ 5</span></p></div>
+    <section class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="Ringkasan feedback">
+        <x-stat-card title="Total feedback" :value="number_format((int) $summary->total, 0, ',', '.')" icon="fa-comment-dots" />
+        <x-stat-card title="Rata-rata kualitas air" :value="$summary->rata_kualitas_air === null ? '— / 5' : number_format((float) $summary->rata_kualitas_air, 1, ',', '.') . ' / 5'" icon="fa-droplet" />
+        <x-stat-card title="Rata-rata ketepatan waktu" :value="$summary->rata_ketepatan_waktu === null ? '— / 5' : number_format((float) $summary->rata_ketepatan_waktu, 1, ',', '.') . ' / 5'" icon="fa-clock" tone="green" />
     </section>
 
     <section class="overflow-hidden rounded-xl border border-[#EAECF0] bg-white shadow-xs">
@@ -59,7 +59,7 @@
                     </article>
                 @endforeach
             </div>
-            @if ($feedbacks->hasPages())<div class="border-t border-[#EAECF0] p-4">{{ $feedbacks->links() }}</div>@endif
+            @if ($feedbacks->hasPages())<div class="border-t border-[#EAECF0] p-4">{{ $feedbacks->links('components.pagination') }}</div>@endif
         @endif
     </section>
 </div>

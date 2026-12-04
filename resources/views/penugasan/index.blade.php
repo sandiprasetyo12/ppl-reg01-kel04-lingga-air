@@ -36,26 +36,10 @@
 
     {{-- Ringkasan Metrik --}}
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-            <span class="text-[11px] font-semibold text-slate-500 uppercase block">Siap Ditugaskan</span>
-            <span class="text-2xl font-extrabold text-[#00629B] mt-1 block">{{ $ringkasan['siap_ditugaskan'] }}</span>
-            <span class="text-[11px] text-slate-400">Tiket disetujui belum dijadwalkan</span>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-            <span class="text-[11px] font-semibold text-slate-500 uppercase block">Dijadwalkan</span>
-            <span class="text-2xl font-extrabold text-amber-600 mt-1 block">{{ $ringkasan['dijadwalkan'] }}</span>
-            <span class="text-[11px] text-slate-400">Menunggu armada berangkat</span>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-            <span class="text-[11px] font-semibold text-slate-500 uppercase block">Dalam Pengiriman</span>
-            <span class="text-2xl font-extrabold text-sky-600 mt-1 block">{{ $ringkasan['dalam_perjalanan'] }}</span>
-            <span class="text-[11px] text-slate-400">Dalam perjalanan / tiba di lokasi</span>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-            <span class="text-[11px] font-semibold text-slate-500 uppercase block">Selesai (BAST)</span>
-            <span class="text-2xl font-extrabold text-emerald-600 mt-1 block">{{ $ringkasan['selesai'] }}</span>
-            <span class="text-[11px] text-slate-400">Penyaluran tuntas terverifikasi</span>
-        </div>
+        <x-stat-card title="Siap Ditugaskan" :value="$ringkasan['siap_ditugaskan']" description="Tiket disetujui belum dijadwalkan" icon="fa-file-circle-check" />
+        <x-stat-card title="Dijadwalkan" :value="$ringkasan['dijadwalkan']" description="Menunggu armada berangkat" icon="fa-calendar-check" tone="amber" />
+        <x-stat-card title="Dalam Pengiriman" :value="$ringkasan['dalam_perjalanan']" description="Dalam perjalanan / tiba di lokasi" icon="fa-truck" />
+        <x-stat-card title="Selesai (BAST)" :value="$ringkasan['selesai']" description="Penyaluran tuntas terverifikasi" icon="fa-circle-check" tone="green" />
     </div>
 
     {{-- Bagian 1: Permohonan Disetujui Siap Disposisi --}}
@@ -190,7 +174,7 @@
                 </table>
             </div>
             <div class="p-4 border-t border-slate-100">
-                {{ $penugasanList->links() }}
+                {{ $penugasanList->links('components.pagination') }}
             </div>
         @endif
     </div>

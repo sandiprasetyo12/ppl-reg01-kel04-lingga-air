@@ -51,6 +51,11 @@ class User extends Authenticatable
         return $this->hasMany(FeedbackPenyaluran::class, 'ditanggapi_oleh');
     }
 
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(UserNotification::class);
+    }
+
     // Role helper methods (case-insensitive in PHP, covers both 'desa'/'pemohon' and 'bpbd'/'admin')
     public function isDesa(): bool
     {

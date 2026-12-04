@@ -189,7 +189,7 @@
                 </table>
             </div>
             <div class="px-4 pt-3 pb-2 border-t border-slate-100">
-                {{ $drafList->links() }}
+                {{ $drafList->links('components.pagination') }}
             </div>
         @else
             <div class="px-4 py-5 text-center text-slate-500">
@@ -267,7 +267,7 @@
                 </table>
             </div>
             <div class="px-4 pt-3 pb-2 border-t border-slate-100">
-                {{ $riwayatList->links() }}
+                {{ $riwayatList->links('components.pagination') }}
             </div>
         @else
             <div class="p-6 text-center text-slate-400 text-xs">

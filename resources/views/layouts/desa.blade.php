@@ -248,8 +248,9 @@
                     <i class="fa-regular fa-comment-dots text-[11px]"></i><span>Feedback</span>
                 </a>
             </nav>
-            <!-- Kanan: Profil & Logout -->
-            <div class="flex items-center justify-end shrink-0 min-w-[160px] lg:min-w-[200px] gap-3">
+            <!-- Kanan: Notifikasi, Profil & Logout -->
+            <div class="flex items-center justify-end shrink-0 min-w-[160px] lg:min-w-[200px] gap-2 sm:gap-3">
+                @include('components.notification-menu')
                 <div class="relative">
                     <button 
                         type="button" 

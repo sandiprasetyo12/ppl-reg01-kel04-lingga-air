@@ -13,13 +13,13 @@ use App\Http\Controllers\PenugasanController;
 use App\Http\Controllers\VerifikasiController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\BerandaDesaController;
-use App\Http\Controllers\DesaWeatherController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DashboardChartController;
 use App\Http\Controllers\Admin\PengumumanController;
 use App\Http\Controllers\TrackingController;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\Admin\FeedbackController as AdminFeedbackController;
+use App\Http\Controllers\NotificationController;
 
 // Route Public
 Route::get('/', function () {
@@ -34,7 +34,8 @@ Route::get('/', function () {
             };
         }
     }
-    return view('welcome');
+    $pengumumanTerbaru = \App\Models\Pengumuman::activePublished()->latest('published_at')->limit(3)->get();
+    return view('welcome', compact('pengumumanTerbaru'));
 })->name('home');
 
 Route::get('/peta-gis/data', [PetaGisController::class, 'data'])->name('peta.data');
@@ -81,6 +82,8 @@ Route::middleware('auth')->group(function () {
     Route::put('/profil-saya', [AccountController::class, 'updateProfile'])->name('account.profile.update');
     Route::get('/pengaturan-akun', [AccountController::class, 'editSettings'])->name('account.settings');
     Route::put('/pengaturan-akun', [AccountController::class, 'updateSettings'])->name('account.settings.update');
+    Route::get('/notifikasi/{notification}', [NotificationController::class, 'open'])->name('notifications.open');
+    Route::post('/notifikasi/dibaca-semua', [NotificationController::class, 'markAllRead'])->name('notifications.mark-all-read');
 });
 
 // Route Onboarding (Sudah Login tapi belum selesai onboarding)
@@ -107,7 +110,6 @@ Route::get('/pengajuan/create', [PengajuanController::class, 'create'])->name('p
 Route::middleware(['auth', 'onboarding', 'role:desa'])->group(function () {
     Route::prefix('desa')->name('desa.')->group(function () {
         Route::get('/dashboard', [BerandaDesaController::class, 'index'])->name('dashboard');
-        Route::get('/cuaca', DesaWeatherController::class)->name('weather');
         Route::get('/profil', [BerandaDesaController::class, 'editProfile'])->name('profile.edit');
         Route::put('/profil', [BerandaDesaController::class, 'updateProfile'])->name('profile.update');
         Route::get('/feedback', [FeedbackController::class, 'index'])->name('feedback.index');

@@ -89,10 +89,7 @@
 @if ($renderHeader)
     <header class="role-header">
         <div class="role-header-actions">
-            <button type="button" class="role-header-notifications" aria-label="Notifikasi">
-                <i class="fa-regular fa-bell" aria-hidden="true"></i>
-                <span class="role-header-notification-dot" aria-hidden="true"></span>
-            </button>
+            @include('components.notification-menu')
 
             <div class="role-header-account">
                 <button type="button" class="role-header-account-toggle" data-role-header-toggle aria-expanded="false" aria-haspopup="true">

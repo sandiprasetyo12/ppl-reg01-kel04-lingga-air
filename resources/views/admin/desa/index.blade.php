@@ -50,13 +50,22 @@
                 </select>
             </div>
 
-            <div class="md:col-span-3 flex items-center gap-1.5">
+            <div class="md:col-span-2">
+                <label for="per_page" class="block text-[10px] font-semibold text-[#475467] mb-1">Data per halaman</label>
+                <select id="per_page" name="per_page" class="w-full h-8 px-2.5 bg-white border border-[#D0D5DD] rounded-lg text-[11px] text-[#344054] focus:outline-none focus:border-[#00629B] focus:ring-1 focus:ring-[#00629B]">
+                    @foreach ([10, 20, 50] as $size)
+                        <option value="{{ $size }}" @selected((int) request('per_page', 20) === $size)>{{ $size }} data</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="md:col-span-1 flex items-center gap-1.5">
                 <button
                     type="submit"
                     class="flex-1 h-8 inline-flex items-center justify-center gap-1 px-3 bg-[#00629B] hover:bg-[#004F7D] active:bg-[#003B5C] text-white text-[11px] font-semibold rounded-lg transition shadow-xs cursor-pointer"
                 >
                     <i class="fa-solid fa-filter text-[9px]"></i>
-                    <span>Filter</span>
+                    <span class="sr-only sm:not-sr-only">Filter</span>
                 </button>
 
                 @if ($hasActiveFilter)
@@ -180,11 +189,12 @@
             </table>
         </div>
 
-        @if ($desas->hasPages())
-            <div class="p-3 border-t border-[#EAECF0] bg-[#F8FAFC]">
-                {{ $desas->links() }}
-            </div>
-        @endif
+        <div class="bg-[#F8FAFC]">
+            <x-pagination :paginator="$desas" />
+            @unless ($desas->hasPages())
+                <p class="px-3 pb-3 text-[11px] text-[#667085]">Menampilkan {{ $desas->firstItem() ?? 0 }}–{{ $desas->lastItem() ?? 0 }} dari {{ number_format($desas->total(), 0, ',', '.') }} data</p>
+            @endunless
+        </div>
     </section>
 </div>
 @endsection

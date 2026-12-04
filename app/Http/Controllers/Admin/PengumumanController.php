@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PengumumanRequest;
 use App\Models\Pengumuman;
+use App\Services\NotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -64,18 +65,19 @@ class PengumumanController extends Controller
     /**
      * Simpan pengumuman baru ke database.
      */
-    public function store(PengumumanRequest $request): RedirectResponse
+    public function store(PengumumanRequest $request, NotificationService $notifications): RedirectResponse
     {
         $validated = $request->validated();
         if (! isset($validated['is_active'])) {
             $validated['is_active'] = true;
         }
 
-        Pengumuman::create([
+        $pengumuman = Pengumuman::create([
             ...$validated,
             'created_by' => $request->user()->id,
             'published_at' => now(),
         ]);
+        $notifications->notifyAnnouncement($pengumuman);
 
         return redirect()
             ->route('admin.pengumuman.index')
@@ -95,7 +97,8 @@ class PengumumanController extends Controller
      */
     public function update(
         PengumumanRequest $request,
-        Pengumuman $pengumuman
+        Pengumuman $pengumuman,
+        NotificationService $notifications
     ): RedirectResponse {
         $validated = $request->validated();
         if (! isset($validated['is_active'])) {
@@ -103,6 +106,7 @@ class PengumumanController extends Controller
         }
 
         $pengumuman->update($validated);
+        $notifications->notifyAnnouncement($pengumuman->fresh());
 
         return redirect()
             ->route('admin.pengumuman.index')
@@ -112,13 +116,16 @@ class PengumumanController extends Controller
     /**
      * Toggle status aktif / nonaktif pengumuman.
      */
-    public function toggleAktif(Pengumuman $pengumuman): RedirectResponse
+    public function toggleAktif(Pengumuman $pengumuman, NotificationService $notifications): RedirectResponse
     {
         $pengumuman->update([
             'is_active' => ! $pengumuman->is_active,
         ]);
 
         $statusMsg = $pengumuman->is_active ? 'diaktifkan' : 'dinonaktifkan';
+        if ($pengumuman->is_active) {
+            $notifications->notifyAnnouncement($pengumuman->fresh());
+        }
 
         return back()->with('success', "Status pengumuman berhasil {$statusMsg}.");
     }

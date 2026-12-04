@@ -51,6 +51,21 @@
             transition: none !important;
         }
     }
+    .gis-transition:disabled { opacity: .55; cursor: not-allowed !important; }
+    .status-quick-btn:focus-visible { outline: 2px solid #00629B; outline-offset: 2px; }
+    .status-quick-btn[aria-pressed="true"] { border-color: var(--color-idds-blue, #00629B); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-idds-blue, #00629B) 22%, transparent); }
+    .gis-primary-action { background-color: var(--color-idds-blue, #00629B); border: 1px solid var(--color-idds-blue, #00629B); color: #fff; }
+    .gis-primary-action:hover { background-color: var(--color-idds-blue-hover, #004F7D); border-color: var(--color-idds-blue-hover, #004F7D); }
+    .gis-primary-action:active { background-color: var(--color-idds-blue-active, #003B5C); }
+    .gis-primary-action:focus-visible, .gis-secondary-action:focus-visible { outline: 2px solid var(--color-idds-blue, #00629B); outline-offset: 2px; }
+    .gis-secondary-action { background-color: #fff; border-color: var(--color-idds-blue-stroke, #BAE3F5); color: var(--color-idds-blue, #00629B); }
+    .gis-secondary-action:hover { background-color: var(--color-idds-blue-tint, #EBF5FB); }
+    .gis-transition[class*="bg-idds-blue"] { background-color: var(--color-idds-blue, #00629B); border-color: var(--color-idds-blue, #00629B); color: #fff; }
+    .gis-transition[class*="bg-idds-blue"]:hover { background-color: var(--color-idds-blue-hover, #004F7D); border-color: var(--color-idds-blue-hover, #004F7D); }
+    .gis-transition[class*="bg-idds-blue"]:active { background-color: var(--color-idds-blue-active, #003B5C); }
+    .gis-transition[class*="hover:bg-idds-blue-tint"] { color: var(--color-idds-blue, #00629B); }
+    .gis-transition[class*="hover:bg-idds-blue-tint"]:hover { background-color: var(--color-idds-blue-tint, #EBF5FB); }
+    .gis-transition:focus-visible { outline: 2px solid var(--color-idds-blue, #00629B); outline-offset: 2px; }
 </style>
 @endpush
 
@@ -109,7 +124,7 @@
             <button
                 type="button"
                 data-status-filter="merah"
-                class="status-quick-btn min-h-[44px] text-left p-3.5 rounded-md border border-[#e3e3e0] bg-white hover:bg-[#FEF2F2] gis-transition flex items-center justify-between gap-3"
+                class="status-quick-btn min-h-[44px] text-left p-3.5 rounded-md border border-[#e3e3e0] bg-white hover:bg-[#FEF3F2] focus-visible:ring-2 focus-visible:ring-idds-blue gis-transition flex items-center justify-between gap-3"
                 aria-pressed="false"
             >
                 <span class="flex items-center gap-2.5">
@@ -125,7 +140,7 @@
             <button
                 type="button"
                 data-status-filter="kuning"
-                class="status-quick-btn min-h-[44px] text-left p-3.5 rounded-md border border-[#e3e3e0] bg-white hover:bg-[#FFFBEB] gis-transition flex items-center justify-between gap-3"
+                class="status-quick-btn min-h-[44px] text-left p-3.5 rounded-md border border-[#e3e3e0] bg-white hover:bg-[#FFFAEB] focus-visible:ring-2 focus-visible:ring-idds-blue gis-transition flex items-center justify-between gap-3"
                 aria-pressed="false"
             >
                 <span class="flex items-center gap-2.5">
@@ -141,7 +156,7 @@
             <button
                 type="button"
                 data-status-filter="hijau"
-                class="status-quick-btn min-h-[44px] text-left p-3.5 rounded-md border border-[#e3e3e0] bg-white hover:bg-[#ECFDF5] gis-transition flex items-center justify-between gap-3"
+                class="status-quick-btn min-h-[44px] text-left p-3.5 rounded-md border border-[#e3e3e0] bg-white hover:bg-[#ECFDF3] focus-visible:ring-2 focus-visible:ring-idds-blue gis-transition flex items-center justify-between gap-3"
                 aria-pressed="false"
             >
                 <span class="flex items-center gap-2.5">
@@ -157,7 +172,7 @@
             <button
                 type="button"
                 data-status-filter="abu_abu"
-                class="status-quick-btn min-h-[44px] text-left p-3.5 rounded-md border border-[#e3e3e0] bg-white hover:bg-[#F3F4F6] gis-transition flex items-center justify-between gap-3"
+                class="status-quick-btn min-h-[44px] text-left p-3.5 rounded-md border border-[#e3e3e0] bg-white hover:bg-[#F8FAFC] focus-visible:ring-2 focus-visible:ring-idds-blue gis-transition flex items-center justify-between gap-3"
                 aria-pressed="false"
             >
                 <span class="flex items-center gap-2.5">
@@ -174,15 +189,15 @@
 
     <!-- Toolbar Filter Kecamatan, Status, Pencarian & Layer Poligon -->
     <section aria-label="Filter peta desa" class="bg-white border border-[#e3e3e0] rounded-lg p-5 shadow-sm">
-        <form id="filter-form" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-            <div class="md:col-span-4">
+        <form id="filter-form" class="grid grid-cols-1 gap-4 items-end sm:grid-cols-2 xl:grid-cols-12">
+            <div class="xl:col-span-4">
                 <label for="filter-kecamatan" class="block text-sm font-medium text-[#1b1b18] mb-1">
                     Filter Kecamatan
                 </label>
                 <select
                     id="filter-kecamatan"
                     name="kecamatan"
-                    class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#d1d5db] rounded-md text-sm text-[#1b1b18] focus:outline-none focus:border-[#1b1b18]"
+                    class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#d1d5db] rounded-md text-sm text-[#1b1b18] focus:outline-none focus:border-idds-blue focus:ring-2 focus:ring-idds-blue/20"
                 >
                     <option value="">Semua Kecamatan ({{ $kecamatans->count() }} Kecamatan)</option>
                     @foreach ($kecamatans as $kec)
@@ -191,14 +206,14 @@
                 </select>
             </div>
 
-            <div class="md:col-span-3">
+            <div class="xl:col-span-3">
                 <label for="filter-status" class="block text-sm font-medium text-[#1b1b18] mb-1">
                     Status Penanda
                 </label>
                 <select
                     id="filter-status"
                     name="status"
-                    class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#d1d5db] rounded-md text-sm text-[#1b1b18] focus:outline-none focus:border-[#1b1b18]"
+                    class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#d1d5db] rounded-md text-sm text-[#1b1b18] focus:outline-none focus:border-idds-blue focus:ring-2 focus:ring-idds-blue/20"
                 >
                     <option value="">Semua Status Warna</option>
                     <option value="merah">Merah: Perlu Penanganan</option>
@@ -208,7 +223,7 @@
                 </select>
             </div>
 
-            <div class="md:col-span-3">
+            <div class="sm:col-span-2 xl:col-span-2">
                 <label for="filter-search" class="block text-sm font-medium text-[#1b1b18] mb-1">
                     Cari Desa atau Kode Wilayah
                 </label>
@@ -217,21 +232,21 @@
                     type="text"
                     name="search"
                     placeholder="Contoh: Serang atau 33.03.10..."
-                    class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#d1d5db] rounded-md text-sm text-[#1b1b18] focus:outline-none focus:border-[#1b1b18]"
+                    class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#d1d5db] rounded-md text-sm text-[#1b1b18] focus:outline-none focus:border-idds-blue focus:ring-2 focus:ring-idds-blue/20"
                 >
             </div>
 
-            <div class="md:col-span-2 flex items-center gap-2">
+            <div class="flex items-center gap-2 sm:col-span-2 xl:col-span-3">
                 <button
                     type="submit"
-                    class="flex-1 min-h-[44px] inline-flex items-center justify-center px-4 py-2 bg-[#1b1b18] hover:bg-black text-white text-sm font-medium rounded-md gis-transition"
+                    class="gis-primary-action min-w-0 flex-1 min-h-[44px] inline-flex items-center justify-center px-3 py-2 text-sm font-medium rounded-md gis-transition"
                 >
                     Terapkan
                 </button>
                 <button
                     type="button"
                     id="btn-reset-filter"
-                    class="min-h-[44px] inline-flex items-center justify-center px-3 py-2 bg-white border border-[#d1d5db] hover:bg-[#f5f5f4] text-[#1b1b18] text-sm font-medium rounded-md gis-transition"
+                    class="gis-secondary-action min-h-[44px] inline-flex items-center justify-center px-3 py-2 bg-white border border-[#d1d5db] text-sm font-medium rounded-md gis-transition"
                 >
                     Reset
                 </button>
@@ -244,7 +259,7 @@
                     id="toggle-polygon-layer"
                     type="checkbox"
                     checked
-                    class="w-4 h-4 rounded border-[#d1d5db] text-[#1b1b18] focus:ring-[#1b1b18]"
+                    class="w-4 h-4 rounded border-[#d1d5db] text-[#00629B] focus:ring-[#00629B]"
                 >
                 <span>Tampilkan batas wilayah poligon 239 desa</span>
             </label>
@@ -297,7 +312,7 @@
                     <button
                         type="button"
                         id="btn-empty-reset"
-                        class="mt-4 min-h-[44px] inline-flex items-center px-4 py-2 bg-[#1b1b18] text-white text-sm font-medium rounded-md hover:bg-black gis-transition"
+                        class="mt-4 min-h-[44px] inline-flex items-center px-4 py-2 bg-idds-blue text-white text-sm font-medium rounded-md hover:bg-idds-blue-hover active:bg-idds-blue-active focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-idds-blue gis-transition"
                     >
                         Reset Filter Peta
                     </button>
@@ -312,7 +327,7 @@
                     <button
                         type="button"
                         id="btn-retry-map"
-                        class="mt-4 min-h-[44px] inline-flex items-center px-4 py-2 bg-[#1b1b18] text-white text-sm font-medium rounded-md hover:bg-black gis-transition"
+                        class="mt-4 min-h-[44px] inline-flex items-center px-4 py-2 bg-idds-blue text-white text-sm font-medium rounded-md hover:bg-idds-blue-hover active:bg-idds-blue-active focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-idds-blue gis-transition"
                     >
                         Coba Muat Ulang
                     </button>
@@ -407,7 +422,7 @@
                             <a
                                 id="detail-verifikasi-link"
                                 href="#"
-                                class="min-h-[44px] w-full inline-flex items-center justify-center px-3 py-2 bg-white border border-[#d1d5db] rounded-md text-xs font-semibold text-[#1b1b18] hover:bg-[#f5f5f4] gis-transition"
+                                class="min-h-[44px] w-full inline-flex items-center justify-center px-3 py-2 bg-white border border-[#d1d5db] rounded-md text-xs font-semibold text-[#1b1b18] hover:border-idds-blue-stroke hover:bg-idds-blue-tint gis-transition"
                             >
                                 Buka Telaah Verifikasi (F-04)
                             </a>
@@ -449,14 +464,14 @@
                         <button
                             type="button"
                             id="btn-open-koordinat-modal"
-                            class="min-h-[44px] w-full inline-flex items-center justify-center px-4 py-2 bg-[#1b1b18] hover:bg-black text-white text-sm font-medium rounded-md gis-transition"
+                            class="min-h-[44px] w-full inline-flex items-center justify-center px-4 py-2 bg-idds-blue hover:bg-idds-blue-hover active:bg-idds-blue-active focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-idds-blue text-white text-sm font-medium rounded-md gis-transition"
                         >
                             Ubah Koordinat Desa
                         </button>
                         <a
                             id="detail-master-link"
                             href="#"
-                            class="min-h-[44px] w-full inline-flex items-center justify-center px-4 py-2 bg-white border border-[#d1d5db] hover:bg-[#f5f5f4] text-[#1b1b18] text-xs font-medium rounded-md gis-transition"
+                            class="min-h-[44px] w-full inline-flex items-center justify-center px-4 py-2 bg-white border border-[#d1d5db] hover:border-idds-blue-stroke hover:bg-idds-blue-tint text-idds-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-idds-blue text-xs font-medium rounded-md gis-transition"
                         >
                             Lihat Profil di Master Data Desa
                         </a>
@@ -519,7 +534,7 @@
                 type="button"
                 id="btn-close-koordinat-modal"
                 aria-label="Tutup modal ubah koordinat"
-                class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-md border border-[#d1d5db] text-sm font-semibold text-[#1b1b18] hover:bg-[#f5f5f4] gis-transition"
+                class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-md border border-[#d1d5db] text-sm font-semibold text-[#1b1b18] hover:border-idds-blue-stroke hover:bg-idds-blue-tint gis-transition"
             >
                 &times;
             </button>
@@ -548,7 +563,7 @@
                         step="0.000001"
                         required
                         placeholder="-7.388000"
-                        class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#d1d5db] rounded-md text-sm font-mono text-[#1b1b18] focus:outline-none focus:border-[#1b1b18]"
+                        class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#d1d5db] rounded-md text-sm font-mono text-[#1b1b18] focus:outline-none focus:border-idds-blue focus:ring-2 focus:ring-idds-blue/20"
                     >
                 </div>
 
@@ -563,7 +578,7 @@
                         step="0.000001"
                         required
                         placeholder="109.364000"
-                        class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#d1d5db] rounded-md text-sm font-mono text-[#1b1b18] focus:outline-none focus:border-[#1b1b18]"
+                        class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#d1d5db] rounded-md text-sm font-mono text-[#1b1b18] focus:outline-none focus:border-idds-blue focus:ring-2 focus:ring-idds-blue/20"
                     >
                 </div>
             </div>
@@ -582,7 +597,7 @@
                     type="text"
                     maxlength="150"
                     placeholder="Contoh: Bak Penampungan Sentral RT 04 RW 02"
-                    class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#d1d5db] rounded-md text-sm text-[#1b1b18] focus:outline-none focus:border-[#1b1b18]"
+                    class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#d1d5db] rounded-md text-sm text-[#1b1b18] focus:outline-none focus:border-idds-blue focus:ring-2 focus:ring-idds-blue/20"
                 >
             </div>
 
@@ -590,14 +605,14 @@
                 <button
                     type="button"
                     id="btn-cancel-koordinat"
-                    class="min-h-[44px] inline-flex items-center px-4 py-2 bg-white border border-[#d1d5db] hover:bg-[#f5f5f4] text-[#1b1b18] text-sm font-medium rounded-md gis-transition"
+                    class="min-h-[44px] inline-flex items-center px-4 py-2 bg-white border border-[#d1d5db] hover:border-idds-blue-stroke hover:bg-idds-blue-tint text-idds-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-idds-blue text-sm font-medium rounded-md gis-transition"
                 >
                     Batal
                 </button>
                 <button
                     type="submit"
                     id="btn-save-koordinat"
-                    class="min-h-[44px] inline-flex items-center px-5 py-2 bg-[#1b1b18] hover:bg-black text-white text-sm font-medium rounded-md gis-transition"
+                    class="min-h-[44px] inline-flex items-center px-5 py-2 bg-idds-blue hover:bg-idds-blue-hover active:bg-idds-blue-active focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-idds-blue text-white text-sm font-medium rounded-md gis-transition"
                 >
                     Simpan Koordinat
                 </button>
@@ -848,9 +863,6 @@ document.addEventListener('DOMContentLoaded', () => {
         el.statusQuickBtns.forEach((btn) => {
             const isActive = btn.dataset.statusFilter === currentStatus;
             btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-            btn.classList.toggle('border-[#1b1b18]', isActive);
-            btn.classList.toggle('ring-1', isActive);
-            btn.classList.toggle('ring-[#1b1b18]', isActive);
         });
     }
 
@@ -898,10 +910,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div style="font-size:11.5px;color:#344054;"><strong>Titik Drop:</strong> ${dropAir}</div>
                 ${tiketHtml}
                 <div style="display:flex;gap:6px;margin-top:10px;">
-                    <button type="button" class="popup-action-detail" data-kode="${kode}" style="flex:1;min-height:34px;padding:4px 8px;border-radius:7px;border:1px solid #BAE3F5;background:#EBF5FB;color:#00629B;font-size:11.5px;font-weight:600;cursor:pointer;font-family:inherit;">
+                    <button type="button" class="popup-action-detail" data-kode="${kode}" style="flex:1;min-height:34px;padding:4px 8px;border-radius:7px;border:1px solid #BAE3F5;background:var(--color-idds-blue-tint, #EBF5FB);color:var(--color-idds-blue, #00629B);font-size:11.5px;font-weight:600;cursor:pointer;font-family:inherit;">
                         Detail
                     </button>
-                    <button type="button" class="popup-action-edit" data-kode="${kode}" style="flex:1;min-height:34px;padding:4px 8px;border-radius:7px;border:1px solid #00629B;background:#00629B;color:#fff;font-size:11.5px;font-weight:600;cursor:pointer;font-family:inherit;">
+                    <button type="button" class="popup-action-edit" data-kode="${kode}" style="flex:1;min-height:34px;padding:4px 8px;border-radius:7px;border:1px solid var(--color-idds-blue, #00629B);background:var(--color-idds-blue, #00629B);color:#fff;font-size:11.5px;font-weight:600;cursor:pointer;font-family:inherit;">
                         Ubah Titik
                     </button>
                 </div>
@@ -936,7 +948,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const isSelected = state.selectedKode === m.kode_desa;
             const circle = L.circleMarker(latLng, {
                 radius: getMarkerRadius(m.status_gis?.warna_key, isSelected),
-                color: isSelected ? '#1b1b18' : '#ffffff',
+                color: isSelected ? 'var(--color-idds-blue, #00629B)' : '#ffffff',
                 weight: isSelected ? 3 : 2,
                 fillColor: m.status_gis?.kode_warna || '#6B7280',
                 fillOpacity: 0.92,
@@ -1016,7 +1028,7 @@ document.addEventListener('DOMContentLoaded', () => {
             tdAksi.className = 'px-4 py-3 text-right whitespace-nowrap';
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'min-h-[44px] inline-flex items-center px-3 py-1.5 bg-[#1b1b18] hover:bg-black text-white rounded-md text-xs font-medium gis-transition';
+            btn.className = 'min-h-[44px] inline-flex items-center px-3 py-1.5 bg-idds-blue hover:bg-idds-blue-hover active:bg-idds-blue-active focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-idds-blue text-white rounded-md text-xs font-medium gis-transition';
             btn.textContent = `Tetapkan Koordinat (${item.nama_desa})`;
             btn.addEventListener('click', (evt) => {
                 openKoordinatModalFromObject({
@@ -1048,7 +1060,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (matchedMarker) {
             const color = matchedMarker.status_gis?.kode_warna || '#6B7280';
             return {
-                color: isSelected ? '#1b1b18' : color,
+                color: isSelected ? 'var(--color-idds-blue, #00629B)' : color,
                 weight: isSelected ? 2.5 : 1.2,
                 opacity: 0.85,
                 fillColor: color,
@@ -1071,7 +1083,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const isSelected = state.selectedKode === kode;
             circle.setStyle({
                 radius: getMarkerRadius(markerData?.status_gis?.warna_key, isSelected),
-                color: isSelected ? '#1b1b18' : '#ffffff',
+                color: isSelected ? 'var(--color-idds-blue, #00629B)' : '#ffffff',
                 weight: isSelected ? 3 : 2,
                 fillColor: markerData?.status_gis?.kode_warna || '#6B7280',
                 fillOpacity: 0.92,
