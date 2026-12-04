@@ -104,8 +104,9 @@ class PengajuanController extends Controller
 
         $activeTicket = $desa->activeTicket();
         $hasActiveTicket = $desa->hasActiveTicket();
+        $latestEligibility = $desa->latestRiwayatKelayakan;
 
-        return view('pengajuan.index', compact('desa', 'drafList', 'riwayatList', 'activeTicket', 'hasActiveTicket'));
+        return view('pengajuan.index', compact('desa', 'drafList', 'riwayatList', 'activeTicket', 'hasActiveTicket', 'latestEligibility'));
     }
 
     /**
@@ -122,39 +123,28 @@ class PengajuanController extends Controller
      */
     public function create(Request $request): View|RedirectResponse
     {
-        $desa = $this->getActiveDesa($request);
+        $desa = Auth::user()->desa;
+        abort_unless($desa, 403, 'Akun ini belum terhubung dengan profil desa.');
 
-        // Ambil riwayat cek kelayakan (dari query riwayat_id atau session alur Cek Kelayakan)
-        $riwayat = null;
-        if ($request->filled('riwayat_id')) {
-            $riwayat = RiwayatCekKelayakan::find($request->query('riwayat_id'));
-            if ($riwayat && $riwayat->desa) {
-                $desa = $riwayat->desa;
-                session(['active_desa_kode' => $desa->kode_desa, 'current_riwayat_id' => $riwayat->id]);
-            }
-        } elseif (session()->has('current_riwayat_id')) {
-            $riwayat = RiwayatCekKelayakan::find(session('current_riwayat_id'));
-        }
-
-        // Jika user login sebagai desa dan desa tersebut memiliki riwayat cek kelayakan
-        if (!$riwayat && Auth::check() && Auth::user()->desa) {
-            $riwayat = Auth::user()->desa->latestRiwayatKelayakan;
-        }
-
-        // Jika kode_desa dikirim secara spesifik melalui query parameter
-        if (!$riwayat && $request->filled('kode_desa')) {
+        // Riwayat dari URL/session hanya boleh dipakai jika terkait dengan desa akun yang login.
+        $riwayatId = $request->query('riwayat_id', session('current_riwayat_id'));
+        $riwayat = $riwayatId
+            ? RiwayatCekKelayakan::where('kode_desa', $desa->kode_desa)->find($riwayatId)
+            : $desa->latestRiwayatKelayakan;
+        if (!$riwayat) {
             $riwayat = $desa->latestRiwayatKelayakan;
         }
 
-        // Jika hasil cek kelayakan berstatus Aman, tolak akses dan tampilkan modal pop-up
-        if ($riwayat && strtolower($riwayat->status) === 'aman') {
-            return redirect()->route('pengajuan.index')->with('modal_kelayakan_aman', [
+        // Pengajuan hanya dapat dibuat setelah cek kelayakan berstatus Waspada/Kritis.
+        if (!$riwayat || !$riwayat->isEligibleForSubmission()) {
+            $aman = $riwayat && strtolower($riwayat->status) === 'aman';
+            return redirect()->route('pengajuan.index')->with($aman ? 'modal_kelayakan_aman' : 'error', $aman ? [
                 'desa' => $desa->nama_desa,
                 'skor' => $riwayat->skor,
                 'status' => 'AMAN',
                 'rekomendasi' => $riwayat->rekomendasi ?? 'Kondisi air desa masih dalam batas aman terkendali.',
                 'pesan' => 'Hasil Cek Kelayakan Mandiri desa Anda berstatus AMAN (Skor SPK: ' . number_format($riwayat->skor, 1) . ' / 100). Sesuai ketentuan SOP Penanggulangan Darurat Air BPBD, armada tangki bantuan hanya diprioritaskan untuk desa berstatus Kritis atau Waspada. Anda tidak dapat mengakses formulir pengajuan bantuan.',
-            ]);
+            ] : 'Silakan lakukan Cek Kelayakan Mandiri terlebih dahulu. Pengajuan hanya dapat dilanjutkan untuk status Waspada atau Kritis.');
         }
 
         $hasActiveTicket = $desa->hasActiveTicket();
@@ -219,23 +209,18 @@ class PengajuanController extends Controller
             $riwayat = $desa->latestRiwayatKelayakan;
         }
 
-        if ($riwayat && strtolower($riwayat->status) === 'aman') {
-            return redirect()->route('pengajuan.index')->with('modal_kelayakan_aman', [
+        if (!$riwayat || !$riwayat->isEligibleForSubmission()) {
+            $aman = $riwayat && strtolower($riwayat->status) === 'aman';
+            return redirect()->route('pengajuan.index')->with($aman ? 'modal_kelayakan_aman' : 'error', $aman ? [
                 'desa' => $desa->nama_desa,
                 'skor' => $riwayat->skor,
                 'status' => 'AMAN',
                 'rekomendasi' => $riwayat->rekomendasi ?? 'Kondisi air desa masih dalam batas aman terkendali.',
                 'pesan' => 'Pengajuan ditolak. Berdasarkan hasil Cek Kelayakan Mandiri (F-02), desa Anda berstatus AMAN. Pengajuan bantuan air bersih hanya dapat diproses untuk status Kritis atau Waspada.',
-            ]);
+            ] : 'Pengajuan tidak dapat dibuat tanpa hasil cek kelayakan berstatus Waspada atau Kritis.');
         }
 
         if ($action === 'kirim') {
-            if ($riwayat && strtolower($riwayat->status) === 'aman') {
-                return back()->withInput()->withErrors([
-                    'kelayakan' => 'Pengajuan ditolak. Status kelayakan desa adalah Aman. Pengajuan bantuan hanya dapat dikirim jika berstatus Kritis atau Waspada.',
-                ]);
-            }
-
             if ($desa->hasActiveTicket()) {
                 $aktif = $desa->activeTicket();
                 return back()->withInput()->withErrors([
@@ -385,13 +370,13 @@ class PengajuanController extends Controller
         $validated = $request->validate($rules, $messages);
         $riwayat = $pengajuan->riwayatKelayakan ?: $desa->latestRiwayatKelayakan;
 
-        if ($action === 'kirim') {
-            if ($riwayat && strtolower($riwayat->status) === 'aman') {
-                return back()->withInput()->withErrors([
-                    'kelayakan' => 'Pengajuan ditolak. Status kelayakan desa adalah Aman. Pengajuan bantuan hanya dapat dikirim jika berstatus Kritis atau Waspada.',
-                ]);
-            }
+        if (!$riwayat || !$riwayat->isEligibleForSubmission()) {
+            return back()->withInput()->withErrors([
+                'kelayakan' => 'Draf tidak dapat disimpan atau dikirim tanpa hasil cek kelayakan berstatus Waspada atau Kritis. Silakan lakukan cek kelayakan terlebih dahulu.',
+            ]);
+        }
 
+        if ($action === 'kirim') {
             if ($desa->hasActiveTicket()) {
                 $aktif = $desa->activeTicket();
                 return back()->withInput()->withErrors([
@@ -510,9 +495,9 @@ class PengajuanController extends Controller
         $desa = $pengajuan->desa ?: $this->getActiveDesa();
         $riwayat = $pengajuan->riwayatKelayakan ?: $desa->latestRiwayatKelayakan;
 
-        if ($riwayat && strtolower($riwayat->status) === 'aman') {
+        if (!$riwayat || !$riwayat->isEligibleForSubmission()) {
             return back()->withErrors([
-                'kelayakan' => 'Pengajuan ditolak. Status kelayakan desa adalah Aman. Hanya status Kritis atau Waspada yang dapat diajukan.',
+                'kelayakan' => 'Pengajuan tidak dapat dikirim tanpa hasil cek kelayakan berstatus Waspada atau Kritis. Silakan lakukan cek kelayakan terlebih dahulu.',
             ]);
         }
 
