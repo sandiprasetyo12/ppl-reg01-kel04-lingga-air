@@ -20,12 +20,18 @@
                 </svg>
                 <span>Cek Kelayakan Mandiri</span>
             </a>
+            @if($latestEligibility?->isEligibleForSubmission())
             <a href="{{ route('pengajuan.create') }}" class="h-9 px-4 bg-[#00629B] hover:bg-[#004F7D] active:bg-[#003B5C] text-white text-xs font-bold rounded-xl transition inline-flex items-center gap-1.5 shadow-xs">
                 <svg class="w-3.5 h-3.5 text-current shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
                 </svg>
                 <span>Buat Pengajuan Baru</span>
             </a>
+            @else
+            <a href="{{ route('cek-kelayakan.index') }}" class="h-9 px-4 bg-[#00629B] hover:bg-[#004F7D] text-white text-xs font-bold rounded-xl transition inline-flex items-center gap-1.5 shadow-xs">
+                <span>Lakukan Cek Kelayakan</span>
+            </a>
+            @endif
         </div>
     </div>
 

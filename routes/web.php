@@ -104,7 +104,6 @@ Route::middleware('auth')->prefix('onboarding')->name('onboarding.')->group(func
 // Fitur F-03 & F-07: Pengajuan Bantuan Air Bersih & Lacak Status
 Route::get('/pengajuan', [PengajuanController::class, 'index'])->name('pengajuan.index');
 Route::get('/pengajuan/lacak', [TrackingController::class, 'index'])->name('pengajuan.lacak');
-Route::get('/pengajuan/create', [PengajuanController::class, 'create'])->name('pengajuan.create');
 
 // Route Dashboard & Fitur Peran Desa (F-01, F-02, & F-03)
 Route::middleware(['auth', 'onboarding', 'role:desa'])->group(function () {
@@ -122,6 +121,7 @@ Route::middleware(['auth', 'onboarding', 'role:desa'])->group(function () {
     Route::post('/cek-kelayakan', [CekKelayakanController::class, 'calculate'])->name('cek-kelayakan.calculate');
 
     // Fitur F-03: Kelola Pengajuan Bantuan Air Bersih Desa (Tindakan Terproteksi Akun Desa)
+    Route::get('/pengajuan/create', [PengajuanController::class, 'create'])->name('pengajuan.create');
     Route::post('/pengajuan', [PengajuanController::class, 'store'])->name('pengajuan.store');
     Route::get('/pengajuan/{pengajuan}/berhasil', [PengajuanController::class, 'success'])->name('pengajuan.success');
     Route::get('/pengajuan/{pengajuan}', [PengajuanController::class, 'show'])->name('pengajuan.show');
