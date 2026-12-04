@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\FeedbackPenyaluran;
 use App\Models\Pengajuan;
 use App\Models\PenugasanDistribusi;
+use App\Services\NotificationService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,10 +21,12 @@ class FeedbackController extends Controller
         $desa = $request->user()->desa;
         abort_unless($desa, 403, 'Akun ini belum terhubung dengan profil desa.');
 
-        $tiketTerkonfirmasi = Pengajuan::query()
+        $confirmedDates = Pengajuan::query()
             ->where('kode_desa', $desa->kode_desa)
             ->whereNotNull('waktu_konfirmasi_desa')
-            ->pluck('nomor_tiket');
+            ->pluck('waktu_konfirmasi_desa', 'nomor_tiket');
+
+        $tiketTerkonfirmasi = $confirmedDates->keys();
 
         $penugasans = PenugasanDistribusi::query()
             ->with(['permohonan.desa', 'penyalur', 'buktiPenyaluran', 'feedback'])
@@ -32,22 +35,28 @@ class FeedbackController extends Controller
             ->latest()
             ->paginate(8, ['*'], 'penugasan_page');
 
-        $feedbacks = FeedbackPenyaluran::query()
+        $feedbackQuery = FeedbackPenyaluran::query()
             ->with(['penugasan.permohonan.desa', 'penugasan.penyalur', 'admin'])
-            ->whereHas('penugasan.permohonan', fn ($query) => $query->where('kode_desa', $desa->kode_desa))
+            ->whereHas('penugasan.permohonan', fn ($query) => $query->where('kode_desa', $desa->kode_desa));
+
+        $riwayatCount = (clone $feedbackQuery)->count();
+
+        $feedbacks = $feedbackQuery
             ->latest()
             ->paginate(8, ['*'], 'feedback_page');
 
-        $summary = FeedbackPenyaluran::query()
-            ->whereHas('penugasan.permohonan', fn ($query) => $query->where('kode_desa', $desa->kode_desa))
-            ->selectRaw('COUNT(*) as total, AVG(rating_kualitas_air) as rata_kualitas_air, AVG(rating_ketepatan_waktu) as rata_ketepatan_waktu')
-            ->first();
+        $activeTab = $request->query('tab');
+        if (! in_array($activeTab, ['perlu', 'riwayat'], true)) {
+            $activeTab = $request->has('feedback_page') ? 'riwayat' : 'perlu';
+        }
 
         return view('desa.feedback.index', [
             'desa' => $desa,
             'penugasans' => $penugasans,
             'feedbacks' => $feedbacks,
-            'summary' => $summary,
+            'confirmedDates' => $confirmedDates,
+            'riwayatCount' => $riwayatCount,
+            'activeTab' => $activeTab,
         ]);
     }
 
@@ -69,7 +78,7 @@ class FeedbackController extends Controller
     }
 
     /** Simpan satu feedback final untuk penugasan yang sudah dikonfirmasi. */
-    public function store(Request $request, PenugasanDistribusi $penugasan): RedirectResponse
+    public function store(Request $request, PenugasanDistribusi $penugasan, NotificationService $notifications): RedirectResponse
     {
         $desa = $request->user()->desa;
         abort_unless($desa, 403, 'Akun ini belum terhubung dengan profil desa.');
@@ -86,6 +95,7 @@ class FeedbackController extends Controller
             'rating_kualitas_air' => ['required', 'integer', 'between:1,5'],
             'rating_ketepatan_waktu' => ['required', 'integer', 'between:1,5'],
             'ulasan' => ['nullable', 'string', 'max:500'],
+            'source' => ['nullable', 'in:dashboard'],
         ]);
 
         try {
@@ -97,7 +107,9 @@ class FeedbackController extends Controller
                 }
 
                 $penugasan->feedback()->create([
-                    ...$validated,
+                    'rating_kualitas_air' => $validated['rating_kualitas_air'],
+                    'rating_ketepatan_waktu' => $validated['rating_ketepatan_waktu'],
+                    'ulasan' => $validated['ulasan'] ?? null,
                     'pemohon_id' => $request->user()->id,
                 ]);
             });
@@ -111,7 +123,14 @@ class FeedbackController extends Controller
             throw $exception;
         }
 
-        return redirect()->route('desa.feedback.index')
+        $feedback = $penugasan->feedback()->firstOrFail();
+        $notifications->notifyFeedbackReceived($feedback);
+
+        $destination = ($validated['source'] ?? null) === 'dashboard'
+            ? route('desa.dashboard')
+            : route('desa.feedback.index', ['tab' => 'riwayat']);
+
+        return redirect($destination)
             ->with('success', 'Feedback penyaluran berhasil dikirim. Terima kasih atas masukan Anda.');
     }
 
