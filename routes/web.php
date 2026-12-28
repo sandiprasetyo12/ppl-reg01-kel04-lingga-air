@@ -13,11 +13,13 @@ use App\Http\Controllers\PenugasanController;
 use App\Http\Controllers\VerifikasiController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\BerandaDesaController;
-use App\Http\Controllers\DesaWeatherController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DashboardChartController;
 use App\Http\Controllers\Admin\PengumumanController;
 use App\Http\Controllers\TrackingController;
+use App\Http\Controllers\FeedbackController;
+use App\Http\Controllers\Admin\FeedbackController as AdminFeedbackController;
+use App\Http\Controllers\NotificationController;
 
 // Route Public
 Route::get('/', function () {
@@ -32,7 +34,8 @@ Route::get('/', function () {
             };
         }
     }
-    return view('welcome');
+    $pengumumanTerbaru = \App\Models\Pengumuman::activePublished()->latest('published_at')->limit(3)->get();
+    return view('welcome', compact('pengumumanTerbaru'));
 })->name('home');
 
 Route::get('/peta-gis/data', [PetaGisController::class, 'data'])->name('peta.data');
@@ -79,6 +82,8 @@ Route::middleware('auth')->group(function () {
     Route::put('/profil-saya', [AccountController::class, 'updateProfile'])->name('account.profile.update');
     Route::get('/pengaturan-akun', [AccountController::class, 'editSettings'])->name('account.settings');
     Route::put('/pengaturan-akun', [AccountController::class, 'updateSettings'])->name('account.settings.update');
+    Route::get('/notifikasi/{notification}', [NotificationController::class, 'open'])->name('notifications.open');
+    Route::post('/notifikasi/dibaca-semua', [NotificationController::class, 'markAllRead'])->name('notifications.mark-all-read');
 });
 
 // Route Onboarding (Sudah Login tapi belum selesai onboarding)
@@ -99,15 +104,16 @@ Route::middleware('auth')->prefix('onboarding')->name('onboarding.')->group(func
 // Fitur F-03 & F-07: Pengajuan Bantuan Air Bersih & Lacak Status
 Route::get('/pengajuan', [PengajuanController::class, 'index'])->name('pengajuan.index');
 Route::get('/pengajuan/lacak', [TrackingController::class, 'index'])->name('pengajuan.lacak');
-Route::get('/pengajuan/create', [PengajuanController::class, 'create'])->name('pengajuan.create');
 
 // Route Dashboard & Fitur Peran Desa (F-01, F-02, & F-03)
 Route::middleware(['auth', 'onboarding', 'role:desa'])->group(function () {
     Route::prefix('desa')->name('desa.')->group(function () {
         Route::get('/dashboard', [BerandaDesaController::class, 'index'])->name('dashboard');
-        Route::get('/cuaca', DesaWeatherController::class)->name('weather');
         Route::get('/profil', [BerandaDesaController::class, 'editProfile'])->name('profile.edit');
         Route::put('/profil', [BerandaDesaController::class, 'updateProfile'])->name('profile.update');
+        Route::get('/feedback', [FeedbackController::class, 'index'])->name('feedback.index');
+        Route::get('/penugasan/{penugasan}/feedback', [FeedbackController::class, 'form'])->name('feedback.form');
+        Route::post('/penugasan/{penugasan}/feedback', [FeedbackController::class, 'store'])->name('feedback.store');
     });
 
     // Fitur F-02: Cek Kelayakan Mandiri (AHP - SAW)
@@ -115,6 +121,7 @@ Route::middleware(['auth', 'onboarding', 'role:desa'])->group(function () {
     Route::post('/cek-kelayakan', [CekKelayakanController::class, 'calculate'])->name('cek-kelayakan.calculate');
 
     // Fitur F-03: Kelola Pengajuan Bantuan Air Bersih Desa (Tindakan Terproteksi Akun Desa)
+    Route::get('/pengajuan/create', [PengajuanController::class, 'create'])->name('pengajuan.create');
     Route::post('/pengajuan', [PengajuanController::class, 'store'])->name('pengajuan.store');
     Route::get('/pengajuan/{pengajuan}/berhasil', [PengajuanController::class, 'success'])->name('pengajuan.success');
     Route::get('/pengajuan/{pengajuan}', [PengajuanController::class, 'show'])->name('pengajuan.show');
@@ -145,6 +152,9 @@ Route::middleware(['auth', 'onboarding', 'role:bpbd'])->prefix('admin')->name('a
         ->name('dashboard.chart-data');
     Route::get('/dashboard/chart-trend', [DashboardChartController::class, 'trend'])
         ->name('dashboard.chart-trend');
+    Route::get('/feedback', [AdminFeedbackController::class, 'index'])->name('feedback.index');
+    Route::get('/feedback/{feedback}', [AdminFeedbackController::class, 'show'])->name('feedback.show');
+    Route::patch('/feedback/{feedback}/tanggapan', [AdminFeedbackController::class, 'respond'])->name('feedback.respond');
     Route::resource('pengumuman', PengumumanController::class)
         ->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
     Route::patch(

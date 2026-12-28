@@ -129,52 +129,16 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                 
                 <!-- 1. Total Permohonan -->
-                <div class="bg-white p-3 rounded-xl border border-[#E4E7EC] shadow-xs flex items-center justify-between transition-all hover:shadow-sm">
-                    <div>
-                        <p class="text-[9.5px] font-bold text-[#667085] uppercase tracking-wider">Total Lolos Skrining</p>
-                        <p class="text-base sm:text-lg font-bold text-[#101828] mt-0.5">{{ number_format($ringkasan['total_pengajuan']) }}</p>
-                        <p class="text-[9.5px] text-[#667085] mt-0.5">Permohonan terdaftar</p>
-                    </div>
-                    <div class="w-8 h-8 rounded-lg bg-[#EBF5FB] text-[#00629B] flex items-center justify-center text-sm shrink-0">
-                        <i class="fa-solid fa-file-lines"></i>
-                    </div>
-                </div>
+                <x-stat-card title="Total Lolos Skrining" :value="number_format($ringkasan['total_pengajuan'])" description="Permohonan terdaftar" icon="fa-file-lines" />
 
                 <!-- 2. Menunggu Verifikasi -->
-                <div class="bg-white p-3 rounded-xl border border-[#FEDF89] bg-gradient-to-br from-white to-[#FFFAEB]/30 shadow-xs flex items-center justify-between transition-all hover:shadow-sm">
-                    <div>
-                        <p class="text-[9.5px] font-bold text-[#B54708] uppercase tracking-wider">Menunggu Verifikasi</p>
-                        <p class="text-base sm:text-lg font-bold text-[#B54708] mt-0.5">{{ number_format($ringkasan['menunggu_verifikasi']) }}</p>
-                        <p class="text-[9.5px] text-[#475467] mt-0.5">Memerlukan telaah BPBD</p>
-                    </div>
-                    <div class="w-8 h-8 rounded-lg bg-[#FFFAEB] text-[#B54708] border border-[#FEDF89] flex items-center justify-center text-sm shrink-0">
-                        <i class="fa-solid fa-clock-rotate-left"></i>
-                    </div>
-                </div>
+                <x-stat-card title="Menunggu Verifikasi" :value="number_format($ringkasan['menunggu_verifikasi'])" description="Memerlukan telaah BPBD" icon="fa-clock-rotate-left" tone="amber" />
 
                 <!-- 3. Disetujui -->
-                <div class="bg-white p-3 rounded-xl border border-[#A6F4C5] bg-gradient-to-br from-white to-[#ECFDF3]/30 shadow-xs flex items-center justify-between transition-all hover:shadow-sm">
-                    <div>
-                        <p class="text-[9.5px] font-bold text-[#027A48] uppercase tracking-wider">Disetujui</p>
-                        <p class="text-base sm:text-lg font-bold text-[#027A48] mt-0.5">{{ number_format($ringkasan['disetujui']) }}</p>
-                        <p class="text-[9.5px] text-[#027A48]/80 mt-0.5">Siap alokasi armada</p>
-                    </div>
-                    <div class="w-8 h-8 rounded-lg bg-[#ECFDF3] text-[#027A48] border border-[#A6F4C5] flex items-center justify-center text-sm shrink-0">
-                        <i class="fa-solid fa-circle-check"></i>
-                    </div>
-                </div>
+                <x-stat-card title="Disetujui" :value="number_format($ringkasan['disetujui'])" description="Siap alokasi armada" icon="fa-circle-check" tone="green" />
 
                 <!-- 4. Perlu Tindak Lanjut -->
-                <div class="bg-white p-3 rounded-xl border border-[#FECDCA] bg-gradient-to-br from-white to-[#FEF3F2]/30 shadow-xs flex items-center justify-between transition-all hover:shadow-sm">
-                    <div>
-                        <p class="text-[9.5px] font-bold text-[#B42318] uppercase tracking-wider">Perlu Tindak Lanjut</p>
-                        <p class="text-base sm:text-lg font-bold text-[#B42318] mt-0.5">{{ number_format($ringkasan['perlu_tindak_lanjut']) }}</p>
-                        <p class="text-[9.5px] text-[#B42318]/80 mt-0.5">Revisi / Ditolak</p>
-                    </div>
-                    <div class="w-8 h-8 rounded-lg bg-[#FEF3F2] text-[#B42318] border border-[#FECDCA] flex items-center justify-center text-sm shrink-0">
-                        <i class="fa-solid fa-triangle-exclamation"></i>
-                    </div>
-                </div>
+                <x-stat-card title="Perlu Tindak Lanjut" :value="number_format($ringkasan['perlu_tindak_lanjut'])" description="Revisi / Ditolak" icon="fa-triangle-exclamation" tone="red" />
 
             </div>
 

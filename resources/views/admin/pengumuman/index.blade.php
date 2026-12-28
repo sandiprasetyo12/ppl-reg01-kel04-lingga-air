@@ -182,7 +182,7 @@
 
             @if ($pengumumans->hasPages())
                 <div class="p-3.5 border-t border-[#EAECF0] bg-white">
-                    {{ $pengumumans->links() }}
+                    {{ $pengumumans->links('components.pagination') }}
                 </div>
             @endif
         @endif

@@ -44,7 +44,7 @@
     </div>
 
     @if ($pengumumans->hasPages())
-        <div class="mt-6">{{ $pengumumans->links() }}</div>
+        <div class="mt-6">{{ $pengumumans->links('components.pagination') }}</div>
     @endif
 </div>
 @endsection

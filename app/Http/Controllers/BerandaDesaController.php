@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Desa;
 use App\Models\Pengajuan;
-use App\Models\Pengumuman;
+use App\Models\PenugasanDistribusi;
 use App\Models\RiwayatCekKelayakan;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -40,11 +40,53 @@ class BerandaDesaController extends Controller
         // 2. Data Pengajuan Terakhir / Aktif (F-03)
         $latestPengajuan = $desa ? $desa->pengajuan()->latest()->first() : null;
 
+        // Data penugasan & feedback untuk penentuan CTA kontekstual
+        $penugasanTerakhir = null;
+        $penugasanFeedback = collect();
+        $hasAnyFeedback = false;
+
+        if ($desa) {
+            if ($latestPengajuan && $latestPengajuan->nomor_tiket) {
+                $penugasanTerakhir = PenugasanDistribusi::query()
+                    ->with(['feedback', 'penyalur'])
+                    ->whereHas('permohonan', fn ($query) => $query->where('nomor_tiket', $latestPengajuan->nomor_tiket))
+                    ->latest()
+                    ->first();
+            }
+
+            $tiketTerkonfirmasi = $desa->pengajuan()
+                ->whereNotNull('waktu_konfirmasi_desa')
+                ->pluck('nomor_tiket');
+
+            $penugasanFeedback = PenugasanDistribusi::query()
+                ->with(['permohonan', 'penyalur'])
+                ->where('status', 'Selesai')
+                ->whereHas('permohonan', fn ($query) => $query->whereIn('nomor_tiket', $tiketTerkonfirmasi))
+                ->whereDoesntHave('feedback')
+                ->latest()
+                ->limit(5)
+                ->get();
+
+            $hasAnyFeedback = PenugasanDistribusi::query()
+                ->whereHas('permohonan', fn ($query) => $query->where('kode_desa', $desa->kode_desa))
+                ->whereHas('feedback')
+                ->exists();
+        }
+
         // 3. Tombol Aksi Kontekstual Utama (Contextual Primary CTA)
-        $cta = $this->resolveContextualAction($latestKelayakan, $latestPengajuan);
+        $cta = $this->resolveContextualAction(
+            $latestKelayakan,
+            $latestPengajuan,
+            $penugasanTerakhir,
+            $penugasanFeedback->isNotEmpty(),
+            $hasAnyFeedback
+        );
+        $ctaState = $cta['state'];
+        $ctaUrl = $cta['url'];
+        $statusCardCta = $this->resolveStatusCardCta($latestPengajuan, $penugasanTerakhir);
 
         // 4. Status Progress Stepper (5 Tahapan)
-        $stepper = $this->calculateProgressStepper($latestKelayakan, $latestPengajuan);
+        $stepper = $this->calculateProgressStepper($latestKelayakan, $latestPengajuan, $penugasanTerakhir);
 
         // 5. Timeline Pengajuan Terakhir
         $timeline = $this->buildSubmissionTimeline($latestPengajuan);
@@ -55,9 +97,6 @@ class BerandaDesaController extends Controller
         // 7. Aktivitas Terbaru (3 data riwayat / notifikasi)
         $aktivitas = $this->getRecentActivities($desa, $latestKelayakan, $latestPengajuan);
 
-        // 8. Pengumuman Kedaruratan Aktif Terbaru dari BPBD (PBI-018)
-        $pengumumanDarurat = Pengumuman::activePublished()->first();
-
         return view('desa.dashboard', compact(
             'desa',
             'latestKelayakan',
@@ -65,69 +104,123 @@ class BerandaDesaController extends Controller
             'tanggalCek',
             'latestPengajuan',
             'cta',
+            'ctaState',
+            'ctaUrl',
+            'statusCardCta',
             'stepper',
             'timeline',
             'ringkasan',
             'aktivitas',
-            'pengumumanDarurat'
+            'penugasanFeedback'
         ));
     }
 
     /**
      * Menentukan SATU tombol utama kontekstual berdasarkan kondisi desa saat ini:
-     * - Belum cek kelayakan -> "Mulai Cek Kelayakan"
-     * - Waspada/Kritis & belum ajukan -> "Ajukan Bantuan Air Bersih"
-     * - Pengajuan sudah ada -> "Lacak Pengajuan"
-     * - Status Aman -> "Cek Ulang Kelayakan"
+     * 1. Belum ada pengajuan aktif -> "Ajukan Bantuan"
+     * 2. Pengajuan sedang diproses -> "Lihat Status Pengajuan"
+     * 3. Penyaluran selesai, penerimaan belum dikonfirmasi -> "Konfirmasi Penerimaan"
+     * 4. Penerimaan dikonfirmasi, belum ada feedback -> "Beri Feedback"
+     * 5. Feedback sudah dikirim -> "Lihat Feedback Saya"
      */
-    private function resolveContextualAction(?RiwayatCekKelayakan $kelayakan, ?Pengajuan $pengajuan): array
-    {
-        // Kondisi 1: Belum pernah cek kelayakan
-        if (! $kelayakan) {
+    private function resolveContextualAction(
+        ?RiwayatCekKelayakan $kelayakan,
+        ?Pengajuan $pengajuan,
+        ?PenugasanDistribusi $penugasanTerakhir,
+        bool $hasPendingFeedback,
+        bool $hasAnyFeedback
+    ): array {
+        // Kondisi 4: Penerimaan sudah dikonfirmasi dan masih ada penyaluran yang menunggu feedback
+        if ($hasPendingFeedback) {
             return [
-                'type' => 'cek_kelayakan',
-                'label' => 'Mulai Cek Kelayakan',
-                'url' => route('cek-kelayakan.index'),
-                'icon' => 'fa-calculator',
-                'description' => 'Periksa kondisi kekurangan air desa Anda sekarang untuk penentuan prioritas bantuan.',
-                'show_recheck' => false,
+                'state' => 'beri_feedback',
+                'type' => 'beri_feedback',
+                'label' => 'Beri Feedback',
+                'url' => route('desa.feedback.index', ['tab' => 'perlu']),
+                'icon' => 'fa-star',
             ];
         }
 
-        $statusLower = strtolower($kelayakan->status);
-
-        // Kondisi 2: Status darurat (Waspada/Kritis) dan belum ada pengajuan aktif
-        if (in_array($statusLower, ['waspada', 'kritis'], true) && ! $pengajuan) {
+        // Kondisi 1: Belum ada pengajuan (atau masih draf tanpa tiket)
+        if (! $pengajuan || $pengajuan->status === 'Draf') {
             return [
+                'state' => 'ajukan_bantuan',
                 'type' => 'ajukan_bantuan',
-                'label' => 'Ajukan Bantuan Air Bersih',
+                'label' => 'Ajukan Bantuan',
                 'url' => route('pengajuan.create'),
                 'icon' => 'fa-file-circle-plus',
-                'description' => 'Desa Anda memenuhi syarat darurat. Segera kirimkan permohonan pasokan tangki air ke BPBD.',
-                'show_recheck' => true,
             ];
         }
 
-        // Kondisi 3: Sudah ada pengajuan
-        if ($pengajuan) {
+        // Kondisi 3: Penyaluran selesai, tetapi penerimaan desa belum dikonfirmasi
+        $penyaluranSelesai = ($penugasanTerakhir && $penugasanTerakhir->status === 'Selesai')
+            || $pengajuan->status === 'Selesai';
+
+        if ($penyaluranSelesai && is_null($pengajuan->waktu_konfirmasi_desa)) {
             return [
-                'type' => 'riwayat_pengajuan',
-                'label' => 'Riwayat Pengajuan',
-                'url' => route('pengajuan.index'),
-                'icon' => 'fa-file-lines',
-                'description' => 'Tiket #' . $pengajuan->nomor_tiket . ' telah tercatat di sistem. Kelola draf dan riwayat pengajuan desa.',
-                'show_recheck' => true,
+                'state' => 'konfirmasi_penerimaan',
+                'type' => 'konfirmasi_penerimaan',
+                'label' => 'Konfirmasi Penerimaan',
+                'url' => route('pengajuan.lacak', ['id' => $pengajuan->id]),
+                'icon' => 'fa-clipboard-check',
             ];
         }
 
-        // Kondisi 4: Status Aman (tidak butuh bantuan darurat saat ini)
+        // Kondisi 5: Penerimaan sudah dikonfirmasi & feedback sudah dikirim
+        if ($pengajuan->waktu_konfirmasi_desa !== null && ($hasAnyFeedback || $penugasanTerakhir?->feedback)) {
+            return [
+                'state' => 'lihat_feedback',
+                'type' => 'lihat_feedback',
+                'label' => 'Lihat Feedback Saya',
+                'url' => route('desa.feedback.index', ['tab' => 'riwayat']),
+                'icon' => 'fa-clock-rotate-left',
+            ];
+        }
+
+        // Kondisi 2: Pengajuan sedang diproses
         return [
-            'type' => 'cek_ulang',
-            'label' => 'Cek Ulang Kelayakan',
-            'url' => route('cek-kelayakan.index'),
-            'icon' => 'fa-rotate-right',
-            'description' => 'Kondisi air desa saat ini tergolong aman. Cek kembali jika pasokan air mulai menipis.',
-            'show_recheck' => false,
+            'state' => 'lihat_status',
+            'type' => 'lihat_status',
+            'label' => 'Lihat Status Pengajuan',
+            'url' => route('pengajuan.show', $pengajuan),
+            'icon' => 'fa-file-lines',
+        ];
+    }
+
+    /**
+     * Menentukan CTA utama khusus Kartu 1 (Status Kebutuhan Air Bersih):
+     * - Belum ada pengajuan aktif -> "Ajukan Bantuan"
+     * - Pengajuan sedang diproses -> "Lihat Status Pengajuan"
+     * - Setelah penyaluran selesai -> "Lihat Detail Pengajuan"
+     */
+    private function resolveStatusCardCta(?Pengajuan $pengajuan, ?PenugasanDistribusi $penugasanTerakhir): array
+    {
+        if (! $pengajuan || $pengajuan->status === 'Draf') {
+            return [
+                'state' => 'ajukan_bantuan',
+                'label' => 'Ajukan Bantuan',
+                'url' => route('pengajuan.create'),
+                'icon' => 'fa-file-circle-plus',
+            ];
+        }
+
+        $penyaluranSelesai = ($penugasanTerakhir && $penugasanTerakhir->status === 'Selesai')
+            || $pengajuan->status === 'Selesai';
+
+        if ($penyaluranSelesai) {
+            return [
+                'state' => 'lihat_detail',
+                'label' => 'Lihat Detail Pengajuan',
+                'url' => route('pengajuan.show', $pengajuan),
+                'icon' => 'fa-file-lines',
+            ];
+        }
+
+        return [
+            'state' => 'lihat_status',
+            'label' => 'Lihat Status Pengajuan',
+            'url' => route('pengajuan.show', $pengajuan),
+            'icon' => 'fa-file-lines',
         ];
     }
 
@@ -135,8 +228,11 @@ class BerandaDesaController extends Controller
      * Hitung progres 5 tahapan:
      * 1. Cek Kelayakan -> 2. Pengajuan -> 3. Verifikasi -> 4. Penyaluran -> 5. Selesai
      */
-    private function calculateProgressStepper(?RiwayatCekKelayakan $kelayakan, ?Pengajuan $pengajuan): array
-    {
+    private function calculateProgressStepper(
+        ?RiwayatCekKelayakan $kelayakan,
+        ?Pengajuan $pengajuan,
+        ?PenugasanDistribusi $penugasanTerakhir = null
+    ): array {
         $steps = [
             1 => ['label' => 'Cek Kelayakan', 'icon' => 'fa-calculator', 'status' => 'pending'],
             2 => ['label' => 'Pengajuan', 'icon' => 'fa-file-circle-plus', 'status' => 'pending'],
@@ -175,11 +271,11 @@ class BerandaDesaController extends Controller
             $steps[2]['status'] = 'completed';
             $steps[3]['status'] = 'completed';
             $steps[4]['status'] = 'current';
-        } elseif ($statusPengajuan === 'Selesai') {
+        } elseif ($statusPengajuan === 'Selesai' || $penugasanTerakhir?->status === 'Selesai') {
             $steps[2]['status'] = 'completed';
             $steps[3]['status'] = 'completed';
             $steps[4]['status'] = 'completed';
-            $steps[5]['status'] = 'completed';
+            $steps[5]['status'] = $pengajuan->waktu_konfirmasi_desa !== null ? 'completed' : 'current';
         } elseif ($statusPengajuan === 'Ditolak') {
             $steps[2]['status'] = 'completed';
             $steps[3]['status'] = 'failed';

@@ -218,72 +218,39 @@
                 </a>
             </div>
 
-            <!-- Tengah: 5 Menu Navigasi (Center & Font Ramping) -->
+            <!-- Navigasi utama diringkas agar muat tanpa scrollbar. -->
             <nav class="hidden md:flex items-center justify-center gap-1 mx-auto" aria-label="Menu navigasi utama">
-                <!-- 1. Beranda -->
-                <a 
-                    href="{{ route('desa.dashboard') }}" 
-                    class="whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5 {{ request()->routeIs('desa.dashboard') ? 'bg-[#EBF5FB] text-[#00629B] font-semibold border border-[#BAE3F5] shadow-xs' : 'text-[#475467] font-medium hover:text-[#101828] hover:bg-[#F2F4F7]' }}"
-                    @if(request()->routeIs('desa.dashboard')) aria-current="page" @endif
-                >
-                    <svg class="w-3.5 h-3.5 text-current shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/>
-                    </svg>
-                    <span>Beranda</span>
+                <a href="{{ route('desa.dashboard') }}" class="whitespace-nowrap px-2.5 py-2 rounded-lg text-xs transition flex items-center gap-1.5 {{ request()->routeIs('desa.dashboard') ? 'bg-[#EBF5FB] text-[#00629B] font-semibold border border-[#BAE3F5]' : 'text-[#475467] font-medium hover:text-[#101828] hover:bg-[#F2F4F7]' }}" @if(request()->routeIs('desa.dashboard')) aria-current="page" @endif>
+                    <i class="fa-solid fa-house text-[11px]"></i><span>Beranda</span>
                 </a>
 
-                <!-- 2. Cek Kelayakan -->
-                <a 
-                    href="{{ route('cek-kelayakan.index') }}" 
-                    class="whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5 {{ request()->routeIs('cek-kelayakan.*') ? 'bg-[#EBF5FB] text-[#00629B] font-semibold border border-[#BAE3F5] shadow-xs' : 'text-[#475467] font-medium hover:text-[#101828] hover:bg-[#F2F4F7]' }}"
-                    @if(request()->routeIs('cek-kelayakan.*')) aria-current="page" @endif
-                >
-                    <svg class="w-3.5 h-3.5 text-current shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 15.75V18m-7.5-6.75h.008v.008H8.25v-.008zm0 3h.008v.008H8.25v-.008zm0 3h.008v.008H8.25v-.008zm3.75-6h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008zm3.75-6h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008M4.5 19.5h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z"/>
-                    </svg>
-                    <span>Cek Kelayakan</span>
-                </a>
+                <details class="group relative" data-desa-nav-dropdown>
+                    <summary class="list-none whitespace-nowrap cursor-pointer px-2.5 py-2 rounded-lg text-xs transition flex items-center gap-1.5 {{ request()->routeIs('cek-kelayakan.*') || request()->routeIs('pengajuan.create') ? 'bg-[#EBF5FB] text-[#00629B] font-semibold border border-[#BAE3F5]' : 'text-[#475467] font-medium hover:text-[#101828] hover:bg-[#F2F4F7]' }}">
+                        <i class="fa-solid fa-droplet text-[11px]"></i><span>Layanan</span><i class="fa-solid fa-chevron-down text-[9px] transition-transform group-open:rotate-180"></i>
+                    </summary>
+                    <div class="absolute left-0 top-full z-50 mt-2 w-52 rounded-xl border border-[#EAECF0] bg-white p-1.5 shadow-xl">
+                        <a href="{{ route('cek-kelayakan.index') }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs {{ request()->routeIs('cek-kelayakan.*') ? 'bg-[#EBF5FB] font-semibold text-[#00629B]' : 'text-[#344054] hover:bg-[#F8FAFC]' }}"><i class="fa-solid fa-circle-check w-4 text-center"></i>Cek Kelayakan</a>
+                        <a href="{{ route('pengajuan.create') }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs {{ request()->routeIs('pengajuan.create') ? 'bg-[#EBF5FB] font-semibold text-[#00629B]' : 'text-[#344054] hover:bg-[#F8FAFC]' }}"><i class="fa-solid fa-file-circle-plus w-4 text-center"></i>Ajukan Bantuan</a>
+                    </div>
+                </details>
 
-                <!-- 3. Pengajuan Bantuan -->
-                <a 
-                    href="{{ route('pengajuan.create') }}" 
-                    class="whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5 {{ request()->routeIs('pengajuan.create') ? 'bg-[#EBF5FB] text-[#00629B] font-semibold border border-[#BAE3F5] shadow-xs' : 'text-[#475467] font-medium hover:text-[#101828] hover:bg-[#F2F4F7]' }}"
-                    @if(request()->routeIs('pengajuan.create')) aria-current="page" @endif
-                >
-                    <svg class="w-3.5 h-3.5 text-current shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v6m3-3H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                    <span>Pengajuan Bantuan</span>
-                </a>
+                <details class="group relative" data-desa-nav-dropdown>
+                    <summary class="list-none whitespace-nowrap cursor-pointer px-2.5 py-2 rounded-lg text-xs transition flex items-center gap-1.5 {{ request()->routeIs('pengajuan.index') || request()->routeIs('pengajuan.show') || request()->routeIs('pengajuan.lacak') ? 'bg-[#EBF5FB] text-[#00629B] font-semibold border border-[#BAE3F5]' : 'text-[#475467] font-medium hover:text-[#101828] hover:bg-[#F2F4F7]' }}">
+                        <i class="fa-solid fa-folder-open text-[11px]"></i><span>Pengajuan</span><i class="fa-solid fa-chevron-down text-[9px] transition-transform group-open:rotate-180"></i>
+                    </summary>
+                    <div class="absolute left-0 top-full z-50 mt-2 w-52 rounded-xl border border-[#EAECF0] bg-white p-1.5 shadow-xl">
+                        <a href="{{ route('pengajuan.index') }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs {{ request()->routeIs('pengajuan.index') || request()->routeIs('pengajuan.show') ? 'bg-[#EBF5FB] font-semibold text-[#00629B]' : 'text-[#344054] hover:bg-[#F8FAFC]' }}"><i class="fa-solid fa-file-lines w-4 text-center"></i>Riwayat Pengajuan</a>
+                        <a href="{{ route('pengajuan.lacak') }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs {{ request()->routeIs('pengajuan.lacak') ? 'bg-[#EBF5FB] font-semibold text-[#00629B]' : 'text-[#344054] hover:bg-[#F8FAFC]' }}"><i class="fa-solid fa-location-dot w-4 text-center"></i>Lacak Pengajuan</a>
+                    </div>
+                </details>
 
-                <!-- 4. Riwayat Pengajuan -->
-                <a 
-                    href="{{ route('pengajuan.index') }}" 
-                    class="whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5 {{ request()->routeIs('pengajuan.index') || request()->routeIs('pengajuan.show') ? 'bg-[#EBF5FB] text-[#00629B] font-semibold border border-[#BAE3F5] shadow-xs' : 'text-[#475467] font-medium hover:text-[#101828] hover:bg-[#F2F4F7]' }}"
-                    @if(request()->routeIs('pengajuan.index') || request()->routeIs('pengajuan.show')) aria-current="page" @endif
-                >
-                    <svg class="w-3.5 h-3.5 text-current shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                    </svg>
-                    <span>Riwayat Pengajuan</span>
-                </a>
-
-                <!-- 5. Lacak Pengajuan -->
-                <a 
-                    href="{{ route('pengajuan.lacak') }}" 
-                    class="whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5 {{ request()->routeIs('pengajuan.lacak') ? 'bg-[#EBF5FB] text-[#00629B] font-semibold border border-[#BAE3F5] shadow-xs' : 'text-[#475467] font-medium hover:text-[#101828] hover:bg-[#F2F4F7]' }}"
-                    @if(request()->routeIs('pengajuan.lacak')) aria-current="page" @endif
-                >
-                    <svg class="w-3.5 h-3.5 text-current shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/>
-                    </svg>
-                    <span>Lacak Pengajuan</span>
+                <a href="{{ route('desa.feedback.index') }}" class="whitespace-nowrap px-2.5 py-2 rounded-lg text-xs transition flex items-center gap-1.5 {{ request()->routeIs('desa.feedback.*') ? 'bg-[#EBF5FB] text-[#00629B] font-semibold border border-[#BAE3F5]' : 'text-[#475467] font-medium hover:text-[#101828] hover:bg-[#F2F4F7]' }}" @if(request()->routeIs('desa.feedback.*')) aria-current="page" @endif>
+                    <i class="fa-regular fa-comment-dots text-[11px]"></i><span>Feedback</span>
                 </a>
             </nav>
-
-            <!-- Kanan: Profil & Logout -->
-            <div class="flex items-center justify-end shrink-0 min-w-[160px] lg:min-w-[200px] gap-3">
+            <!-- Kanan: Notifikasi, Profil & Logout -->
+            <div class="flex items-center justify-end shrink-0 min-w-[160px] lg:min-w-[200px] gap-2 sm:gap-3">
+                @include('components.notification-menu')
                 <div class="relative">
                     <button 
                         type="button" 
@@ -371,6 +338,28 @@
 
     {{-- Script Dropdown Profil --}}
     <script>
+        const desaNavDropdowns = Array.from(document.querySelectorAll('[data-desa-nav-dropdown]'));
+
+        desaNavDropdowns.forEach((dropdown) => {
+            dropdown.addEventListener('toggle', () => {
+                if (dropdown.open) {
+                    desaNavDropdowns.forEach((otherDropdown) => {
+                        if (otherDropdown !== dropdown) otherDropdown.open = false;
+                    });
+                }
+            });
+        });
+
+        document.addEventListener('click', (event) => {
+            if (!event.target.closest('[data-desa-nav-dropdown]')) {
+                desaNavDropdowns.forEach((dropdown) => dropdown.open = false);
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') desaNavDropdowns.forEach((dropdown) => dropdown.open = false);
+        });
+
         document.addEventListener('click', (event) => {
             const toggle = event.target.closest('[data-desa-profile-toggle]');
             const menu = document.querySelector('[data-desa-profile-menu]');

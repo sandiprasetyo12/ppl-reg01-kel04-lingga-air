@@ -12,6 +12,22 @@
         <p class="intro">Lengkapi formulir detail kebutuhan air berikut untuk desa Anda.</p>
     </div>
 
+    @if ($errors->any())
+        <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs sm:text-sm text-rose-800">
+            <div class="flex items-start gap-2.5">
+                <i class="fa-solid fa-circle-exclamation mt-0.5 shrink-0 text-rose-600" aria-hidden="true"></i>
+                <div>
+                    <p class="font-bold text-rose-900">Pengajuan belum dapat dikirim. Periksa kembali isian berikut:</p>
+                    <ul class="mt-1 list-inside list-disc space-y-0.5">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            </div>
+        </div>
+    @endif
+
     <!-- PBI-009: Peringatan Tiket Aktif jika desa sudah punya tiket berjalan -->
     @if($hasActiveTicket && $activeTicket)
         <div class="card p-3.5 border-slate-200 bg-slate-50 text-slate-700 flex items-start gap-3">
@@ -215,11 +231,15 @@
                     name="alasan_pengajuan" 
                     id="alasan_pengajuan" 
                     rows="3" 
+                    minlength="10"
                     required 
                     class="w-full !p-3.5 !rounded-lg !border !border-[#D0D5DD] focus:!border-[#00629B] focus:!ring-2 focus:!ring-[#00629B]/20 outline-none !text-xs sm:!text-sm text-[#101828] placeholder-[#98A2B3] !leading-relaxed shadow-xs"
                     placeholder="Contoh: Sumber air sumur gali dan mata air desa mengering total selama dua minggu terakhir akibat musim kemarau panjang. Warga terpaksa membeli air pikulan..." 
                 >{{ old('alasan_pengajuan') }}</textarea>
-                <p class="hint">Jelaskan kondisi riil sumur, embung, atau aliran air pipa warga saat ini.</p>
+                <p class="hint">Jelaskan kondisi riil sumur, embung, atau aliran air pipa warga saat ini (minimal 10 karakter).</p>
+                @error('alasan_pengajuan')
+                    <p class="error">{{ $message }}</p>
+                @enderror
             </div>
 
             <!-- Field 4: Unggah Foto Bukti Kondisi Lapangan (PBI-007) -->

@@ -172,7 +172,7 @@
         </div>
 
         <div class="pt-2">
-            {{ $penugasanList->links() }}
+            {{ $penugasanList->links('components.pagination') }}
         </div>
     @endif
 

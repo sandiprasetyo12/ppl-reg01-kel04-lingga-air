@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class PenugasanDistribusi extends Model
 {
@@ -45,6 +46,11 @@ class PenugasanDistribusi extends Model
     public function buktiPenyaluran(): HasMany
     {
         return $this->hasMany(BuktiPenyaluran::class, 'penugasan_distribusi_id')->latest('waktu_unggah');
+    }
+
+    public function feedback(): HasOne
+    {
+        return $this->hasOne(FeedbackPenyaluran::class, 'penugasan_distribusi_id');
     }
 
     public function nextAllowedStatus(): ?string

@@ -37,7 +37,7 @@
                 ['Laporan Penyaluran', 'fa-chart-column', 'laporan.index', request()->routeIs('laporan.*')],
                 ['Pengumuman', 'fa-bullhorn', 'admin.pengumuman.index', request()->routeIs('admin.pengumuman.*')],
                 ['Master Data Desa', 'fa-database', 'admin.desa.index', request()->routeIs('admin.desa.*')],
-                ['Feedback', 'fa-comment-dots', null, false],
+                ['Feedback', 'fa-comment-dots', 'admin.feedback.index', request()->routeIs('admin.feedback.*')],
             ],
         ],
         'desa' => [
@@ -50,7 +50,7 @@
                 ['Pengajuan Bantuan', 'fa-file-circle-plus', 'pengajuan.create', request()->routeIs('pengajuan.create')],
                 ['Riwayat Pengajuan', 'fa-file-lines', 'pengajuan.index', request()->routeIs('pengajuan.index') || request()->routeIs('pengajuan.show')],
                 ['Lacak Pengajuan', 'fa-location-dot', null, false],
-                ['Feedback', 'fa-comment-dots', null, false],
+                ['Feedback', 'fa-comment-dots', 'desa.feedback.index', request()->routeIs('desa.feedback.*')],
             ],
         ],
         'penyalur' => [
@@ -89,10 +89,7 @@
 @if ($renderHeader)
     <header class="role-header">
         <div class="role-header-actions">
-            <button type="button" class="role-header-notifications" aria-label="Notifikasi">
-                <i class="fa-regular fa-bell" aria-hidden="true"></i>
-                <span class="role-header-notification-dot" aria-hidden="true"></span>
-            </button>
+            @include('components.notification-menu')
 
             <div class="role-header-account">
                 <button type="button" class="role-header-account-toggle" data-role-header-toggle aria-expanded="false" aria-haspopup="true">
