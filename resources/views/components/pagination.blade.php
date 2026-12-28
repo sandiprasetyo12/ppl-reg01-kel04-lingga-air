@@ -1,3 +1,18 @@
+@props(['paginator', 'elements' => null])
+
+@php
+    if ($elements === null && $paginator->hasPages()) {
+        $window = \Illuminate\Pagination\UrlWindow::make($paginator);
+        $elements = array_filter([
+            $window['first'],
+            is_array($window['slider']) ? '...' : null,
+            $window['slider'],
+            is_array($window['last']) ? '...' : null,
+            $window['last'],
+        ]);
+    }
+@endphp
+
 @if ($paginator->hasPages())
     <nav role="navigation" aria-label="Navigasi halaman" class="flex flex-col gap-3 border-t border-[#EAECF0] px-3 py-3 text-xs sm:flex-row sm:items-center sm:justify-between">
         <p class="text-[11px] text-[#667085]">Menampilkan <span class="font-semibold text-[#344054]">{{ $paginator->firstItem() ?? 0 }}-{{ $paginator->lastItem() ?? 0 }}</span> dari <span class="font-semibold text-[#344054]">{{ number_format($paginator->total(), 0, ',', '.') }}</span> data</p>

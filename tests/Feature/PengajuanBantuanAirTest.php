@@ -531,12 +531,12 @@ class PengajuanBantuanAirTest extends TestCase
         $responseIndex->assertSee('Draf & Status Pengajuan', false);
 
         // 2. Akses halaman buat pengajuan dengan riwayat Desa B (status aman) -> ditolak modal pop-up
-        $responseCreateAman = $this->get(route('pengajuan.create', ['kode_desa' => $this->desaB->kode_desa]));
+        $responseCreateAman = $this->actingAs($this->userDesaB)->get(route('pengajuan.create', ['kode_desa' => $this->desaB->kode_desa]));
         $responseCreateAman->assertRedirect(route('pengajuan.index'));
         $responseCreateAman->assertSessionHas('modal_kelayakan_aman');
 
         // 3. Akses halaman buat pengajuan dengan riwayat Desa A (status kritis) via query riwayat_id -> Berhasil 200
-        $responseCreateKritis = $this->get(route('pengajuan.create', [
+        $responseCreateKritis = $this->actingAs($this->userDesaA)->get(route('pengajuan.create', [
             'kode_desa' => $this->desaA->kode_desa,
             'riwayat_id' => $this->simulasiA->id,
         ]));
