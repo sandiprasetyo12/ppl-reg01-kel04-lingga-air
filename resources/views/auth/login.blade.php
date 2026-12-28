@@ -33,7 +33,7 @@
             {{-- Input Email / Username --}}
             <div class="space-y-1.5 text-left">
                 <label for="username" class="block text-xs font-semibold text-[#344054]">
-                    Email
+                    Username
                 </label>
                 <input
                     id="username"
