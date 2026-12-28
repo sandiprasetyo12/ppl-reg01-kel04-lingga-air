@@ -6,56 +6,39 @@
 <div class="space-y-6">
 
     <!-- HEADER DETAIL & ACTIONS -->
-    <div class="card p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-            <div class="eyebrow">Layanan Desa</div>
-            <div class="flex items-center gap-3">
-                <h1 class="text-lg sm:text-xl font-bold text-[#101828] tracking-tight font-mono m-0">
-                    {{ $pengajuan->isDraft() ? 'Draf #' . str_pad($pengajuan->id, 4, '0', STR_PAD_LEFT) : $pengajuan->nomor_tiket }}
-                </h1>
-                @php
-                    $badge = match($pengajuan->status) {
-                        'Diajukan' => 'status-waspada',
-                        'Disetujui', 'Selesai' => 'status-aman',
-                        'Ditolak' => 'status-kritis',
-                        default => 'status-draf',
-                    };
-                @endphp
-                <span class="status-badge {{ $badge }} text-xs">
-                    {{ $pengajuan->status === 'Diajukan' ? 'Menunggu verifikasi' : $pengajuan->status }}
-                </span>
-            </div>
-            <p class="text-xs text-slate-500 mt-1">
-                {{ $desa->nama_desa }}, Kec. {{ $desa->kecamatan }} • 
-                {{ $pengajuan->tanggal_pengajuan ? 'Diajukan pada ' . $pengajuan->tanggal_pengajuan->translatedFormat('d F Y, H:i') . ' WIB' : 'Dibuat pada ' . $pengajuan->created_at->translatedFormat('d F Y, H:i') . ' WIB' }}
-            </p>
-        </div>
-
-        <!-- ACTION BUTTONS -->
-        <div class="flex items-center gap-2">
+    @php
+        $badge = match($pengajuan->status) {
+            'Diajukan' => 'status-waspada',
+            'Disetujui', 'Selesai' => 'status-aman',
+            'Ditolak' => 'status-kritis',
+            default => 'status-draf',
+        };
+        $headerTitle = $pengajuan->isDraft() ? 'Draf #' . str_pad($pengajuan->id, 4, '0', STR_PAD_LEFT) : $pengajuan->nomor_tiket;
+        $headerSubtitle = 'Desa ' . $desa->nama_desa . ', Kec. ' . $desa->kecamatan . ' · ' . ($pengajuan->tanggal_pengajuan ? 'Diajukan pada ' . $pengajuan->tanggal_pengajuan->translatedFormat('d F Y, H:i') . ' WIB' : 'Dibuat pada ' . $pengajuan->created_at->translatedFormat('d F Y, H:i') . ' WIB');
+    @endphp
+    <x-page-header :title="$headerTitle" :subtitle="$headerSubtitle">
+        <x-slot:actions>
+            <span class="status-badge {{ $badge }} text-xs">
+                {{ $pengajuan->status === 'Diajukan' ? 'Menunggu verifikasi' : $pengajuan->status }}
+            </span>
             @if($pengajuan->isDraft())
-                <!-- PBI-008: Ubah Draf -->
                 <a href="{{ route('pengajuan.edit', $pengajuan->id) }}" class="reset py-2 px-3 text-xs font-bold" style="border-color: #f0d39a; color: #815000;">
                     ✎ Ubah Draf
                 </a>
-
-                <!-- PBI-008: Hapus Draf -->
                 <button type="button" onclick="confirmDeleteDraf()" class="btn-danger py-2 px-3 text-xs">
                     ✕ Hapus
                 </button>
-
-                <!-- PBI-009: Kirim Draf -->
                 <button type="button" onclick="openKirimModal()" class="submit py-2 px-4 text-xs font-bold">
                     Kirim Pengajuan →
                 </button>
             @else
-                <span class="inline-flex items-center gap-1.5 border border-slate-200 bg-slate-100 text-slate-600 px-3 py-1.5 rounded-lg text-xs font-semibold">
+                <span class="inline-flex items-center gap-1.5 border border-slate-200 bg-slate-100 text-slate-600 px-3 py-2 rounded-lg text-xs font-semibold">
                     <span>🔒</span>
                     <span>Draf Terkunci (Sudah Dikirim)</span>
                 </span>
             @endif
-        </div>
-    </div>
+        </x-slot:actions>
+    </x-page-header>
 
     <!-- MAIN GRID DETAIL -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -67,32 +50,32 @@
             <div class="card p-6 space-y-4">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                     <h3 class="font-bold text-sm text-slate-800 uppercase tracking-wider m-0">Kondisi Kekeringan &amp; Kebutuhan Air</h3>
-                    <span class="text-xs font-bold" style="color: #086288;">Estimasi: {{ number_format($pengajuan->estimasiLiter(), 0, ',', '.') }} L ({{ $pengajuan->estimasiTangki() }} Tangki)</span>
+                    <span class="text-xs font-bold text-[#00629B]">Estimasi: {{ number_format($pengajuan->estimasiLiter(), 0, ',', '.') }} L ({{ $pengajuan->estimasiTangki() }} Tangki)</span>
                 </div>
 
-                <div class="grid grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
-                        <span class="text-[10px] uppercase font-bold text-slate-500 block">KK Terdampak</span>
+                        <span class="text-xs uppercase font-bold text-slate-500 block">KK Terdampak</span>
                         <span class="text-xl font-extrabold text-slate-900">{{ $pengajuan->jumlah_kk }} KK</span>
-                        <span class="text-[10px] text-slate-500 block">dari {{ $desa->jumlah_kk }} KK desa</span>
+                        <span class="text-xs text-slate-500 block">dari {{ $desa->jumlah_kk }} KK desa</span>
                     </div>
 
                     <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
-                        <span class="text-[10px] uppercase font-bold text-slate-500 block">Lama Tanpa Air</span>
+                        <span class="text-xs uppercase font-bold text-slate-500 block">Lama Tanpa Air</span>
                         <span class="text-xl font-extrabold text-slate-900">{{ $pengajuan->hari_tanpa_air }} Hari</span>
-                        <span class="text-[10px] text-slate-500 block">krisis sumber</span>
+                        <span class="text-xs text-slate-500 block">krisis sumber</span>
                     </div>
 
                     <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
-                        <span class="text-[10px] uppercase font-bold text-slate-500 block">Jarak Sumber</span>
+                        <span class="text-xs uppercase font-bold text-slate-500 block">Jarak Sumber</span>
                         <span class="text-xl font-extrabold text-slate-900">{{ number_format($pengajuan->jarak_sumber_air, 0, ',', '.') }} m</span>
-                        <span class="text-[10px] text-slate-500 block">alternatif terdekat</span>
+                        <span class="text-xs text-slate-500 block">alternatif terdekat</span>
                     </div>
                 </div>
 
                 <div>
                     <span class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Alasan Pengajuan:</span>
-                    <p class="text-xs text-slate-700 bg-slate-50 p-3.5 rounded-xl border border-slate-200 leading-relaxed m-0">
+                    <p class="text-sm text-slate-700 bg-slate-50 p-3.5 rounded-xl border border-slate-200 leading-relaxed m-0">
                         {{ $pengajuan->alasan_pengajuan }}
                     </p>
                 </div>
@@ -100,7 +83,7 @@
                 @if($pengajuan->catatan_tambahan)
                     <div>
                         <span class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Catatan Tambahan Akses Armada:</span>
-                        <p class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 m-0">
+                        <p class="text-sm text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 m-0">
                             {{ $pengajuan->catatan_tambahan }}
                         </p>
                     </div>
@@ -113,7 +96,7 @@
                     <h3 class="font-bold text-sm text-slate-800 uppercase tracking-wider m-0">
                         Foto Bukti Kondisi Lapangan ({{ $pengajuan->fotoKondisi->count() }} Foto)
                     </h3>
-                    <span class="text-[11px] text-emerald-800 font-bold bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                    <span class="text-xs text-emerald-800 font-semibold bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
                         Format JPG/PNG Tervalidasi
                     </span>
                 </div>
@@ -124,10 +107,10 @@
                             <div class="card overflow-hidden">
                                 <img src="{{ $foto->url }}" alt="{{ $foto->nama_file }}" class="w-full h-36 object-cover">
                                 <div class="p-2.5 bg-white">
-                                    <p class="text-[11px] font-bold text-slate-800 truncate m-0">{{ $foto->nama_file }}</p>
-                                    <div class="flex items-center justify-between mt-1 text-[10px] text-slate-500">
+                                    <p class="text-xs font-bold text-slate-800 truncate m-0">{{ $foto->nama_file }}</p>
+                                    <div class="flex items-center justify-between mt-1 text-xs text-slate-500">
                                         <span>{{ $foto->humanFileSize() }}</span>
-                                        <a href="{{ $foto->url }}" target="_blank" class="font-bold hover:underline" style="color: #086288;">Buka Foto ↗</a>
+                                        <a href="{{ $foto->url }}" target="_blank" class="font-bold text-[#00629B] hover:underline">Buka Foto ↗</a>
                                     </div>
                                 </div>
                             </div>
@@ -147,17 +130,17 @@
                 </h3>
 
                 @if($pengajuan->suratKepalaDesa)
-                    <div class="flex items-center justify-between p-3.5 border border-sky-200 bg-sky-50 rounded-xl">
+                    <div class="flex items-center justify-between p-3.5 border border-[#BAE3F5] bg-[#EBF5FB] rounded-xl">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0" style="background: #086288; color: #fff;">
+                            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0 bg-[#00629B] text-white">
                                 📄
                             </div>
                             <div>
                                 <p class="text-xs font-bold text-slate-800 m-0">{{ $pengajuan->suratKepalaDesa->nama_file }}</p>
-                                <p class="text-[10px] text-slate-500 m-0">{{ $pengajuan->suratKepalaDesa->humanFileSize() }} • {{ strtoupper($pengajuan->suratKepalaDesa->mime_type) }}</p>
+                                <p class="text-xs text-slate-600 m-0">{{ $pengajuan->suratKepalaDesa->humanFileSize() }} &middot; {{ strtoupper($pengajuan->suratKepalaDesa->mime_type) }}</p>
                             </div>
                         </div>
-                        <a href="{{ $pengajuan->suratKepalaDesa->url }}" target="_blank" class="reset py-1 px-3 text-xs">
+                        <a href="{{ $pengajuan->suratKepalaDesa->url }}" target="_blank" class="reset py-1.5 px-3 min-h-0 text-xs">
                             Unduh Berkas
                         </a>
                     </div>
@@ -172,7 +155,7 @@
         <div class="lg:col-span-4 space-y-6">
             
             <!-- Hasil Cek Kelayakan SPK -->
-            <div class="card p-5 space-y-3" style="background: #f0f8fb; border-color: #cae4ef;">
+            <div class="card p-5 space-y-3 bg-[#EBF5FB] border-[#BAE3F5]">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Hasil Cek Kelayakan</span>
                     @php
@@ -183,17 +166,17 @@
                             default => 'status-aman',
                         };
                     @endphp
-                    <span class="status-badge {{ $col }} text-[10px]">
+                    <span class="status-badge {{ $col }} text-xs">
                         {{ $st }}
                     </span>
                 </div>
 
                 <div class="text-center py-2.5 bg-white rounded-xl border border-slate-200">
-                    <span class="text-[10px] uppercase font-bold text-slate-400 block">Skor Prioritas AHP-SAW</span>
-                    <span class="text-3xl font-extrabold tracking-tight" style="color: #086288; font-variant-numeric: tabular-nums;">
+                    <span class="text-xs uppercase font-bold text-slate-500 block">Skor Prioritas AHP-SAW</span>
+                    <span class="text-3xl font-extrabold tracking-tight text-[#00629B]" style="font-variant-numeric: tabular-nums;">
                         {{ number_format($pengajuan->simulasi->skor_ahp_saw ?? 92.4, 2) }}
                     </span>
-                    <span class="text-xs text-slate-400 font-semibold">/ 100</span>
+                    <span class="text-xs text-slate-500 font-semibold">/ 100</span>
                 </div>
 
                 <p class="text-xs text-slate-700 font-medium m-0">
@@ -213,14 +196,14 @@
                         href="https://www.google.com/maps?q={{ $pengajuan->latitude ?? $desa->latitude ?? -7.2845100 }},{{ $pengajuan->longitude ?? $desa->longitude ?? 109.4321000 }}" 
                         target="_blank" 
                         rel="noopener noreferrer" 
-                        class="text-[11px] font-bold text-[#086288] hover:underline inline-flex items-center gap-1"
+                        class="text-xs font-bold text-[#00629B] hover:underline inline-flex items-center gap-1"
                     >
                         <span>🗺</span>
                         <span>Buka Google Maps ↗</span>
                     </a>
                 </div>
                 <p class="text-xs font-bold text-slate-800 m-0">{{ $pengajuan->lokasi_pengantaran ?: 'Halaman Balai Desa ' . $desa->nama_desa }}</p>
-                <p class="text-[11px] text-slate-500 font-mono m-0">{{ $pengajuan->latitude ?? $desa->latitude }}, {{ $pengajuan->longitude ?? $desa->longitude }}</p>
+                <p class="text-xs text-slate-500 font-mono m-0">{{ $pengajuan->latitude ?? $desa->latitude }}, {{ $pengajuan->longitude ?? $desa->longitude }}</p>
 
                 <div id="detailMap" class="h-44 rounded-xl border border-slate-300 overflow-hidden" style="position: relative; z-index: 1; isolation: isolate;"></div>
             </div>
@@ -230,7 +213,7 @@
 
             <!-- Kontak Perwakilan Desa -->
             <div class="card p-5 space-y-2 text-xs">
-                <h3 class="font-bold text-slate-800 uppercase tracking-wider text-[11px] m-0">Kontak Perwakilan Desa</h3>
+                <h3 class="font-bold text-slate-800 uppercase tracking-wider text-xs m-0">Kontak Perwakilan Desa</h3>
                 <div class="space-y-1.5 text-slate-600">
                     <div class="flex justify-between">
                         <span class="text-slate-400">Nama:</span>
@@ -250,7 +233,7 @@
 </div>
 
 <!-- MODAL KONFIRMASI HAPUS DRAF (PBI-008) -->
-<div id="modalHapus" class="fixed inset-0 z-[99999] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+<div id="modalHapus" role="dialog" aria-modal="true" aria-label="Konfirmasi hapus draf" class="fixed inset-0 z-[100] hidden bg-[#101828]/55 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden p-6 space-y-4 relative z-[100000]">
         <div class="w-12 h-12 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center mx-auto text-xl font-bold">
             ⚠
@@ -272,7 +255,7 @@
 
 @if($hasActiveTicket && $activeTicket)
 <!-- MODAL PERINGATAN TIKET MASIH AKTIF (PBI-009) -->
-<div id="modalKirim" class="fixed inset-0 z-[99999] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+<div id="modalKirim" role="dialog" aria-modal="true" aria-label="Konfirmasi pengiriman pengajuan" class="fixed inset-0 z-[100] hidden bg-[#101828]/55 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-amber-200 overflow-hidden p-6 space-y-4 relative z-[100000]">
         <div class="flex items-start gap-3">
             <div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0 bg-amber-50 text-amber-700 border border-amber-200">
@@ -320,10 +303,10 @@
 </div>
 @else
 <!-- MODAL KONFIRMASI KIRIM (PBI-009) -->
-<div id="modalKirim" class="fixed inset-0 z-[99999] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+<div id="modalKirim" role="dialog" aria-modal="true" aria-label="Konfirmasi pengiriman pengajuan" class="fixed inset-0 z-[100] hidden bg-[#101828]/55 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden p-6 space-y-4 relative z-[100000]">
         <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0" style="background: #eef4f8; color: #086288;">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0 bg-[#EBF5FB] text-[#00629B]">
                 ℹ
             </div>
             <div>

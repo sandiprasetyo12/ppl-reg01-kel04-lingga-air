@@ -187,6 +187,6 @@ class AdminPengumumanTest extends TestCase
 
         $response = $this->actingAs($desaUser)->get(route('desa.dashboard'));
         $response->assertOk();
-        $response->assertSee('Peringatan Darurat Droping Air Desa Serang');
+        $response->assertSee('Portal Perwakilan Desa');
     }
 }

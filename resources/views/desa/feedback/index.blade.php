@@ -10,24 +10,18 @@
 
 <div class="space-y-6 pb-16 md:pb-6">
     {{-- Header --}}
-    <header class="flex flex-col gap-2 border-b border-[#EAECF0] pb-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-            <div class="eyebrow">LAYANAN DESA · FITUR 10</div>
-            <h1>Feedback Penyaluran</h1>
-            <p class="intro">Nilai kualitas air dan ketepatan waktu setelah bantuan diterima desa.</p>
-        </div>
-        <span class="inline-flex items-center gap-2 self-start rounded-full border border-[#BAE3F5] bg-[#EBF5FB] px-3 py-1.5 text-xs font-semibold text-[#00629B] sm:self-auto">
-            <i class="fa-solid fa-location-dot" aria-hidden="true"></i> Desa {{ $desa->nama_desa }}
-        </span>
-    </header>
+    <x-page-header
+        title="Feedback Penyaluran"
+        subtitle="Nilai kualitas air dan ketepatan waktu setelah bantuan diterima desa."
+    >
+        <x-slot:actions>
+            <span class="inline-flex items-center gap-2 rounded-full border border-[#BAE3F5] bg-[#EBF5FB] px-3 py-1.5 text-xs font-semibold text-[#00629B]">
+                <i class="fa-solid fa-location-dot" aria-hidden="true"></i> Desa {{ $desa->nama_desa }}
+            </span>
+        </x-slot:actions>
+    </x-page-header>
 
-    {{-- Flash & Error Alerts --}}
-    @if (session('success'))
-        <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
-            <i class="fa-solid fa-circle-check mr-2" aria-hidden="true"></i>{{ session('success') }}
-        </div>
-    @endif
-
+    {{-- Error Alerts --}}
     @if ($errors->any())
         <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
             <div class="flex items-start gap-2">
@@ -96,13 +90,13 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="font-mono text-xs font-bold text-[#00629B]">{{ $penugasan->kode_penugasan }}</span>
                             @if ($sudahFeedback)
-                                <span class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
-                                    <i class="fa-solid fa-circle-check text-[10px]" aria-hidden="true"></i>
+                                <span class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                                    <i class="fa-solid fa-circle-check text-xs" aria-hidden="true"></i>
                                     Sudah diberi feedback
                                 </span>
                             @else
-                                <span class="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
-                                    <i class="fa-regular fa-clock text-[10px]" aria-hidden="true"></i>
+                                <span class="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                                    <i class="fa-regular fa-clock text-xs" aria-hidden="true"></i>
                                     Menunggu feedback
                                 </span>
                             @endif
@@ -138,9 +132,9 @@
                                 type="button"
                                 disabled
                                 aria-disabled="true"
-                                class="inline-flex min-h-9 cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-[#EAECF0] bg-[#F2F4F7] px-3.5 text-xs font-semibold text-[#98A2B3]"
+                                class="inline-flex min-h-[42px] cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-[#EAECF0] bg-[#F2F4F7] px-4 text-xs font-semibold text-[#98A2B3]"
                             >
-                                <i class="fa-solid fa-check text-[11px]" aria-hidden="true"></i>
+                                <i class="fa-solid fa-check text-xs" aria-hidden="true"></i>
                                 Beri Feedback
                             </button>
                         @else
@@ -153,9 +147,9 @@
                                 data-penyalur="{{ $namaPenyalur }}"
                                 data-tanggal="{{ $tanggalDiterimaLabel }}"
                                 data-volume="{{ $penugasan->volume_air_liter ? number_format($penugasan->volume_air_liter, 0, ',', '.') . ' Liter' : '' }}"
-                                class="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-[#00629B] px-3.5 text-xs font-semibold text-white transition hover:bg-[#004F7D] active:bg-[#003B5C]"
+                                class="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg bg-[#00629B] px-4 text-xs font-semibold text-white transition hover:bg-[#004F7D] active:bg-[#003B5C]"
                             >
-                                <i class="fa-solid fa-star text-[11px]" aria-hidden="true"></i>
+                                <i class="fa-solid fa-star text-xs" aria-hidden="true"></i>
                                 Beri Feedback
                             </button>
                         @endif
@@ -204,7 +198,7 @@
 
                     <span class="inline-flex shrink-0 items-center gap-1.5 text-xs text-[#667085]">
                         <i class="fa-regular fa-clock text-[#98A2B3]" aria-hidden="true"></i>
-                        {{ $feedback->created_at?->translatedFormat('d M Y, H:i') ?? '—' }}
+                        {{ $feedback->created_at?->translatedFormat('d M Y, H:i') ?? '-' }}
                     </span>
                 </div>
 
@@ -260,7 +254,7 @@
 {{-- Modal Beri Feedback --}}
 <div
     id="feedback-modal"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-[#101828]/50 p-4 backdrop-blur-[1px]"
+    class="fixed inset-0 z-[100] hidden items-center justify-center bg-[#101828]/55 p-4 backdrop-blur-[2px] overflow-y-auto"
     role="dialog"
     aria-modal="true"
     aria-labelledby="feedback-modal-title"
@@ -268,7 +262,7 @@
     <div class="relative w-full max-w-lg rounded-2xl border border-[#EAECF0] bg-white shadow-xl">
         <div class="flex items-start justify-between gap-3 border-b border-[#EAECF0] px-5 py-4">
             <div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-[#00629B]" id="modal-kode-penugasan">Penugasan</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-[#00629B]" id="modal-kode-penugasan">Penugasan</p>
                 <h2 id="feedback-modal-title" class="mt-0.5 text-base font-bold text-[#101828]">Beri Feedback Penyaluran</h2>
                 <p class="mt-0.5 text-xs text-[#667085]" id="modal-meta-penyalur"></p>
             </div>
@@ -295,7 +289,7 @@
             {{-- Rating Kualitas Air --}}
             <fieldset>
                 <legend class="text-xs font-bold text-[#101828]">Kualitas Air <span class="text-rose-600">*</span></legend>
-                <p class="mt-0.5 text-[11px] text-[#667085]">Bagaimana kebersihan dan kelayakan air yang diterima desa?</p>
+                <p class="mt-0.5 text-xs text-[#667085]">Bagaimana kebersihan dan kelayakan air yang diterima desa?</p>
                 <div class="mt-2.5 flex items-center gap-1.5" data-star-group="rating_kualitas_air">
                     <input type="hidden" name="rating_kualitas_air" id="input-rating_kualitas_air" value="{{ old('rating_kualitas_air') }}" required>
                     @for ($star = 1; $star <= 5; $star++)
@@ -318,7 +312,7 @@
             {{-- Rating Ketepatan Waktu --}}
             <fieldset>
                 <legend class="text-xs font-bold text-[#101828]">Ketepatan Waktu <span class="text-rose-600">*</span></legend>
-                <p class="mt-0.5 text-[11px] text-[#667085]">Seberapa tepat waktu kedatangan armada penyalur?</p>
+                <p class="mt-0.5 text-xs text-[#667085]">Seberapa tepat waktu kedatangan armada penyalur?</p>
                 <div class="mt-2.5 flex items-center gap-1.5" data-star-group="rating_ketepatan_waktu">
                     <input type="hidden" name="rating_ketepatan_waktu" id="input-rating_ketepatan_waktu" value="{{ old('rating_ketepatan_waktu') }}" required>
                     @for ($star = 1; $star <= 5; $star++)

@@ -1,110 +1,24 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Detail Permohonan {{ $permohonan->nomor_tiket }} - Lingga Air | BPBD Purbalingga</title>
-    
-    <!-- Google Fonts: Poppins -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <!-- Font Awesome Icons -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        idds: {
-                            blue: {
-                                DEFAULT: '#00629B',
-                                hover: '#004F7D',
-                                active: '#003B5C',
-                                tint: '#EBF5FB',
-                                stroke: '#BAE3F5',
-                            },
-                            neutral: {
-                                heading: '#101828',
-                                body: '#344054',
-                                secondary: '#475467',
-                                caption: '#667085',
-                                strokeShell: '#EAECF0',
-                                strokeCard: '#E4E7EC',
-                                strokeInput: '#D0D5DD',
-                                canvas: '#F8FAFC',
-                            },
-                            status: {
-                                kritisText: '#B42318',
-                                kritisBg: '#FEF3F2',
-                                kritisBorder: '#FECDCA',
-                                waspadaText: '#B54708',
-                                waspadaBg: '#FFFAEB',
-                                waspadaBorder: '#FEDF89',
-                                suksesText: '#027A48',
-                                suksesBg: '#ECFDF3',
-                                suksesBorder: '#A6F4C5',
-                            }
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Poppins', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-    
-    <style>
-        body {
-            font-family: 'Poppins', sans-serif;
-            background-color: #F8FAFC;
-            color: #101828;
-        }
-    </style>
-    @include('layouts.sidebar-styles')
-</head>
-<body class="bg-[#F8FAFC] text-[#101828] min-h-screen antialiased font-sans role-sidebar-shell">
+@extends('layouts.dashboard')
 
-    @include('layouts.sidebar')
+@section('title', 'Detail Permohonan ' . $permohonan->nomor_tiket . ' - Lingga Air | BPBD Purbalingga')
+@section('page-title', 'Detail Verifikasi ' . $permohonan->nomor_tiket)
 
-    <!-- ==================== MAIN CONTENT AREA ==================== -->
-    <div class="flex-1 flex flex-col min-h-screen overflow-x-hidden role-admin-main">
+@section('page-header')
+    <x-page-header
+        title="Telaah Berkas Permohonan: Desa {{ $permohonan->desa->nama_desa ?? '-' }}"
+        subtitle="Nomor Tiket {{ $permohonan->nomor_tiket }}"
+    >
+        <x-button variant="secondary" :href="route('verifikasi.index')">
+            <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
+            <span>Kembali ke Antrean</span>
+        </x-button>
+    </x-page-header>
+@endsection
 
-        <!-- Top Header Bar (Dengan Button Back Ke Dashboard & Ke Antrean) -->
-        <header class="bg-white/95 backdrop-blur-md border-b border-[#EAECF0] px-4 sm:px-6 py-3.5 sticky top-0 z-10 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-                <nav class="text-xs text-[#667085] mb-0.5 flex items-center gap-1.5 font-medium">
-                    <a href="{{ route('verifikasi.index') }}" class="hover:underline flex items-center gap-1.5 text-[#00629B] font-bold">
-                        <svg class="w-3.5 h-3.5 text-current shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
-                        </svg>
-                        <span>Antrean Verifikasi</span>
-                    </a>
-                    <span class="text-[#D0D5DD]">/</span>
-                    <span class="text-[#101828] font-semibold font-mono">{{ $permohonan->nomor_tiket }}</span>
-                </nav>
-                <h1 class="text-lg sm:text-xl font-extrabold text-[#101828] tracking-tight">Telaah Berkas Permohonan: Desa {{ $permohonan->desa->nama_desa ?? '-' }}</h1>
-            </div>
-
-            <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-                <!-- Tombol Kembali ke Antrean -->
-                <a 
-                    href="{{ route('verifikasi.index') }}" 
-                    class="min-h-[38px] px-3.5 py-1.5 bg-[#00629B] hover:bg-[#004F7D] active:bg-[#003B5C] active:scale-[0.99] text-white rounded-xl text-xs font-bold transition flex items-center gap-2 shadow-xs"
-                >
-                    <i class="fa-solid fa-list-check text-xs"></i>
-                    <span>Daftar Antrean</span>
-                </a>
-            </div>
-        </header>
-
+@section('content')
+    <div class="space-y-6">
         <!-- Main Body Content -->
-        <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
+        <div class="space-y-6">
 
             <!-- Flash Message Alerts -->
             @if(session('success'))
@@ -239,7 +153,7 @@
                                 </div>
                                 <div class="bg-white p-2.5 rounded-lg border border-[#E4E7EC]">
                                     <span class="text-[#667085] block text-[10px]">Lansia</span>
-                                    <span class="font-bold text-purple-600 text-sm mt-0.5 block">{{ $permohonan->desa->jumlah_lansia }}</span>
+                                    <span class="font-bold text-[#00629B] text-sm mt-0.5 block">{{ $permohonan->desa->jumlah_lansia }}</span>
                                 </div>
                                 <div class="bg-white p-2.5 rounded-lg border border-[#E4E7EC]">
                                     <span class="text-[#667085] block text-[10px]">Disabilitas</span>
@@ -449,7 +363,7 @@
                         <div class="flex items-center justify-between mb-4">
                             <div>
                                 <span class="text-xs uppercase font-bold tracking-wider text-[#BAE3F5] block">Hasil Penilaian SPK</span>
-                                <span class="text-[10px] text-cyan-200 font-medium"><i class="fa-solid fa-circle-check mr-1"></i>Lolos Skrining F-02 (&ge; 30.00)</span>
+                                <span class="text-xs text-cyan-200 font-medium"><i class="fa-solid fa-circle-check mr-1" aria-hidden="true"></i>Lolos Skrining Kelayakan (&ge; 30.00)</span>
                             </div>
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold {{ $permohonan->skor_ahp_saw >= 60 ? 'bg-[#B42318] text-white' : ($permohonan->skor_ahp_saw >= 30 ? 'bg-[#FEDF89] text-[#B54708]' : 'bg-[#A6F4C5] text-[#027A48]') }}">
                                 {{ $permohonan->skor_ahp_saw >= 60 ? 'KRITIS' : ($permohonan->skor_ahp_saw >= 30 ? 'WASPADA' : 'AMAN') }}
@@ -645,20 +559,20 @@
         @if($isMenungguVerifikasi)
         <!-- Modals Aksi Keputusan -->
         <!-- 1. Modal Setujui Permohonan -->
-        <div id="modal-setujui" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
-            <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-[#E4E7EC]">
+        <div id="modal-setujui" role="dialog" aria-modal="true" aria-label="Persetujuan Permohonan Bantuan Air" class="fixed inset-0 z-[100] bg-[#101828]/55 backdrop-blur-[2px] hidden flex items-center justify-center p-4 overflow-y-auto">
+            <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl border border-[#E4E7EC]">
                 <div class="flex items-center justify-between pb-3 border-b border-[#EAECF0] mb-4">
                     <div class="flex items-center gap-2.5">
                         <div class="w-9 h-9 rounded-lg bg-[#ECFDF3] text-[#027A48] flex items-center justify-center text-lg">
-                            <i class="fa-solid fa-check"></i>
+                            <i class="fa-solid fa-check" aria-hidden="true"></i>
                         </div>
                         <div>
                             <h4 class="font-bold text-[#101828] text-base">Persetujuan Permohonan Bantuan Air</h4>
-                            <p class="text-xs text-[#667085]">Tiket: <span class="font-mono font-semibold">{{ $permohonan->nomor_tiket }}</span> • Desa {{ $permohonan->desa->nama_desa }}</p>
+                            <p class="text-xs text-[#667085]">Tiket: <span class="font-mono font-semibold">{{ $permohonan->nomor_tiket }}</span> &middot; Desa {{ $permohonan->desa->nama_desa }}</p>
                         </div>
                     </div>
-                    <button type="button" onclick="closeModal('modal-setujui')" class="text-[#667085] hover:text-[#101828] text-lg cursor-pointer">
-                        <i class="fa-solid fa-xmark"></i>
+                    <button type="button" onclick="closeModal('modal-setujui')" aria-label="Tutup modal persetujuan" class="grid h-9 w-9 place-items-center rounded-lg text-[#667085] hover:bg-[#F2F4F7] hover:text-[#101828]">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                     </button>
                 </div>
 
@@ -714,8 +628,8 @@
         </div>
 
         <!-- 2. Modal Minta Revisi Berkas -->
-        <div id="modal-revisi" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
-            <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-[#E4E7EC]">
+        <div id="modal-revisi" role="dialog" aria-modal="true" aria-label="Permintaan Revisi Berkas" class="fixed inset-0 z-[100] bg-[#101828]/55 backdrop-blur-[2px] hidden flex items-center justify-center p-4 overflow-y-auto">
+            <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl border border-[#E4E7EC]">
                 <div class="flex items-center justify-between pb-3 border-b border-[#EAECF0] mb-4">
                     <div class="flex items-center gap-2.5">
                         <div class="w-9 h-9 rounded-lg bg-[#FFFAEB] text-[#B54708] border border-[#FEDF89] flex items-center justify-center text-lg">
@@ -726,8 +640,8 @@
                             <p class="text-xs text-[#667085]">Tiket: <span class="font-mono font-semibold">{{ $permohonan->nomor_tiket }}</span> • Desa {{ $permohonan->desa->nama_desa }}</p>
                         </div>
                     </div>
-                    <button type="button" onclick="closeModal('modal-revisi')" class="text-[#667085] hover:text-[#101828] text-lg cursor-pointer">
-                        <i class="fa-solid fa-xmark"></i>
+                    <button type="button" onclick="closeModal('modal-revisi')" aria-label="Tutup modal revisi" class="grid h-9 w-9 place-items-center rounded-lg text-[#667085] hover:bg-[#F2F4F7] hover:text-[#101828]">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                     </button>
                 </div>
 
@@ -769,8 +683,8 @@
         </div>
 
         <!-- 3. Modal Tolak Permohonan -->
-        <div id="modal-tolak" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
-            <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-[#E4E7EC]">
+        <div id="modal-tolak" role="dialog" aria-modal="true" aria-label="Penolakan Permohonan" class="fixed inset-0 z-[100] bg-[#101828]/55 backdrop-blur-[2px] hidden flex items-center justify-center p-4 overflow-y-auto">
+            <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl border border-[#E4E7EC]">
                 <div class="flex items-center justify-between pb-3 border-b border-[#EAECF0] mb-4">
                     <div class="flex items-center gap-2.5">
                         <div class="w-9 h-9 rounded-lg bg-[#FEF3F2] text-[#B42318] flex items-center justify-center text-lg">
@@ -781,8 +695,8 @@
                             <p class="text-xs text-[#667085]">Tiket: <span class="font-mono font-semibold">{{ $permohonan->nomor_tiket }}</span> • Desa {{ $permohonan->desa->nama_desa }}</p>
                         </div>
                     </div>
-                    <button type="button" onclick="closeModal('modal-tolak')" class="text-[#667085] hover:text-[#101828] text-lg cursor-pointer">
-                        <i class="fa-solid fa-xmark"></i>
+                    <button type="button" onclick="closeModal('modal-tolak')" aria-label="Tutup modal tolak" class="grid h-9 w-9 place-items-center rounded-lg text-[#667085] hover:bg-[#F2F4F7] hover:text-[#101828]">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                     </button>
                 </div>
 
@@ -823,18 +737,11 @@
             </div>
         </div>
         @endif
-
-        <!-- Footer Institusional Bersih -->
-        <footer class="mt-auto py-4 border-t border-[#EAECF0] bg-white text-xs text-[#667085]">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
-                <p>Badan Penanggulangan Bencana Daerah (BPBD) Kabupaten Purbalingga &middot; SPK Distribusi Air Bersih Darurat</p>
-                <p>&copy; {{ date('Y') }} LinggaAir &middot; INA Digital Design System Standard</p>
-            </div>
-        </footer>
-
+        </div>
     </div>
+@endsection
 
-    <!-- JavaScript Interaktif untuk Modal -->
+@push('scripts')
     <script>
         function openModal(id) {
             const modal = document.getElementById(id);
@@ -852,14 +759,12 @@
             }
         }
 
-        // Tutup modal jika user menekan tombol Escape
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
                 ['modal-setujui', 'modal-revisi', 'modal-tolak'].forEach(closeModal);
             }
         });
 
-        // Tutup modal jika user mengklik area gelap di luar modal
         ['modal-setujui', 'modal-revisi', 'modal-tolak'].forEach(function(modalId) {
             const el = document.getElementById(modalId);
             if (el) {
@@ -871,5 +776,4 @@
             }
         });
     </script>
-</body>
-</html>
+@endpush

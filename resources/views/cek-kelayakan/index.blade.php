@@ -4,13 +4,10 @@
 
 @push('styles')
 <style>
-    *, input, button, select, textarea {
-        font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif !important;
-    }
     .layout {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
-        gap: 18px;
+        gap: 20px;
         margin-top: 12px;
         align-items: stretch;
     }
@@ -18,15 +15,19 @@
         grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
         align-items: start;
     }
+    .layout.has-result > aside {
+        position: sticky;
+        top: 84px;
+    }
     .fields-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px 14px;
+        gap: 14px 16px;
     }
     .fields-grid-3 {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 12px 14px;
+        gap: 14px 16px;
     }
     .field-span-2 {
         grid-column: span 2;
@@ -46,13 +47,13 @@
     }
     .form-input-compact {
         width: 100%;
-        height: 38px;
-        padding: 0 44px 0 12px;
+        height: 42px;
+        padding: 0 48px 0 12px;
         border: 1px solid #D0D5DD;
         border-radius: 8px;
         background: #fff;
         color: #101828;
-        font-size: 13px;
+        font-size: 14px;
         font-weight: 500;
         transition: border-color .15s ease, box-shadow .15s ease;
     }
@@ -62,9 +63,9 @@
         box-shadow: 0 0 0 3px rgba(0, 98, 155, 0.15);
     }
     .form-input-disabled {
-        background: #F8FAFC !important;
-        border-color: #EAECF0 !important;
-        color: #475467 !important;
+        background: #F8FAFC;
+        border-color: #EAECF0;
+        color: #475467;
         cursor: not-allowed;
     }
     .form-input-compact[type="number"] {
@@ -97,19 +98,10 @@
 @section('content')
 <div class="space-y-4">
 
-    {{-- Header Halaman Ramping & IDDS Standard --}}
-    <div class="pb-3 border-b border-[#EAECF0]">
-        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-[#00629B] uppercase tracking-wider">
-            <i class="fa-solid fa-calculator text-[10px]"></i>
-            Layanan Desa
-        </span>
-        <h1 class="text-lg sm:text-xl font-bold text-[#101828] mt-1 tracking-tight">
-            Cek Kelayakan Bantuan Air Bersih
-        </h1>
-        <p class="text-xs sm:text-sm text-[#667085] mt-0.5 max-w-2xl leading-relaxed">
-            Periksa tingkat kedaruratan kekeringan desa secara mandiri berdasarkan kriteria kependudukan dan kondisi lapangan sebelum mengajukan permohonan.
-        </p>
-    </div>
+    <x-page-header
+        title="Cek Kelayakan Bantuan Air Bersih"
+        subtitle="Periksa tingkat kedaruratan kekeringan desa secara mandiri berdasarkan kriteria kependudukan dan kondisi lapangan sebelum mengajukan permohonan."
+    />
 
     <div class="layout {{ isset($result) ? 'has-result' : 'no-result' }}">
 

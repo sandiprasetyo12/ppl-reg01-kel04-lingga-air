@@ -3,6 +3,19 @@
 @section('title', 'Detail Penugasan ' . $penugasan->kode_penugasan . ' - LinggaAir')
 @section('page-title', 'Detail Penugasan Distribusi')
 
+@section('page-header')
+    <x-page-header
+        title="Penugasan {{ $penugasan->kode_penugasan }}"
+        subtitle="Tiket {{ $penugasan->permohonan->nomor_tiket ?? '-' }} · Ditugaskan oleh {{ $penugasan->admin->username ?? 'Admin BPBD' }}"
+    >
+        <x-status-badge :status="$penugasan->status" />
+        <x-button variant="secondary" :href="route('penugasan.index')">
+            <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
+            <span>Kembali</span>
+        </x-button>
+    </x-page-header>
+@endsection
+
 @section('content')
 @php
     $desa = $penugasan->permohonan->desa ?? null;
@@ -14,34 +27,13 @@
     $badgeClass = match($penugasan->status) {
         'Dijadwalkan' => 'bg-amber-50 text-amber-800 border-amber-200',
         'Dalam Perjalanan' => 'bg-sky-50 text-sky-800 border-sky-200',
-        'Tiba di Lokasi' => 'bg-indigo-50 text-indigo-800 border-indigo-200',
+        'Tiba di Lokasi' => 'bg-[#EBF5FB] text-[#00629B] border-[#BAE3F5]',
         'Selesai' => 'bg-emerald-50 text-emerald-800 border-emerald-200',
         default => 'bg-slate-100 text-slate-700 border-slate-200',
     };
 @endphp
 
 <div class="space-y-5">
-
-    {{-- Header --}}
-    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-[#00629B]">Detail Penugasan &middot; F-05</span>
-            <div class="flex flex-wrap items-center gap-2.5 mt-0.5">
-                <h1 class="text-xl font-bold text-slate-900 font-mono m-0">{{ $penugasan->kode_penugasan }}</h1>
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ $badgeClass }}">
-                    {{ $penugasan->status }}
-                </span>
-            </div>
-            <p class="text-xs text-slate-500 mt-1 mb-0">
-                Tiket Permohonan: <strong class="font-mono text-slate-700">{{ $permohonan->nomor_tiket ?? '-' }}</strong>
-                &middot; Ditugaskan oleh: <strong class="text-slate-700">{{ $penugasan->admin->username ?? 'Admin BPBD' }}</strong>
-            </p>
-        </div>
-        <a href="{{ route('penugasan.index') }}" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl shrink-0">
-            ← Kembali ke Daftar
-        </a>
-    </div>
-
     @if(session('success'))
         <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
             {{ session('success') }}

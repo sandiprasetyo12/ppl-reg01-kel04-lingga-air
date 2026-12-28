@@ -10,8 +10,7 @@
         <div class="w-16 h-16 rounded-full bg-emerald-100 border-4 border-emerald-50 text-emerald-700 flex items-center justify-center mx-auto text-2xl shadow-inner">
             <i class="fa-solid fa-check" aria-hidden="true"></i>
         </div>
-        <div class="eyebrow">Pengajuan Bantuan Air Bersih</div>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight m-0">Pengajuan Berhasil Dikirim</h1>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight m-0">Pengajuan Berhasil Dikirim</h1>
         <p class="intro text-center mx-auto max-w-xl">
             Pengajuan Anda telah diterima dan akan diverifikasi oleh petugas BPBD. Pantau perkembangannya melalui halaman Beranda &amp; Draf.
         </p>
@@ -23,8 +22,8 @@
         <!-- Header Detail -->
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-slate-100 gap-2">
             <div>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Nomor Pengajuan / Tiket</span>
-                <span class="text-2xl font-extrabold font-mono tracking-tight" style="color: #086288;">{{ $pengajuan->nomor_tiket }}</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block">Nomor Pengajuan / Tiket</span>
+                <span class="text-2xl font-extrabold font-mono tracking-tight text-[#00629B]">{{ $pengajuan->nomor_tiket }}</span>
             </div>
             <div>
                 <span class="status-badge status-waspada text-xs">
@@ -36,12 +35,12 @@
         <!-- Meta info desa & waktu -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div class="space-y-1">
-                <span class="text-slate-400 block font-bold uppercase tracking-wider text-[10px]">Desa Pemohon:</span>
+                <span class="text-slate-500 block font-bold uppercase tracking-wider text-xs">Desa Pemohon:</span>
                 <span class="font-bold text-slate-800 text-sm block">{{ $desa->nama_desa }} (Kecamatan {{ $desa->kecamatan }})</span>
-                <p class="text-slate-500 m-0">Perwakilan Desa: {{ $desa->nama_pj }} • {{ $desa->no_wa }}</p>
+                <p class="text-slate-500 m-0">Perwakilan Desa: {{ $desa->nama_pj }} &middot; {{ $desa->no_wa }}</p>
             </div>
             <div class="space-y-1 sm:text-right">
-                <span class="text-slate-400 block font-bold uppercase tracking-wider text-[10px]">Waktu Pengajuan:</span>
+                <span class="text-slate-500 block font-bold uppercase tracking-wider text-xs">Waktu Pengajuan:</span>
                 <span class="font-bold text-slate-800 text-sm block">
                     {{ $pengajuan->tanggal_pengajuan ? $pengajuan->tanggal_pengajuan->translatedFormat('d F Y, H:i') : $pengajuan->created_at->translatedFormat('d F Y, H:i') }} WIB
                 </span>
@@ -55,7 +54,7 @@
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-700">
                     Foto Bukti Kondisi Lapangan Terlampir ({{ $pengajuan->fotoKondisi->count() }} Foto)
                 </span>
-                <span class="text-[11px] text-emerald-800 font-bold bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                <span class="text-xs text-emerald-800 font-semibold bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
                     ✓ Terunggah
                 </span>
             </div>
@@ -68,9 +67,9 @@
                             <button type="button" class="block w-full cursor-zoom-in" data-lightbox-src="{{ $foto->url }}" data-lightbox-alt="{{ $foto->nama_file }}" aria-label="Pratinjau {{ $foto->nama_file }}">
                                 <img src="{{ $foto->url }}" alt="{{ $foto->nama_file }}" class="w-full aspect-video object-cover rounded-xl">
                             </button>
-                            <div class="p-2 bg-white flex items-center justify-between gap-2 text-[10px] min-w-0">
+                            <div class="p-2.5 bg-white flex items-center justify-between gap-2 text-xs min-w-0">
                                 <span class="font-bold text-slate-800 truncate min-w-0" title="{{ $foto->nama_file }}">{{ $foto->nama_file }}</span>
-                                <span class="text-slate-400 whitespace-nowrap shrink-0">{{ $foto->humanFileSize() }}</span>
+                                <span class="text-slate-500 whitespace-nowrap shrink-0">{{ $foto->humanFileSize() }}</span>
                             </div>
                         </div>
                     @endforeach
@@ -83,15 +82,15 @@
         <!-- Quick Summary Bar -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-slate-50 p-4 rounded-xl border border-slate-200 text-center">
             <div>
-                <span class="text-[10px] text-slate-500 font-bold uppercase block">Warga Terdampak</span>
+                <span class="text-xs text-slate-500 font-bold uppercase block">Warga Terdampak</span>
                 <span class="text-base sm:text-lg font-extrabold text-slate-900">{{ $pengajuan->jumlah_kk }} KK</span>
             </div>
             <div>
-                <span class="text-[10px] text-slate-500 font-bold uppercase block">Estimasi Pasokan</span>
-                <span class="text-base sm:text-lg font-extrabold" style="color: #086288;">{{ number_format($pengajuan->estimasiLiter(), 0, ',', '.') }} L</span>
+                <span class="text-xs text-slate-500 font-bold uppercase block">Estimasi Pasokan</span>
+                <span class="text-base sm:text-lg font-extrabold text-[#00629B]">{{ number_format($pengajuan->estimasiLiter(), 0, ',', '.') }} L</span>
             </div>
             <div>
-                <span class="text-[10px] text-slate-500 font-bold uppercase block">Estimasi Tangki</span>
+                <span class="text-xs text-slate-500 font-bold uppercase block">Estimasi Tangki</span>
                 <span class="text-base sm:text-lg font-extrabold text-slate-900">{{ $pengajuan->estimasiTangki() }} Tangki</span>
             </div>
         </div>

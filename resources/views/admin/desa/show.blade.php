@@ -3,31 +3,28 @@
 @section('title', 'Detail Desa ' . $desa->nama_desa . ' - LinggaAir')
 @section('page-title', 'Detail Data Desa')
 
+@section('page-header')
+    <x-page-header
+        title="Detail Desa {{ $desa->nama_desa }}"
+        subtitle="Kecamatan {{ $desa->kecamatan }} · Kode Wilayah {{ $desa->kode_desa }}"
+    >
+        <x-button variant="secondary" :href="route('admin.desa.index')">
+            <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
+            <span>Kembali</span>
+        </x-button>
+        <x-button variant="primary" :href="route('admin.desa.edit', $desa->kode_desa)">
+            <i class="fa-solid fa-pen-to-square text-xs" aria-hidden="true"></i>
+            <span>Edit Data Desa</span>
+        </x-button>
+    </x-page-header>
+@endsection
+
 @section('content')
 @php
     $hasKoordinat = !is_null($desa->latitude) && !is_null($desa->longitude) && (float) $desa->latitude !== 0.0 && (float) $desa->longitude !== 0.0;
 @endphp
 
-<div class="w-full space-y-3">
-    <!-- Tombol Aksi (Ramping) -->
-    <div class="flex flex-wrap items-center justify-between gap-2">
-        <a
-            href="{{ route('admin.desa.index') }}"
-            class="h-8 inline-flex items-center gap-1.5 px-3 bg-white border border-[#D0D5DD] rounded-lg text-[11px] font-semibold text-[#344054] hover:bg-[#F2F4F7] transition shadow-xs cursor-pointer"
-        >
-            <svg class="w-3.5 h-3.5 text-current shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
-            </svg>
-            <span>Kembali ke Daftar</span>
-        </a>
-        <a
-            href="{{ route('admin.desa.edit', $desa->kode_desa) }}"
-            class="h-8 inline-flex items-center gap-1.5 px-3.5 bg-[#00629B] hover:bg-[#004F7D] active:bg-[#003B5C] text-white rounded-lg text-[11px] font-semibold transition shadow-xs cursor-pointer"
-        >
-            <i class="fa-solid fa-pen-to-square text-[9px]"></i>
-            <span>Edit Data Desa</span>
-        </a>
-    </div>
+<div class="w-full space-y-5">
 
     <!-- Detail Informasi Desa (IDDS Color Palette) -->
     <section class="bg-white border border-[#E4E7EC] rounded-xl p-4 shadow-xs space-y-3.5">
@@ -82,7 +79,7 @@
                 <dt class="text-[9.5px] font-bold text-[#667085] uppercase tracking-wider">Kelompok Rentan</dt>
                 <dd class="mt-0.5 text-[#344054]">
                     Balita: <strong class="text-[#00629B]">{{ number_format((int) ($desa->jumlah_balita ?? 0)) }}</strong>,
-                    Lansia: <strong class="text-purple-600">{{ number_format((int) ($desa->jumlah_lansia ?? 0)) }}</strong>,
+                    Lansia: <strong class="text-[#00629B]">{{ number_format((int) ($desa->jumlah_lansia ?? 0)) }}</strong>,
                     Disabilitas: <strong class="text-amber-600">{{ number_format((int) ($desa->jumlah_disabilitas ?? 0)) }}</strong>
                 </dd>
             </div>

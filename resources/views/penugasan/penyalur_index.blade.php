@@ -3,33 +3,25 @@
 @section('title', 'Tugas Penyaluran Armada - LinggaAir')
 @section('page-title', 'Daftar Tugas Penyaluran')
 
-@section('content')
-<div class="space-y-5">
-
-    {{-- Header responsif untuk smartphone --}}
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-200">
-        <div>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-[#00629B]">Mitra Penyalur &middot; {{ $penyalur->nama_penyalur ?? 'Armada' }}</span>
-            <h1 class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">Daftar Tugas Penyaluran Air</h1>
-            <p class="text-xs text-slate-500 mt-0.5">Perbarui status perjalanan secara berurutan dan unggah foto bukti penuangan air (BAST).</p>
-        </div>
-
+@section('page-header')
+    <x-page-header
+        title="Daftar Tugas Penyaluran Air"
+        subtitle="Perbarui status perjalanan secara berurutan dan unggah foto bukti penuangan air (BAST)."
+    >
         <form method="GET" action="{{ route('penyalur.penugasan.index') }}" class="flex items-center gap-2">
-            <select name="status" onchange="this.form.submit()" class="px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-[#00629B]">
+            <label for="filter-status-tugas" class="sr-only">Filter status tugas</label>
+            <select id="filter-status-tugas" name="status" onchange="this.form.submit()" class="h-[42px] px-3 text-sm border border-[#D0D5DD] rounded-lg bg-white text-[#344054] focus:outline-none focus:border-[#00629B] focus:ring-2 focus:ring-[#00629B]/20">
                 <option value="">Semua Status</option>
                 @foreach(['Dijadwalkan', 'Dalam Perjalanan', 'Tiba di Lokasi', 'Selesai'] as $st)
                     <option value="{{ $st }}" @selected(request('status') === $st)>{{ $st }}</option>
                 @endforeach
             </select>
         </form>
-    </div>
+    </x-page-header>
+@endsection
 
-    @if(session('success'))
-        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
-            {{ session('success') }}
-        </div>
-    @endif
-
+@section('content')
+<div class="space-y-5">
     @if($errors->any())
         <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs space-y-1">
             @foreach($errors->all() as $err)
@@ -56,7 +48,7 @@
                     $badgeClass = match($tugas->status) {
                         'Dijadwalkan' => 'bg-amber-50 text-amber-800 border-amber-200',
                         'Dalam Perjalanan' => 'bg-sky-50 text-sky-800 border-sky-200',
-                        'Tiba di Lokasi' => 'bg-indigo-50 text-indigo-800 border-indigo-200',
+                        'Tiba di Lokasi' => 'bg-[#EBF5FB] text-[#00629B] border-[#BAE3F5]',
                         'Selesai' => 'bg-emerald-50 text-emerald-800 border-emerald-200',
                         default => 'bg-slate-100 text-slate-700 border-slate-200',
                     };

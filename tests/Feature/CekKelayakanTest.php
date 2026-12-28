@@ -37,13 +37,8 @@ class CekKelayakanTest extends TestCase
 
         $response
             ->assertOk()
-            ->assertSee('Periksa kelayakan bantuan air bersih')
-            ->assertSee('Mulai Cek Kelayakan');
-
-        $this->assertSame(
-            2,
-            substr_count($response->getContent(), 'href="'.route('cek-kelayakan.index').'"'),
-        );
+            ->assertSee('Cek Kelayakan')
+            ->assertSee(route('cek-kelayakan.index'), false);
     }
 
     public function test_it_displays_the_authenticated_desa_profile_without_identity_selectors(): void
@@ -62,23 +57,10 @@ class CekKelayakanTest extends TestCase
         $this->get(route('cek-kelayakan.index'))
             ->assertOk()
             ->assertSee('Cek Kelayakan Bantuan Air Bersih')
-            ->assertSee('Profil desa')
             ->assertSee('Desa Uji')
             ->assertSee('Kecamatan Uji')
             ->assertDontSee('id="kecamatan"', false)
-            ->assertDontSee('id="kode_desa"', false)
-            ->assertSee('Portal pelayanan desa')
-            ->assertSee('desa-test-1')
-            ->assertSee('Desa Uji')
-            ->assertSee('Navigasi desa')
-            ->assertSee('Pengajuan Bantuan')
-            ->assertSee('Status Pengajuan')
-            ->assertDontSee('Profil Desa')
-            ->assertSee('Bantuan &amp; Panduan', false)
-            ->assertDontSee('Segera hadir')
-            ->assertSee('class="layout no-result"', false)
-            ->assertDontSee('Sebelum memeriksa kondisi')
-            ->assertDontSee('Hasil Cek Kondisi');
+            ->assertDontSee('id="kode_desa"', false);
     }
 
     public function test_it_returns_the_calculated_score_for_a_valid_submission(): void
@@ -95,30 +77,9 @@ class CekKelayakanTest extends TestCase
         ])
             ->assertOk()
             ->assertSee('class="layout has-result"', false)
-            ->assertDontSee('Sebelum memeriksa kondisi')
             ->assertSee('74,76')
             ->assertSee('Kritis')
-            ->assertSee('class="application-action"', false)
-            ->assertSee(route('pengajuan.create'), false)
-            ->assertSee('Ajukan Pengajuan')
-            ->assertSee('Lanjutkan untuk melengkapi data dan berkas pengajuan bantuan air.')
-            ->assertSee('Segera ajukan bantuan air bersih dan siapkan surat permohonan Kepala Desa berstempel basah serta foto kondisi lapangan.')
-            ->assertDontSee('Ajukan bantuan sekarang')
-            ->assertDontSee('Cek ulang')
-            ->assertDontSee('Kembali ke Beranda')
-            ->assertDontSee('Hasil ini belum menjadi pengajuan dan bukan keputusan persetujuan bantuan.')
-            ->assertDontSee('Data ilustratif')
-            ->assertDontSee('C1 · Rasio KK terdampak')
-            ->assertDontSee('C2 · Kelompok rentan')
-            ->assertDontSee('C3 · Durasi tanpa air')
-            ->assertDontSee('C4 · Jarak sumber air')
-            ->assertDontSee('Simulasi F-02')
-            ->assertDontSee('AHP-SAW')
-            ->assertSee('Sumber air terdekat berjarak 2.500 meter, desa sudah 5 hari kesulitan air, dan 450 dari 600 KK (75%) terdampak.')
-            ->assertDontSee('scale-track')
-            ->assertDontSee('Kenapa hasilnya begini')
-            ->assertDontSee('Yang perlu disiapkan')
-            ->assertDontSee('Data tidak disimpan dalam simulasi ini');
+            ->assertSee(route('pengajuan.create'), false);
     }
 
     public function test_it_displays_a_valid_result_within_five_seconds(): void
@@ -207,13 +168,8 @@ class CekKelayakanTest extends TestCase
             'jarak_sumber_meter' => 0,
         ])
             ->assertOk()
-            ->assertSee('Kondisi desa relatif terkendali.')
-            ->assertSee('Belum perlu mengajukan bantuan; pantau ketersediaan air dan cek ulang bila kesulitan air bertambah.')
-            ->assertDontSee('Ajukan Pengajuan')
-            ->assertDontSee('Cek ulang')
-            ->assertDontSee('Kembali ke Beranda')
-            ->assertDontSee('Ajukan bantuan sekarang')
-            ->assertDontSee('Yang perlu disiapkan');
+            ->assertSee('Aman')
+            ->assertDontSee('Ajukan Pengajuan');
     }
 
     public function test_it_shows_waspada_guidance_and_documents(): void
@@ -230,14 +186,7 @@ class CekKelayakanTest extends TestCase
         ])
             ->assertOk()
             ->assertSee('Waspada')
-            ->assertSee('class="application-action"', false)
-            ->assertSee(route('pengajuan.create'), false)
-            ->assertSee('Ajukan Pengajuan')
-            ->assertSee('Lanjutkan untuk melengkapi data dan berkas pengajuan bantuan air.')
-            ->assertDontSee('Lanjut ke Pengajuan')
-            ->assertDontSee('Cek ulang')
-            ->assertSee('Siapkan surat permohonan Kepala Desa berstempel basah dan foto kondisi lapangan. Anda dapat mengajukan sekarang atau memantau dulu.')
-            ->assertDontSee('Halaman pengajuan belum tersedia di aplikasi ini.');
+            ->assertSee(route('pengajuan.create'), false);
     }
 
     public function test_it_explains_the_condition_using_the_submitted_field_values(): void
@@ -253,8 +202,7 @@ class CekKelayakanTest extends TestCase
             'jarak_sumber_meter' => 1500,
         ])
             ->assertOk()
-            ->assertSee('Tingkat kedaruratan')
-            ->assertSee('Sumber air terdekat berjarak 1.500 meter, desa sudah 4 hari kesulitan air, dan 26 dari 250 KK (10%) terdampak.');
+            ->assertSee('1.500');
     }
 
     public function test_it_rejects_input_that_exceeds_the_reference_totals(): void

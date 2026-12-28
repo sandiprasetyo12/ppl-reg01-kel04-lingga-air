@@ -3,128 +3,107 @@
 @section('title', 'Dashboard BPBD - LinggaAir')
 @section('page-title', 'Dashboard BPBD')
 
-@push('styles')
-<style>
-    /* Sembunyikan default page heading dari layout agar header dashboard menyatu utuh, rapi, dan proporsional */
-    .dashboard-page-heading {
-        display: none !important;
-    }
-</style>
-@endpush
+@section('page-header')
+    <x-page-header
+        title="Dashboard BPBD"
+        subtitle="Pantau pengajuan dan koordinasikan penyaluran bantuan di Kabupaten Purbalingga."
+    >
+        {{-- Interactive Month Filter Dropdown --}}
+        <div class="relative inline-block text-left" id="container-filter-bulan">
+            <button
+                type="button"
+                id="btn-filter-bulan"
+                class="min-h-[42px] px-3.5 inline-flex items-center gap-2 rounded-lg border {{ $selectedBulan ? 'border-[#00629B] bg-[#EBF5FB] text-[#00629B]' : 'border-[#D0D5DD] bg-white text-[#344054]' }} text-sm font-semibold shadow-xs hover:bg-[#F8FAFC] transition-colors focus:ring-2 focus:ring-[#00629B]/20"
+                aria-expanded="false"
+                aria-haspopup="true"
+            >
+                <i class="fa-regular fa-calendar {{ $selectedBulan ? 'text-[#00629B]' : 'text-[#667085]' }}" aria-hidden="true"></i>
+                <span id="label-filter-bulan">{{ $selectedBulanLabel }}</span>
+                <i class="fa-solid fa-chevron-down text-xs text-[#667085] transition-transform duration-200" id="icon-filter-bulan" aria-hidden="true"></i>
+            </button>
+
+            {{-- Dropdown Menu Popover --}}
+            <div
+                id="menu-filter-bulan"
+                class="hidden absolute right-0 top-full mt-1.5 w-72 rounded-xl bg-white border border-[#EAECF0] shadow-xl p-3 z-50 text-xs"
+                role="menu"
+                aria-orientation="vertical"
+            >
+                <div class="flex items-center justify-between pb-2 mb-2 border-b border-[#F2F4F7]">
+                    <span class="font-bold text-[#101828]">Pilih Periode Laporan</span>
+                    @if ($selectedBulan)
+                        <a href="{{ route('admin.dashboard') }}" class="text-xs font-semibold text-[#00629B] hover:underline">
+                            Reset
+                        </a>
+                    @endif
+                </div>
+
+                <form action="{{ route('admin.dashboard') }}" method="GET" class="mb-3">
+                    <label for="input-bulan-custom" class="block text-xs font-medium text-[#475467] mb-1">
+                        Pilih Bulan &amp; Tahun
+                    </label>
+                    <div class="flex items-center gap-1.5">
+                        <input
+                            type="month"
+                            id="input-bulan-custom"
+                            name="bulan"
+                            value="{{ $selectedBulan ?? \Carbon\Carbon::now()->format('Y-m') }}"
+                            class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-[#D0D5DD] focus:border-[#00629B] focus:ring-1 focus:ring-[#00629B]"
+                            required
+                        >
+                        <button
+                            type="submit"
+                            class="px-3 py-1.5 rounded-lg bg-[#00629B] hover:bg-[#004F7D] text-white font-semibold whitespace-nowrap transition-colors"
+                        >
+                            Terapkan
+                        </button>
+                    </div>
+                </form>
+
+                <div class="space-y-1">
+                    <span class="block text-xs font-bold uppercase tracking-wider text-[#667085] px-2 py-0.5">
+                        Pilihan Cepat
+                    </span>
+
+                    <a
+                        href="{{ route('admin.dashboard') }}"
+                        class="flex items-center justify-between px-2.5 py-1.5 rounded-lg {{ !$selectedBulan ? 'bg-[#EBF5FB] font-semibold text-[#00629B]' : 'text-[#344054] hover:bg-[#F8FAFC]' }}"
+                    >
+                        <span>Semua Periode (Akumulasi)</span>
+                        @if (!$selectedBulan)
+                            <i class="fa-solid fa-check text-xs text-[#00629B]" aria-hidden="true"></i>
+                        @endif
+                    </a>
+
+                    @foreach ($recentMonths as $month)
+                        @php
+                            $isActive = ($selectedBulan === $month['value']);
+                        @endphp
+                        <a
+                            href="{{ route('admin.dashboard', ['bulan' => $month['value']]) }}"
+                            class="flex items-center justify-between px-2.5 py-1.5 rounded-lg {{ $isActive ? 'bg-[#EBF5FB] font-semibold text-[#00629B]' : 'text-[#344054] hover:bg-[#F8FAFC]' }}"
+                        >
+                            <span>{{ $month['label'] }}</span>
+                            @if ($isActive)
+                                <i class="fa-solid fa-check text-xs text-[#00629B]" aria-hidden="true"></i>
+                            @endif
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+
+        @if (Route::has('laporan.index'))
+            <x-button variant="primary" :href="route('laporan.index')">
+                <i class="fa-solid fa-download text-xs" aria-hidden="true"></i>
+                <span>Unduh Laporan</span>
+            </x-button>
+        @endif
+    </x-page-header>
+@endsection
 
 @section('content')
 <div class="space-y-6">
-    {{-- Header Section (Selaras Mockup Admin BPBD) --}}
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#EAECF0]">
-        <div>
-            {{-- Title & Subtitle --}}
-            <h1 class="text-xl lg:text-2xl font-bold text-[#101828] tracking-tight">
-                Dashboard BPBD
-            </h1>
-            <p class="text-xs text-[#667085] mt-1">
-                Pantau pengajuan dan koordinasikan penyaluran bantuan di Purbalingga.
-            </p>
-        </div>
-
-        {{-- Action Controls (Sejajar di sebelah kanan) --}}
-        <div class="flex items-center gap-2.5 self-start sm:self-center flex-wrap">
-            {{-- Interactive Month Filter Dropdown --}}
-            <div class="relative inline-block text-left" id="container-filter-bulan">
-                <button
-                    type="button"
-                    id="btn-filter-bulan"
-                    class="h-9 px-3.5 inline-flex items-center gap-2 rounded-lg border {{ $selectedBulan ? 'border-[#00629B] bg-[#EBF5FB] text-[#00629B]' : 'border-[#D0D5DD] bg-white text-[#344054]' }} text-xs font-semibold shadow-xs hover:bg-[#F8FAFC] transition-colors focus:ring-2 focus:ring-[#00629B]/20"
-                    aria-expanded="false"
-                    aria-haspopup="true"
-                >
-                    <i class="fa-regular fa-calendar {{ $selectedBulan ? 'text-[#00629B]' : 'text-[#667085]' }}"></i>
-                    <span id="label-filter-bulan">{{ $selectedBulanLabel }}</span>
-                    <i class="fa-solid fa-chevron-down text-[10px] text-[#667085] transition-transform duration-200" id="icon-filter-bulan"></i>
-                </button>
-
-                {{-- Dropdown Menu Popover --}}
-                <div
-                    id="menu-filter-bulan"
-                    class="hidden absolute right-0 top-full mt-1.5 w-72 rounded-xl bg-white border border-[#EAECF0] shadow-xl p-3 z-50 text-xs"
-                    role="menu"
-                    aria-orientation="vertical"
-                >
-                    <div class="flex items-center justify-between pb-2 mb-2 border-b border-[#F2F4F7]">
-                        <span class="font-bold text-[#101828]">Pilih Periode Laporan</span>
-                        @if ($selectedBulan)
-                            <a href="{{ route('admin.dashboard') }}" class="text-[11px] font-semibold text-[#00629B] hover:underline">
-                                Reset
-                            </a>
-                        @endif
-                    </div>
-
-                    {{-- Form Input Bulan Langsung --}}
-                    <form action="{{ route('admin.dashboard') }}" method="GET" class="mb-3">
-                        <label for="input-bulan-custom" class="block text-[11px] font-medium text-[#475467] mb-1">
-                            Pilih Bulan & Tahun
-                        </label>
-                        <div class="flex items-center gap-1.5">
-                            <input
-                                type="month"
-                                id="input-bulan-custom"
-                                name="bulan"
-                                value="{{ $selectedBulan ?? \Carbon\Carbon::now()->format('Y-m') }}"
-                                class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-[#D0D5DD] focus:border-[#00629B] focus:ring-1 focus:ring-[#00629B]"
-                                required
-                            >
-                            <button
-                                type="submit"
-                                class="px-3 py-1.5 rounded-lg bg-[#00629B] hover:bg-[#005180] text-white font-semibold whitespace-nowrap transition-colors"
-                            >
-                                Terapkan
-                            </button>
-                        </div>
-                    </form>
-
-                    {{-- Pilihan Cepat --}}
-                    <div class="space-y-1">
-                        <span class="block text-[10px] font-bold uppercase tracking-wider text-[#98A2B3] px-2 py-0.5">
-                            Pilihan Cepat
-                        </span>
-
-                        {{-- Opsi: Semua Periode --}}
-                        <a
-                            href="{{ route('admin.dashboard') }}"
-                            class="flex items-center justify-between px-2.5 py-1.5 rounded-lg {{ !$selectedBulan ? 'bg-[#EBF5FB] font-semibold text-[#00629B]' : 'text-[#344054] hover:bg-[#F8FAFC]' }}"
-                        >
-                            <span>Semua Periode (Akumulasi)</span>
-                            @if (!$selectedBulan)
-                                <i class="fa-solid fa-check text-[11px] text-[#00629B]"></i>
-                            @endif
-                        </a>
-
-                        {{-- Daftar 6 Bulan Terakhir --}}
-                        @foreach ($recentMonths as $month)
-                            @php
-                                $isActive = ($selectedBulan === $month['value']);
-                            @endphp
-                            <a
-                                href="{{ route('admin.dashboard', ['bulan' => $month['value']]) }}"
-                                class="flex items-center justify-between px-2.5 py-1.5 rounded-lg {{ $isActive ? 'bg-[#EBF5FB] font-semibold text-[#00629B]' : 'text-[#344054] hover:bg-[#F8FAFC]' }}"
-                            >
-                                <span>{{ $month['label'] }}</span>
-                                @if ($isActive)
-                                    <i class="fa-solid fa-check text-[11px] text-[#00629B]"></i>
-                                @endif
-                            </a>
-                        @endforeach
-                    </div>
-                </div>
-            </div>
-
-            @if (Route::has('laporan.index'))
-                <a href="{{ route('laporan.index') }}" class="h-9 px-3.5 inline-flex items-center gap-2 rounded-lg bg-[#00629B] hover:bg-[#005180] text-white text-xs font-semibold shadow-xs transition-colors">
-                    <i class="fa-solid fa-download text-[11px]"></i>
-                    <span>Unduh Laporan</span>
-                </a>
-            @endif
-        </div>
-    </div>
 
     {{-- PBI-016: 4 Kartu Metrik Agregat Utama --}}
     <section aria-labelledby="section-ringkasan-metrik">
@@ -154,57 +133,58 @@
         </div>
 
         {{-- Form Filter Periode & Kecamatan (Tanpa Reload Halaman) --}}
-        <form id="chart-filter-form" class="mt-3.5 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end bg-[#F8FAFC] border border-[#EAECF0] rounded-lg p-3">
+        <form id="chart-filter-form" class="mt-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end bg-[#F8FAFC] border border-[#EAECF0] rounded-xl p-4">
             <div class="sm:col-span-4">
-                <label for="chart-filter-kecamatan" class="block text-[11px] font-semibold text-[#475467] mb-1">
+                <label for="chart-filter-kecamatan" class="block text-xs font-semibold text-[#344054] mb-1.5 whitespace-nowrap">
                     Kecamatan
                 </label>
-                <select id="chart-filter-kecamatan" class="w-full h-8 px-2.5 bg-white border border-[#D0D5DD] rounded-lg text-xs text-[#344054] focus:border-[#00629B] focus:ring-1 focus:ring-[#00629B]">
+                <select id="chart-filter-kecamatan" class="w-full h-[42px] px-3 bg-white border border-[#D0D5DD] rounded-lg text-sm text-[#344054] focus:outline-none focus:border-[#00629B] focus:ring-2 focus:ring-[#00629B]/20">
                     <option value="">Semua Kecamatan ({{ $kecamatans->count() }})</option>
                     @foreach ($kecamatans as $kec)
-                        <option value="{{ $kec }}">{{ $kec }}</option>
+                        <option value="{{ $kec }}">Kec. {{ $kec }}</option>
                     @endforeach
                 </select>
             </div>
 
             <div class="sm:col-span-3">
-                <label for="chart-filter-start" class="block text-[11px] font-semibold text-[#475467] mb-1">
+                <label for="chart-filter-start" class="block text-xs font-semibold text-[#344054] mb-1.5 whitespace-nowrap">
                     Tanggal Mulai
                 </label>
                 <input
                     type="date"
                     id="chart-filter-start"
-                    class="w-full h-8 px-2.5 bg-white border border-[#D0D5DD] rounded-lg text-xs text-[#344054] focus:border-[#00629B] focus:ring-1 focus:ring-[#00629B]"
+                    class="w-full h-[42px] px-3 bg-white border border-[#D0D5DD] rounded-lg text-sm text-[#344054] focus:outline-none focus:border-[#00629B] focus:ring-2 focus:ring-[#00629B]/20"
                 >
             </div>
 
             <div class="sm:col-span-3">
-                <label for="chart-filter-end" class="block text-[11px] font-semibold text-[#475467] mb-1">
+                <label for="chart-filter-end" class="block text-xs font-semibold text-[#344054] mb-1.5 whitespace-nowrap">
                     Tanggal Akhir
                 </label>
                 <input
                     type="date"
                     id="chart-filter-end"
-                    class="w-full h-8 px-2.5 bg-white border border-[#D0D5DD] rounded-lg text-xs text-[#344054] focus:border-[#00629B] focus:ring-1 focus:ring-[#00629B]"
+                    class="w-full h-[42px] px-3 bg-white border border-[#D0D5DD] rounded-lg text-sm text-[#344054] focus:outline-none focus:border-[#00629B] focus:ring-2 focus:ring-[#00629B]/20"
                 >
             </div>
 
-            <div class="sm:col-span-2 flex items-center gap-1.5">
+            <div class="sm:col-span-2 flex items-center gap-2">
                 <button
                     type="submit"
                     id="btn-apply-chart-filter"
-                    class="w-full h-8 px-3 rounded-lg bg-[#00629B] hover:bg-[#005180] text-white text-xs font-semibold shadow-xs flex items-center justify-center gap-1.5 transition-colors"
+                    class="w-full h-[42px] px-3.5 rounded-lg bg-[#00629B] hover:bg-[#004F7D] text-white text-sm font-semibold shadow-xs inline-flex items-center justify-center gap-1.5 transition-colors"
                 >
-                    <i class="fa-solid fa-filter text-[10px]"></i>
+                    <i class="fa-solid fa-filter text-xs" aria-hidden="true"></i>
                     <span>Filter</span>
                 </button>
                 <button
                     type="button"
                     id="btn-reset-chart-filter"
                     title="Reset Filter Grafik"
-                    class="h-8 px-2.5 rounded-lg border border-[#D0D5DD] bg-white hover:bg-[#F2F4F7] text-[#667085] text-xs transition-colors flex items-center justify-center"
+                    aria-label="Reset filter grafik"
+                    class="h-[42px] px-3 rounded-lg border border-[#D0D5DD] bg-white hover:bg-[#F2F4F7] text-[#475467] text-sm transition-colors inline-flex items-center justify-center shrink-0"
                 >
-                    <i class="fa-solid fa-rotate-left text-[11px]"></i>
+                    <i class="fa-solid fa-rotate-left text-xs" aria-hidden="true"></i>
                 </button>
             </div>
         </form>

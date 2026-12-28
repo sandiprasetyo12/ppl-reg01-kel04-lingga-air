@@ -3,11 +3,22 @@
 @section('title', 'Detail Feedback - LinggaAir')
 @section('page-title', 'Detail Feedback')
 
+@section('page-header')
+    <x-page-header
+        title="Detail Feedback Penyaluran"
+        subtitle="Tinjau rating, ulasan perangkat desa, dan berikan tindak lanjut resmi BPBD."
+    >
+        <x-button variant="secondary" :href="route('admin.feedback.index')">
+            <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
+            <span>Kembali</span>
+        </x-button>
+    </x-page-header>
+@endsection
+
 @section('content')
 @php($penugasan = $feedback->penugasan)
 @php($desa = $penugasan?->permohonan?->desa)
-<div class="mx-auto max-w-4xl space-y-5">
-    <a href="{{ route('admin.feedback.index') }}" class="inline-flex items-center gap-2 text-xs font-semibold text-[#00629B] hover:underline"><i class="fa-solid fa-arrow-left"></i> Kembali ke Feedback</a>
+<div class="max-w-4xl space-y-5">
 
     @if ($errors->any())
         <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"><ul class="list-inside list-disc">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>

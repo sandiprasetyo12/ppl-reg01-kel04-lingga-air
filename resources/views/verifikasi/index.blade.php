@@ -1,132 +1,24 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Antrean Verifikasi Pengajuan - LinggaAir | BPBD Kabupaten Purbalingga</title>
-    
-    <!-- Google Fonts: Poppins -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <!-- Font Awesome Icons -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        idds: {
-                            blue: {
-                                DEFAULT: '#00629B',
-                                hover: '#004F7D',
-                                dark: '#003B5C',
-                                tint: '#EBF5FB',
-                                stroke: '#BAE3F5',
-                            },
-                            neutral: {
-                                25: '#FCFDFD',
-                                50: '#F8FAFC',
-                                100: '#F2F4F7',
-                                200: '#E4E7EC',
-                                300: '#D0D5DD',
-                                500: '#667085',
-                                600: '#475467',
-                                700: '#344054',
-                                900: '#101828',
-                            },
-                            status: {
-                                error: {
-                                    text: '#B42318',
-                                    bg: '#FEF3F2',
-                                    border: '#FECDCA',
-                                },
-                                success: {
-                                    text: '#027A48',
-                                    bg: '#ECFDF3',
-                                    border: '#A6F4C5',
-                                },
-                                warning: {
-                                    text: '#B54708',
-                                    bg: '#FFFAEB',
-                                    border: '#FEDF89',
-                                },
-                            }
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Poppins', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-                    },
-                    boxShadow: {
-                        'xs': '0 1px 2px 0 rgba(16, 24, 40, 0.05)',
-                    }
-                }
-            }
-        }
-    </script>
-    
-    <style>
-        *, html, body, input, button, select, textarea { 
-            font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif; 
-        }
-        body {
-            background-color: #F8FAFC;
-            color: #101828;
-            font-size: 0.75rem; /* 12px compact institutional base */
-        }
-        :focus-visible { 
-            outline: 2px solid #00629B; 
-            outline-offset: 2px; 
-        }
-        button, a[href] { 
-            cursor: pointer; 
-        }
-    </style>
-    @include('layouts.sidebar-styles')
-</head>
-<body class="bg-[#F8FAFC] text-[#101828] min-h-screen antialiased font-sans role-sidebar-shell">
+@extends('layouts.dashboard')
 
-    {{-- SIDEBAR ADMIN TERPADU --}}
-    @include('layouts.sidebar')
+@section('title', 'Antrean Verifikasi Pengajuan - LinggaAir | BPBD Kabupaten Purbalingga')
+@section('page-title', 'Verifikasi Pengajuan')
 
-    <!-- ==================== MAIN CONTENT AREA ==================== -->
-    <div class="flex-1 flex flex-col min-h-screen overflow-x-hidden role-admin-main">
+@section('page-header')
+    <x-page-header
+        title="Antrean Verifikasi Permohonan Air Bersih"
+        subtitle="Penetapan prioritas bantuan air bersih darurat Kabupaten Purbalingga (Metode AHP-SAW)"
+    >
+        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#EBF5FB] text-[#00629B] border border-[#BAE3F5]">
+            <i class="fa-regular fa-calendar text-[#00629B]" aria-hidden="true"></i>
+            <span>{{ now()->translatedFormat('l, d F Y') }}</span>
+        </span>
+    </x-page-header>
+@endsection
 
-        <!-- Top Header Bar (Ramping & Proporsional) -->
-        <header class="bg-white/95 backdrop-blur-md border-b border-[#EAECF0] px-4 sm:px-5 py-2.5 sticky top-0 z-10 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-                <h1 class="text-[13px] sm:text-sm font-bold text-[#101828] tracking-tight">Antrean Verifikasi Permohonan Air Bersih</h1>
-                <p class="text-[10px] text-[#475467] mt-0.5">Penetapan prioritas bantuan air bersih darurat Kabupaten Purbalingga (Metode AHP-SAW)</p>
-            </div>
-
-            <div class="flex items-center gap-2 flex-wrap">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-semibold bg-[#EBF5FB] text-[#00629B] border border-[#BAE3F5]">
-                    <i class="fa-regular fa-calendar text-[#00629B]"></i>
-                    <span>{{ now()->translatedFormat('l, d F Y') }}</span>
-                </span>
-            </div>
-        </header>
-
-        <!-- Main Body Content -->
-        <main class="flex-1 p-3 sm:p-4 max-w-7xl mx-auto w-full space-y-3">
-
-            <!-- Flash Message Alerts -->
-            @if(session('success'))
-                <div class="p-3 rounded-lg bg-[#ECFDF3] border border-[#A6F4C5] text-[#027A48] flex items-start gap-2 shadow-xs animate-fade-in text-[11px]">
-                    <i class="fa-solid fa-circle-check text-sm mt-0.5 shrink-0"></i>
-                    <div class="flex-1">
-                        <h4 class="font-bold text-[11px]">Aksi Berhasil!</h4>
-                        <p class="text-[10px] text-[#027A48] mt-0.5 leading-relaxed">{{ session('success') }}</p>
-                    </div>
-                </div>
-            @endif
-
-            <!-- Metric Summary Cards (4 Kartu Indikator Utama yang Ramping & Ringkas) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+@section('content')
+<div class="space-y-5">
+            <!-- Metric Summary Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 
                 <!-- 1. Total Permohonan -->
                 <x-stat-card title="Total Lolos Skrining" :value="number_format($ringkasan['total_pengajuan'])" description="Permohonan terdaftar" icon="fa-file-lines" />
@@ -241,100 +133,76 @@
 
             <!-- Ranked Queue Table (PBI-010: Antrean Berdasarkan Skor Prioritas AHP-SAW) -->
             <div class="bg-white rounded-xl border border-[#E4E7EC] shadow-xs overflow-hidden">
-                <div class="p-3 border-b border-[#EAECF0] bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="p-4 sm:p-5 border-b border-[#EAECF0] bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
-                        <h2 class="font-bold text-[#101828] text-xs">Daftar Antrean Permohonan Bantuan Air Bersih</h2>
-                        <p class="text-[10px] text-[#667085] mt-0.5">Otomatis terurut berdasarkan skor prioritas AHP-SAW tertinggi (Prioritas #1 didahulukan)</p>
+                        <h2 class="font-semibold text-[#101828] text-base">Daftar Antrean Permohonan Bantuan Air Bersih</h2>
+                        <p class="text-xs text-[#667085] mt-0.5">Otomatis terurut berdasarkan skor prioritas AHP-SAW tertinggi (Prioritas #1 didahulukan)</p>
                     </div>
-                    <span class="inline-flex items-center gap-1 text-[10px] text-[#00629B] bg-[#EBF5FB] border border-[#BAE3F5] px-2 py-0.5 rounded-md font-bold self-start sm:self-auto">
-                        <i class="fa-solid fa-list-ol text-[9px]"></i>
+                    <span class="inline-flex items-center gap-1.5 text-xs text-[#00629B] bg-[#EBF5FB] border border-[#BAE3F5] px-3 py-1 rounded-lg font-semibold self-start sm:self-auto">
+                        <i class="fa-solid fa-list-ol text-xs" aria-hidden="true"></i>
                         <span>Menampilkan <strong>{{ $antrean->count() }}</strong> permohonan</span>
                     </span>
                 </div>
 
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left text-[10.5px] text-[#101828]">
-                        <thead class="bg-[#F8FAFC] border-b border-[#EAECF0] text-[#475467] text-[9.5px] uppercase font-bold tracking-wider">
+                    <table class="w-full text-left text-[13px] text-[#101828]">
+                        <thead class="bg-[#F8FAFC] border-b border-[#EAECF0] text-[#475467] text-[11px] uppercase font-semibold tracking-wider">
                             <tr>
-                                <th class="px-2.5 py-2 text-center w-12">No</th>
-                                <th class="px-2.5 py-2">Nomor Tiket & Waktu</th>
-                                <th class="px-2.5 py-2">Desa & Kecamatan</th>
-                                <th class="px-2.5 py-2 text-center">Parameter Lapangan</th>
-                                <th class="px-2.5 py-2 text-center">Skor AHP-SAW</th>
-                                <th class="px-2.5 py-2 text-center">Status Kelayakan</th>
-                                <th class="px-2.5 py-2 text-center">Status Tiket</th>
-                                <th class="px-2.5 py-2 text-center w-20">Aksi</th>
+                                <th class="px-2.5 py-3 text-center w-10">No</th>
+                                <th class="px-3 py-3">Tiket &amp; Waktu</th>
+                                <th class="px-3 py-3">Desa &amp; Kecamatan</th>
+                                <th class="px-3 py-3 text-center">Parameter</th>
+                                <th class="px-3 py-3 text-center">Skor &amp; Prioritas</th>
+                                <th class="px-3 py-3 text-center">Status</th>
+                                <th class="px-3 py-3 text-right">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-[#EAECF0] text-[10px]">
+                        <tbody class="divide-y divide-[#EAECF0] text-[13px]">
                             @forelse($antrean as $index => $item)
                                 <tr class="hover:bg-[#F8FAFC] transition duration-150 {{ $index === 0 ? 'bg-[#EBF5FB]/30 hover:bg-[#EBF5FB]/50' : '' }}">
-                                    
-                                    <!-- Nomor Urut -->
-                                    <td class="px-2.5 py-2 text-center font-medium text-[#475467] text-[10.5px]">
+                                    <td class="px-2.5 py-3 text-center font-medium text-[#667085]">
                                         {{ $index + 1 }}
                                     </td>
 
-                                    <!-- Nomor Tiket & Waktu -->
-                                    <td class="px-2.5 py-2">
-                                        <span class="font-bold text-[#101828] block font-mono text-[10.5px]">{{ $item->nomor_tiket }}</span>
-                                        <span class="text-[9px] text-[#667085] block mt-0.5 flex items-center gap-1">
-                                            <i class="fa-regular fa-clock text-[#00629B]"></i>
+                                    <td class="px-3 py-3">
+                                        <span class="font-semibold text-[#101828] block font-mono text-xs whitespace-nowrap">{{ $item->nomor_tiket }}</span>
+                                        <span class="text-xs text-[#667085] mt-0.5 flex items-center gap-1 whitespace-nowrap">
+                                            <i class="fa-regular fa-clock text-[#00629B]" aria-hidden="true"></i>
                                             <span>{{ $item->created_at->format('d M Y, H:i') }}</span>
                                         </span>
                                     </td>
 
-                                    <!-- Desa & Kecamatan -->
-                                    <td class="px-2.5 py-2">
-                                        <span class="font-bold text-[#101828] block text-[10.5px]">Desa {{ $item->desa->nama_desa ?? '-' }}</span>
-                                        <span class="text-[9.5px] text-[#475467] block">Kec. {{ $item->desa->kecamatan ?? '-' }}</span>
+                                    <td class="px-3 py-3">
+                                        <span class="font-semibold text-[#101828] block">Desa {{ $item->desa->nama_desa ?? '-' }}</span>
+                                        <span class="text-xs text-[#667085] block">Kec. {{ $item->desa->kecamatan ?? '-' }}</span>
                                     </td>
 
-                                    <!-- Parameter Lapangan -->
-                                    <td class="px-2.5 py-2 text-center">
-                                        <div class="inline-flex items-center gap-1.5 text-[9.5px] bg-[#F8FAFC] px-1.5 py-0.5 rounded border border-[#E4E7EC]">
-                                            <span title="Kepala Keluarga Terdampak"><i class="fa-solid fa-users text-[#00629B] mr-0.5"></i><strong>{{ $item->kk_terdampak }}</strong> KK</span>
+                                    <td class="px-3 py-3 text-center whitespace-nowrap">
+                                        <div class="inline-flex items-center gap-1.5 text-xs bg-[#F8FAFC] px-2 py-1 rounded-lg border border-[#E4E7EC]">
+                                            <span title="Kepala Keluarga Terdampak"><i class="fa-solid fa-users text-[#00629B] mr-0.5" aria-hidden="true"></i><strong>{{ $item->kk_terdampak }}</strong> KK</span>
                                             <span class="text-[#D0D5DD]">|</span>
-                                            <span title="Hari Tanpa Pasokan Air"><i class="fa-solid fa-sun text-amber-500 mr-0.5"></i><strong>{{ $item->hari_tanpa_air }}</strong> hari</span>
+                                            <span title="Hari Tanpa Pasokan Air"><i class="fa-solid fa-sun text-[#B54708] mr-0.5" aria-hidden="true"></i><strong>{{ $item->hari_tanpa_air }}</strong> hr</span>
                                         </div>
                                     </td>
 
-                                    <!-- Skor AHP-SAW (PBI-010) -->
-                                    <td class="px-2.5 py-2 text-center">
-                                        <div class="inline-block">
-                                            <span class="text-[11px] font-extrabold {{ $item->skor_ahp_saw >= 60 ? 'text-[#B42318]' : ($item->skor_ahp_saw >= 30 ? 'text-[#B54708]' : 'text-[#027A48]') }}">
+                                    <td class="px-3 py-3 text-center whitespace-nowrap">
+                                        <div class="inline-flex items-center gap-2">
+                                            <span class="text-sm font-bold {{ $item->skor_ahp_saw >= 60 ? 'text-[#B42318]' : ($item->skor_ahp_saw >= 30 ? 'text-[#B54708]' : 'text-[#027A48]') }}">
                                                 {{ number_format($item->skor_ahp_saw, 2) }}
                                             </span>
-                                            <span class="text-[8.5px] text-[#667085] block leading-none">/ 100</span>
+                                            @if($item->skor_ahp_saw >= 60)
+                                                <x-status-badge status="Kritis" />
+                                            @elseif($item->skor_ahp_saw >= 30)
+                                                <x-status-badge status="Waspada" />
+                                            @else
+                                                <x-status-badge status="Aman" />
+                                            @endif
                                         </div>
                                     </td>
 
-                                    <!-- Kategori Kelayakan -->
-                                    <td class="px-2.5 py-2 text-center">
-                                        @if($item->skor_ahp_saw >= 60)
-                                            <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-[#FEF3F2] text-[#B42318] border border-[#FECDCA]">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-[#B42318] mr-1 animate-pulse"></span>
-                                                Kritis
-                                            </span>
-                                        @elseif($item->skor_ahp_saw >= 30)
-                                            <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-[#FFFAEB] text-[#B54708] border border-[#FEDF89]">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-[#B54708] mr-1"></span>
-                                                Waspada
-                                            </span>
-                                        @else
-                                            <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-[#ECFDF3] text-[#027A48] border border-[#A6F4C5]">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-[#027A48] mr-1"></span>
-                                                Aman
-                                            </span>
-                                        @endif
-                                    </td>
-
-                                    <!-- Status Verifikasi -->
-                                    <td class="px-2.5 py-2 text-center">
+                                    <td class="px-3 py-3 text-center whitespace-nowrap">
                                         @if($item->status == 'Menunggu Verifikasi')
-                                            <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-semibold bg-[#FFFAEB] text-[#B54708] border border-[#FEDF89]">
-                                                Menunggu
-                                            </span>
+                                            <x-status-badge status="Menunggu Verifikasi" label="Menunggu" />
                                         @elseif($item->status == 'Disetujui')
                                             <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-semibold bg-[#ECFDF3] text-[#027A48] border border-[#A6F4C5]">
                                                 Disetujui
@@ -357,23 +225,23 @@
                                     <!-- Tombol Aksi Detail -->
                                     <td class="px-2.5 py-2 text-center">
                                         <a 
-                                            href="{{ route('verifikasi.show', $item->id) }}" 
-                                            class="inline-flex items-center justify-center gap-1 px-2 py-0.5 bg-[#00629B] hover:bg-[#004F7D] active:bg-[#003B5C] active:scale-[0.99] text-white rounded text-[9.5px] font-semibold transition shadow-xs"
+                                            href="{{ route('verifikasi.show', $item->id) }}"
+                                            class="inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 bg-[#00629B] hover:bg-[#004F7D] active:bg-[#003B5C] text-white rounded-lg text-xs font-semibold transition shadow-xs"
                                             title="Telaah dokumen permohonan Desa {{ $item->desa->nama_desa ?? '' }}"
                                         >
                                             <span>Detail</span>
-                                            <i class="fa-solid fa-arrow-right text-[8px]"></i>
+                                            <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
                                         </a>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="8" class="text-center py-10 text-[#667085]">
-                                        <div class="w-8 h-8 rounded-lg bg-[#EBF5FB] text-[#00629B] flex items-center justify-center text-sm mx-auto mb-1.5">
-                                            <i class="fa-solid fa-inbox"></i>
+                                    <td colspan="7" class="text-center py-10 text-[#667085]">
+                                        <div class="w-10 h-10 rounded-xl bg-[#EBF5FB] text-[#00629B] flex items-center justify-center text-base mx-auto mb-2">
+                                            <i class="fa-solid fa-inbox" aria-hidden="true"></i>
                                         </div>
-                                        <p class="font-bold text-[11px] text-[#101828]">Tidak Ada Permohonan Dalam Antrean</p>
-                                        <p class="text-[10px] text-[#667085] mt-0.5">Seluruh pengajuan bantuan air bersih telah selesai ditelaah oleh tim BPBD.</p>
+                                        <p class="font-semibold text-sm text-[#101828]">Tidak Ada Permohonan Dalam Antrean</p>
+                                        <p class="text-xs text-[#667085] mt-1">Seluruh pengajuan bantuan air bersih telah selesai ditelaah oleh tim BPBD.</p>
                                     </td>
                                 </tr>
                             @endforelse
@@ -381,18 +249,5 @@
                     </table>
                 </div>
             </div>
-
-        </main>
-
-        <!-- Footer Institusional Bersih -->
-        <footer class="mt-auto py-2.5 border-t border-[#EAECF0] bg-white text-[10px] text-[#667085]">
-            <div class="max-w-7xl mx-auto px-4 sm:px-5 flex flex-col sm:flex-row items-center justify-between gap-1 text-center sm:text-left">
-                <p>Badan Penanggulangan Bencana Daerah (BPBD) Kabupaten Purbalingga &middot; SPK Distribusi Air Bersih Darurat</p>
-                <p>&copy; {{ date('Y') }} LinggaAir &middot; INA Digital Design System Standard</p>
-            </div>
-        </footer>
-
-    </div>
-
-</body>
-</html>
+</div>
+@endsection

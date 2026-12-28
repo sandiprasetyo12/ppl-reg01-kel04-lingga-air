@@ -3,14 +3,20 @@
 @section('title', 'Pengajuan Bantuan Air Bersih | Lingga Air')
 
 @section('content')
-<div class="space-y-6">
+<div class="mx-auto max-w-3xl space-y-6 pb-16 md:pb-6">
 
     <!-- HEADER TITLE -->
-    <div class="pb-3 border-b border-[#EAECF0]">
-        <div class="eyebrow">Layanan Desa</div>
-        <h1 class="text-lg sm:text-xl font-bold text-[#101828] tracking-tight mt-0.5">Pengajuan Bantuan Air Bersih</h1>
-        <p class="intro">Lengkapi formulir detail kebutuhan air berikut untuk desa Anda.</p>
-    </div>
+    <x-page-header
+        title="Pengajuan Bantuan Air Bersih"
+        subtitle="Lengkapi formulir detail kebutuhan air berikut untuk desa Anda."
+    >
+        <x-slot:actions>
+            <x-button variant="secondary" :href="route('pengajuan.index')">
+                <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
+                <span>Kembali</span>
+            </x-button>
+        </x-slot:actions>
+    </x-page-header>
 
     @if ($errors->any())
         <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs sm:text-sm text-rose-800">
@@ -49,7 +55,7 @@
             <div class="text-xs">
                 <p class="font-bold text-xs text-slate-800">Data Cek Kelayakan Belum Diisi</p>
                 <p class="mt-0.5 text-[#475467]">
-                    Formulir pengajuan bantuan air membutuhkan data dari hasil <strong>Cek Kelayakan Mandiri (F-02)</strong>. Nilai parameter kebutuhan akan terkunci dan terisi otomatis setelah Anda menjalankan simulasi kelayakan untuk desa Anda.
+                    Formulir pengajuan bantuan air membutuhkan data dari hasil <strong>Cek Kelayakan Mandiri</strong>. Nilai parameter kebutuhan akan terkunci dan terisi otomatis setelah Anda menjalankan simulasi kelayakan untuk desa Anda.
                 </p>
                 <a href="{{ route('cek-kelayakan.index') }}" class="submit mt-2 text-xs py-1.5 px-3 inline-flex">
                     Mulai Cek Kelayakan Sekarang →
@@ -65,7 +71,7 @@
             <!-- Skor Prioritas AHP-SAW -->
             <div class="flex items-center gap-3.5">
                 <div class="bg-white border border-[#E4E7EC] rounded-lg px-3.5 py-2 text-center shadow-xs">
-                    <span class="block text-[10px] font-bold uppercase tracking-wider text-[#667085]">SKOR PRIORITAS</span>
+                    <span class="block text-xs font-bold uppercase tracking-wider text-[#667085]">SKOR PRIORITAS</span>
                     <span class="text-2xl font-bold tracking-tight" style="color: #00629B; font-variant-numeric: tabular-nums;" id="disp-skor">
                         {{ $simulasi ? number_format($simulasi->skor_ahp_saw, 1) : '-' }}
                     </span>
@@ -96,7 +102,7 @@
 
             <!-- Catatan Kelayakan -->
             <div class="text-left md:text-right md:border-l md:border-[#E4E7EC] md:pl-5">
-                <span class="text-[11px] text-[#667085] block">Metode SPK Kemanusiaan:</span>
+                <span class="text-xs text-[#667085] block">Metode SPK Kemanusiaan:</span>
                 <span class="text-xs font-bold text-[#101828]">AHP - Simple Additive Weighting (SAW)</span>
                 <div class="mt-1">
                     <a href="{{ route('cek-kelayakan.index') }}" class="text-xs font-bold hover:underline" style="color: #00629B;">
@@ -122,7 +128,7 @@
                     <span class="text-lg leading-none" style="color: #00629B;">▤</span>
                     <h2 class="text-base font-bold text-slate-900 m-0">Informasi Pengajuan</h2>
                 </div>
-                <span class="text-xs font-semibold px-3 py-1 rounded-full border border-sky-200 bg-sky-50 text-sky-800 flex items-center gap-1.5">
+                <span class="text-xs font-semibold px-3 py-1 rounded-full border border-[#BAE3F5] bg-[#EBF5FB] text-[#00629B] flex items-center gap-1.5">
                     <span>✓</span>
                     <span>Data tersinkron dari Cek Kelayakan</span>
                 </span>
@@ -149,9 +155,9 @@
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                         <i class="fa-solid fa-lock text-gray-500" aria-hidden="true"></i>
-                        <span>Parameter Kebutuhan (Terkunci dari Cek Kelayakan F-02)</span>
+                        <span>Parameter Kebutuhan (Terkunci dari Cek Kelayakan)</span>
                     </span>
-                    <span class="text-[11px] font-bold text-slate-600 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full">
+                    <span class="text-xs font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full">
                         Nilai Terkunci Otomatis
                     </span>
                 </div>
@@ -253,30 +259,30 @@
                             Unggah maksimal 3 foto JPG/PNG, masing-masing paling besar 5 MB. Setiap foto dapat diganti atau dihapus.
                         </p>
                     </div>
-                    <span class="text-xs font-bold border border-sky-200 bg-sky-50 text-sky-800 px-3 py-1 rounded-full" id="fotoCounterBadge">
+                    <span class="text-xs font-semibold border border-[#BAE3F5] bg-[#EBF5FB] text-[#00629B] px-3 py-1 rounded-full" id="fotoCounterBadge">
                         0 / 3 Terpilih
                     </span>
                 </div>
 
-                <!-- Dropzone / Picker -->
-                <div class="group border-2 border-dashed border-slate-300 hover:border-sky-500 rounded-xl p-5 text-center bg-slate-50 hover:bg-sky-50/30 transition cursor-pointer" onclick="document.getElementById('foto_lapangan').click()">
-                    <input 
-                        type="file" 
-                        name="foto_lapangan[]" 
-                        id="foto_lapangan" 
-                        accept="image/png, image/jpeg, image/jpg" 
-                        multiple 
-                        class="hidden" 
-                        onchange="handleFotoSelection(event)"
-                    >
+                <!-- Dropzone / Picker (Native Label Keyboard Accessible) -->
+                <input
+                    type="file"
+                    name="foto_lapangan[]"
+                    id="foto_lapangan"
+                    accept="image/png, image/jpeg, image/jpg"
+                    multiple
+                    class="sr-only"
+                    onchange="handleFotoSelection(event)"
+                >
+                <label for="foto_lapangan" tabindex="0" class="group block border-2 border-dashed border-[#D0D5DD] hover:border-[#00629B] rounded-xl p-5 text-center bg-[#F8FAFC] hover:bg-[#EBF5FB]/50 transition cursor-pointer">
                     <div class="flex flex-col items-center justify-center gap-1.5">
-                        <i class="fa-solid fa-camera text-xl text-slate-500 transition-colors group-hover:text-slate-600" aria-hidden="true"></i>
-                        <p class="text-xs font-bold text-slate-800 m-0">
-                            <span class="underline" style="color: #619DC6;">Klik untuk memilih foto</span> atau seret foto ke area ini
+                        <i class="fa-solid fa-camera text-xl text-[#667085] transition-colors group-hover:text-[#00629B]" aria-hidden="true"></i>
+                        <p class="text-sm font-semibold text-[#101828] m-0">
+                            <span class="underline text-[#00629B]">Klik untuk memilih foto</span> atau seret foto ke area ini
                         </p>
-                        <p class="hint m-0">Hanya format JPG atau PNG (Maksimal 5 MB per foto)</p>
+                        <p class="text-xs text-[#667085] m-0">Hanya format JPG atau PNG (Maksimal 5 MB per foto)</p>
                     </div>
-                </div>
+                </label>
 
                 <!-- Preview Grid for Selected Photos -->
                 <div id="fotoPreviewContainer" class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
@@ -300,7 +306,7 @@
                     role="button"
                     tabindex="0"
                     aria-controls="surat_kepala_desa"
-                    class="rounded-xl border-2 border-dashed border-gray-300 bg-white p-5 text-center transition-colors hover:border-sky-400 hover:bg-sky-50/40 cursor-pointer"
+                    class="rounded-xl border-2 border-dashed border-[#D0D5DD] bg-[#F8FAFC] p-5 text-center transition-colors hover:border-[#00629B] hover:bg-[#EBF5FB]/50 cursor-pointer"
                     onclick="if (event.target.id !== 'surat_kepala_desa') document.getElementById('surat_kepala_desa').click()"
                 >
                     <input 
@@ -312,9 +318,9 @@
                         onchange="handleSuratSelection(event)"
                     >
                     <div id="suratDropzonePrompt" class="flex flex-col items-center gap-1.5 font-sans">
-                        <i class="fa-solid fa-cloud-arrow-up text-lg text-slate-500" aria-hidden="true"></i>
-                        <p class="m-0 text-xs font-semibold text-slate-700">Klik untuk unggah atau seret file ke sini</p>
-                        <p class="m-0 text-[11px] text-slate-500">PDF, JPG, PNG, maksimal 5 MB</p>
+                        <i class="fa-solid fa-cloud-arrow-up text-lg text-[#667085]" aria-hidden="true"></i>
+                        <p class="m-0 text-sm font-semibold text-[#101828]">Klik untuk unggah atau seret file ke sini</p>
+                        <p class="m-0 text-xs text-[#667085]">PDF, JPG, PNG, maksimal 5 MB</p>
                     </div>
                     <div id="suratPreviewName" class="mt-3 hidden"></div>
                 </div>
@@ -336,7 +342,7 @@
                         </p>
                     </div>
                     <div class="flex items-center gap-2">
-                        <span class="text-xs font-mono font-bold" style="color: #619DC6;" id="disp-coord">
+                        <span class="text-xs font-mono font-bold text-[#00629B]" id="disp-coord">
                             {{ $desa->latitude ?? -7.2845100 }}, {{ $desa->longitude ?? 109.4321000 }}
                         </span>
                         <a 
@@ -344,7 +350,7 @@
                             href="https://www.google.com/maps?q={{ $desa->latitude ?? -7.2845100 }},{{ $desa->longitude ?? 109.4321000 }}" 
                             target="_blank" 
                             rel="noopener noreferrer" 
-                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold border border-slate-300 hover:border-slate-400 bg-white hover:bg-slate-50 text-slate-700 transition"
+                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold border border-slate-300 hover:border-slate-400 bg-white hover:bg-slate-50 text-slate-700 transition"
                             title="Buka titik koordinat di Google Maps"
                         >
                             <span>🗺</span>
@@ -441,12 +447,12 @@
 </div>
 
 <!-- Modal Konfirmasi Kirim Pengajuan -->
-<div id="modalKirim" class="fixed inset-0 z-[99999] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+<div id="modalKirim" role="dialog" aria-modal="true" aria-label="Konfirmasi kirim pengajuan" class="fixed inset-0 z-[100] hidden bg-[#101828]/55 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden transform transition-all my-8 animate-in fade-in duration-200 relative z-[100000]">
         
         <!-- Modal Header -->
         <div class="p-6 border-b border-slate-100 flex items-start gap-3" style="background: #fafcfe;">
-            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0" style="background: #eef4f8; color: #619DC6;">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0 bg-[#EBF5FB] text-[#00629B]">
                 ℹ
             </div>
             <div>
@@ -461,11 +467,11 @@
             <!-- Desa & Status -->
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full" style="background: #619DC6;"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#00629B]"></span>
                     <span class="font-bold text-sm text-slate-900">{{ $desa->nama_desa }}</span>
-                    <span class="text-slate-400">({{ $desa->kecamatan }})</span>
+                    <span class="text-slate-500">({{ $desa->kecamatan }})</span>
                 </div>
-                <span class="status-badge {{ $statusClass }} text-[10px]">
+                <span class="status-badge {{ $statusClass }} text-xs">
                     {{ $status }} (Skor {{ $simulasi ? number_format($simulasi->skor_ahp_saw, 1) : '-' }})
                 </span>
             </div>
@@ -473,15 +479,15 @@
             <!-- Stats 3 Kolom -->
             <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 p-3 rounded-xl border border-slate-200">
                 <div>
-                    <span class="text-slate-400 block text-[10px] uppercase font-bold">KK Terdampak</span>
+                    <span class="text-slate-500 block text-xs uppercase font-bold">KK Terdampak</span>
                     <span class="text-sm font-extrabold text-slate-800" id="modal-disp-kk">-</span>
                 </div>
                 <div>
-                    <span class="text-slate-400 block text-[10px] uppercase font-bold">Tanpa Air</span>
+                    <span class="text-slate-500 block text-xs uppercase font-bold">Tanpa Air</span>
                     <span class="text-sm font-extrabold text-slate-800" id="modal-disp-hari">-</span>
                 </div>
                 <div>
-                    <span class="text-slate-400 block text-[10px] uppercase font-bold">Jarak Sumber</span>
+                    <span class="text-slate-500 block text-xs uppercase font-bold">Jarak Sumber</span>
                     <span class="text-sm font-extrabold text-slate-800" id="modal-disp-jarak">-</span>
                 </div>
             </div>
@@ -524,8 +530,8 @@
                 <p id="modal-disp-catatan" class="text-slate-600 m-0"></p>
             </div>
 
-            <div class="border border-sky-200 rounded-xl p-3 bg-sky-50 text-sky-900 text-xs flex items-start gap-2">
-                <i class="fa-solid fa-circle-info text-sky-700" aria-hidden="true"></i>
+            <div class="border border-[#BAE3F5] rounded-xl p-3 bg-[#EBF5FB] text-[#004F7D] text-xs flex items-start gap-2">
+                <i class="fa-solid fa-circle-info text-[#00629B] mt-0.5" aria-hidden="true"></i>
                 <span>Pengajuan akan dimasukkan ke antrean verifikasi petugas BPBD. Pastikan jadwal kebutuhan dan titik drop tandon dalam kondisi siap tampung.</span>
             </div>
 
@@ -645,8 +651,8 @@
                     <img src="${e.target.result}" class="w-12 h-12 rounded-lg object-cover border border-slate-200">
                     <div class="flex-1 min-w-0 text-left">
                         <p class="text-xs font-bold text-slate-800 truncate m-0">${file.name}</p>
-                        <p class="text-[10px] text-slate-400 m-0">${(file.size / (1024 * 1024)).toFixed(2)} MB</p>
-                        <span class="inline-block px-1.5 py-0.5 bg-emerald-100 text-emerald-800 text-[9px] font-bold rounded">Tervalidasi (JPG/PNG)</span>
+                        <p class="text-xs text-slate-500 m-0">${(file.size / (1024 * 1024)).toFixed(2)} MB</p>
+                        <span class="inline-block px-1.5 py-0.5 bg-emerald-100 text-emerald-800 text-xs font-semibold rounded">Tervalidasi (JPG/PNG)</span>
                     </div>
                     <button type="button" onclick="removeSelectedFoto(${index})" class="text-rose-500 hover:text-rose-700 p-1 rounded hover:bg-rose-50 transition" title="Hapus foto">
                         ✕
@@ -686,10 +692,10 @@
         prompt.classList.add('hidden');
 
         const row = document.createElement('div');
-        row.className = 'mx-auto flex max-w-lg items-center gap-3 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-left font-sans';
+        row.className = 'mx-auto flex max-w-lg items-center gap-3 rounded-lg border border-[#BAE3F5] bg-[#EBF5FB] px-3 py-2 text-left font-sans';
 
         const icon = document.createElement('i');
-        icon.className = 'fa-regular fa-file-lines text-sky-700';
+        icon.className = 'fa-regular fa-file-lines text-[#00629B]';
         icon.setAttribute('aria-hidden', 'true');
 
         const fileInfo = document.createElement('div');
@@ -700,7 +706,7 @@
         fileName.textContent = file.name;
 
         const fileSize = document.createElement('p');
-        fileSize.className = 'm-0 mt-0.5 text-[11px] text-slate-500';
+        fileSize.className = 'm-0 mt-0.5 text-xs text-slate-500';
         fileSize.textContent = `${(file.size / (1024 * 1024)).toFixed(2)} MB`;
 
         const removeButton = document.createElement('button');
@@ -729,7 +735,7 @@
     const suratDropzone = document.getElementById('suratDropzone');
     if (suratDropzone) {
         const input = document.getElementById('surat_kepala_desa');
-        const activeDropClasses = ['border-sky-500', 'bg-sky-50'];
+        const activeDropClasses = ['border-[#00629B]', 'bg-[#EBF5FB]'];
 
         suratDropzone.addEventListener('keydown', (event) => {
             if (event.key === 'Enter' || event.key === ' ') {
@@ -806,7 +812,7 @@
         modalFoto.innerHTML = '';
         selectedFiles.forEach(f => {
             modalFoto.innerHTML += `
-                <span class="bg-white border border-slate-200 px-2.5 py-1 rounded-md text-[11px] font-semibold flex items-center gap-1">
+                <span class="bg-white border border-slate-200 px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1">
                     ✓ <span>${f.name}</span>
                 </span>
             `;

@@ -302,7 +302,7 @@ class PengajuanBantuanAirTest extends TestCase
         // 1. Cek pada form pembuatan pengajuan baru
         $responseCreate = $this->actingAs($this->userDesaA)->get(route('pengajuan.create'));
         $responseCreate->assertStatus(200);
-        $responseCreate->assertSee('Parameter Kebutuhan (Terkunci dari Cek Kelayakan F-02)');
+        $responseCreate->assertSee('Parameter Kebutuhan (Terkunci dari Cek Kelayakan)');
         $responseCreate->assertSee('readonly', false);
         $responseCreate->assertSee('jumlah_kk_display');
         $responseCreate->assertSee('hari_tanpa_air_display');
@@ -321,7 +321,7 @@ class PengajuanBantuanAirTest extends TestCase
 
         $responseEdit = $this->actingAs($this->userDesaA)->get(route('pengajuan.edit', $draf->id));
         $responseEdit->assertStatus(200);
-        $responseEdit->assertSee('Parameter Kebutuhan (Terkunci dari Cek Kelayakan F-02)');
+        $responseEdit->assertSee('Parameter Kebutuhan (Terkunci dari Cek Kelayakan)');
         $responseEdit->assertSee('readonly', false);
         $responseEdit->assertSee('Nilai Terkunci Otomatis');
     }
@@ -528,15 +528,15 @@ class PengajuanBantuanAirTest extends TestCase
         // 1. Akses halaman index pengajuan tanpa login -> Berhasil 200
         $responseIndex = $this->get(route('pengajuan.index'));
         $responseIndex->assertStatus(200);
-        $responseIndex->assertSee('Draf & Status Pengajuan', false);
+        $responseIndex->assertSee('Draf & Status Pengajuan');
 
         // 2. Akses halaman buat pengajuan dengan riwayat Desa B (status aman) -> ditolak modal pop-up
-        $responseCreateAman = $this->get(route('pengajuan.create', ['kode_desa' => $this->desaB->kode_desa]));
+        $responseCreateAman = $this->actingAs($this->userDesaB)->get(route('pengajuan.create', ['kode_desa' => $this->desaB->kode_desa]));
         $responseCreateAman->assertRedirect(route('pengajuan.index'));
         $responseCreateAman->assertSessionHas('modal_kelayakan_aman');
 
         // 3. Akses halaman buat pengajuan dengan riwayat Desa A (status kritis) via query riwayat_id -> Berhasil 200
-        $responseCreateKritis = $this->get(route('pengajuan.create', [
+        $responseCreateKritis = $this->actingAs($this->userDesaA)->get(route('pengajuan.create', [
             'kode_desa' => $this->desaA->kode_desa,
             'riwayat_id' => $this->simulasiA->id,
         ]));

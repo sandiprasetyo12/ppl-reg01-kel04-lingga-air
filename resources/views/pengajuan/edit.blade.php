@@ -3,14 +3,20 @@
 @section('title', 'Ubah Draf Pengajuan | Lingga Air')
 
 @section('content')
-<div class="space-y-6">
+<div class="mx-auto max-w-3xl space-y-6 pb-16 md:pb-6">
 
     <!-- HEADER TITLE -->
-    <div class="pb-3 border-b border-[#EAECF0]">
-        <div class="eyebrow">Layanan Desa</div>
-        <h1 class="text-lg sm:text-xl font-bold text-[#101828] tracking-tight mt-0.5">Ubah Draf Pengajuan</h1>
-        <p class="intro">Perbarui data kebutuhan atau ganti berkas pendukung draf permohonan sebelum dikirim ke antrean BPBD.</p>
-    </div>
+    <x-page-header
+        title="Ubah Draf Pengajuan"
+        subtitle="Perbarui data kebutuhan atau ganti berkas pendukung draf permohonan sebelum dikirim ke antrean BPBD."
+    >
+        <x-slot:actions>
+            <x-button variant="secondary" :href="route('pengajuan.show', $pengajuan->id)">
+                <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
+                <span>Kembali</span>
+            </x-button>
+        </x-slot:actions>
+    </x-page-header>
 
     <!-- FORM EDIT DRAF -->
     <form id="formEditDraf" action="{{ route('pengajuan.update', $pengajuan->id) }}" method="POST" enctype="multipart/form-data" class="space-y-6">
@@ -22,10 +28,10 @@
             
             <div class="flex items-center justify-between border-b border-slate-100 pb-4">
                 <div class="flex items-center gap-2">
-                    <span class="text-lg leading-none" style="color: #086288;">▤</span>
+                    <span class="text-lg leading-none" style="color: #00629B;">▤</span>
                     <h2 class="text-base font-bold text-slate-900 m-0">Informasi Draf Pengajuan</h2>
                 </div>
-                <span class="status-badge status-waspada text-[10px]">
+                <span class="status-badge status-waspada text-xs">
                     Mode Ubah Draf
                 </span>
             </div>
@@ -49,9 +55,9 @@
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                         <span>🔒</span>
-                        <span>Parameter Kebutuhan (Terkunci dari Cek Kelayakan F-02)</span>
+                        <span>Parameter Kebutuhan (Terkunci dari Cek Kelayakan)</span>
                     </span>
-                    <span class="text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                    <span class="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
                         Nilai Terkunci Otomatis
                     </span>
                 </div>
@@ -143,7 +149,7 @@
                                 <img src="{{ $foto->url }}" class="w-12 h-12 rounded-lg object-cover border border-slate-200">
                                 <div class="flex-1 min-w-0">
                                     <p class="text-xs font-bold text-slate-800 truncate m-0">{{ $foto->nama_file }}</p>
-                                    <p class="text-[10px] text-slate-400 m-0">{{ $foto->humanFileSize() }}</p>
+                                    <p class="text-xs text-slate-500 m-0">{{ $foto->humanFileSize() }}</p>
                                 </div>
                                 <button type="button" onclick="hapusBerkasAjax({{ $foto->id }})" class="text-rose-500 hover:text-rose-700 p-1 rounded hover:bg-rose-50 transition" title="Hapus foto dari draf">
                                     ✕
@@ -168,7 +174,7 @@
                     Surat Permohonan Resmi Kepala Desa
                 </label>
                 @if($pengajuan->suratKepalaDesa)
-                    <div class="text-xs text-slate-700 flex items-center gap-2 border border-sky-200 bg-sky-50 p-2.5 rounded-xl">
+                    <div class="text-xs text-slate-700 flex items-center gap-2 border border-[#BAE3F5] bg-[#EBF5FB] p-2.5 rounded-xl">
                         <span>📄</span>
                         <span>Saat ini terlampir: <strong>{{ $pengajuan->suratKepalaDesa->nama_file }}</strong> ({{ $pengajuan->suratKepalaDesa->humanFileSize() }})</span>
                     </div>
@@ -192,7 +198,7 @@
                         href="https://www.google.com/maps?q={{ $pengajuan->latitude ?? $desa->latitude ?? -7.2845100 }},{{ $pengajuan->longitude ?? $desa->longitude ?? 109.4321000 }}" 
                         target="_blank" 
                         rel="noopener noreferrer" 
-                        class="text-[11px] font-bold text-[#086288] hover:underline inline-flex items-center gap-1"
+                        class="text-xs font-bold text-[#00629B] hover:underline inline-flex items-center gap-1"
                     >
                         <span>🗺</span>
                         <span>Buka Google Maps ↗</span>

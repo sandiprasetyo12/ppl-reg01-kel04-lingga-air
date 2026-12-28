@@ -1,81 +1,11 @@
-<!DOCTYPE html>
-<html lang="id" class="font-sans">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Masuk - LinggaAir</title>
-    
-    <!-- Fonts: Poppins -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Poppins', 'ui-sans-serif', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
+@extends('layouts.guest')
 
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+@section('title', 'Masuk - LinggaAir')
 
-        *, html, body, input, button, select, textarea {
-            font-family: 'Poppins', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
-        }
-
-        body {
-            background-color: #FFFFFF;
-            color: #101828;
-            margin: 0;
-            padding: 0;
-        }
-
-        /* Disable native Edge/IE password reveal button so it doesn't overlap or clip */
-        input::-ms-reveal,
-        input::-ms-clear {
-            display: none !important;
-        }
-
-        /* Autofill style to keep background clean white */
-        input:-webkit-autofill,
-        input:-webkit-autofill:hover, 
-        input:-webkit-autofill:focus {
-            -webkit-box-shadow: 0 0 0px 1000px #ffffff inset;
-            -webkit-text-fill-color: #101828;
-        }
-    </style>
-</head>
-<body class="font-sans min-h-screen flex flex-col bg-[#F8FAFC] text-[#101828] antialiased">
-
-    {{-- Topbar Header Konsisten (Pojok Kiri Atas) --}}
-    <div class="w-full border-b border-[#EAECF0] bg-white py-3.5 px-6 sm:px-10 flex items-center justify-between shrink-0">
-        <a href="{{ url('/') }}" class="inline-flex items-center gap-2 text-xs font-semibold text-[#475467] hover:text-[#00629B] transition py-1 px-2.5 rounded-lg hover:bg-[#F2F4F7]">
-            <svg class="w-3.5 h-3.5 text-current shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
-            </svg>
-            <span>Kembali ke Beranda</span>
-        </a>
-    </div>
-
-    {{-- Main content centered --}}
-    <div class="flex-1 flex flex-col justify-center items-center px-4 py-10">
-        <div class="w-full max-w-[420px] mx-auto">
-
-            {{-- Card putih --}}
-            <div class="bg-white rounded-2xl border border-[#EAECF0] shadow-sm p-8 space-y-6">
-        
+@section('content')
         {{-- Header Teks Selaras dengan Onboarding --}}
         <div class="text-center space-y-1.5">
-            <h1 class="text-2xl sm:text-3xl font-semibold text-[#101828] tracking-tight leading-tight">
+            <h1 class="text-2xl font-bold text-[#101828] tracking-tight leading-tight">
                 Selamat Datang
             </h1>
             <p class="text-xs sm:text-sm text-[#475467] leading-relaxed font-normal">
@@ -180,33 +110,4 @@
                 </a>
             </div>
         </form>
-
-    </div>{{-- end card --}}
-        </div>{{-- end max-w --}}
-    </div>{{-- end flex-1 --}}
-
-    <script>
-        function togglePasswordVisibility(inputId, iconId) {
-            const input = document.getElementById(inputId);
-            const iconSvg = document.getElementById(iconId);
-            if (!input || !iconSvg) return;
-            
-            if (input.type === 'password') {
-                input.type = 'text';
-                iconSvg.innerHTML = `
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
-                    <circle cx="12" cy="12" r="3"/>
-                `;
-            } else {
-                input.type = 'password';
-                iconSvg.innerHTML = `
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
-                    <line x1="2" y1="2" x2="22" y2="22" stroke-linecap="round" stroke-linejoin="round"/>
-                `;
-            }
-        }
-    </script>
-</body>
-</html>
+@endsection
