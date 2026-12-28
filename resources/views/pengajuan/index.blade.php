@@ -6,34 +6,27 @@
 <div class="space-y-6">
 
     <!-- HEADER TITLE & TOP ACTIONS -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-[#EAECF0]">
-        <div>
-            <div class="eyebrow">Layanan Desa &middot; Arsip Permohonan</div>
-            <h1 class="text-lg sm:text-xl font-bold text-[#101828] tracking-tight mt-0.5">Draf & Status Pengajuan</h1>
-            <p class="intro">Kelola draf permohonan yang belum dikirim serta riwayat tiket bantuan air bersih Desa {{ $desa->nama_desa }}.</p>
-        </div>
-
-        <div class="flex items-center gap-2 flex-wrap">
-            <a href="{{ route('cek-kelayakan.index') }}" class="h-9 px-3.5 bg-white border border-[#D0D5DD] hover:bg-[#F2F4F7] text-[#344054] text-xs font-semibold rounded-xl transition inline-flex items-center gap-1.5 shadow-xs">
-                <svg class="w-3.5 h-3.5 text-[#00629B] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 15.75V18m-7.5-6.75h.008v.008H8.25v-.008zm0 3h.008v.008H8.25v-.008zm0 3h.008v.008H8.25v-.008zm3.75-6h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008zm3.75-6h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008M4.5 19.5h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z"/>
-                </svg>
+    <x-page-header
+        title="Draf & Status Pengajuan"
+        subtitle="Kelola draf permohonan yang belum dikirim serta riwayat tiket bantuan air bersih Desa {{ $desa->nama_desa }}."
+    >
+        <x-slot:actions>
+            <x-button variant="secondary" :href="route('cek-kelayakan.index')">
+                <i class="fa-solid fa-calculator text-xs text-[#00629B]" aria-hidden="true"></i>
                 <span>Cek Kelayakan Mandiri</span>
-            </a>
+            </x-button>
             @if($latestEligibility?->isEligibleForSubmission())
-            <a href="{{ route('pengajuan.create') }}" class="h-9 px-4 bg-[#00629B] hover:bg-[#004F7D] active:bg-[#003B5C] text-white text-xs font-bold rounded-xl transition inline-flex items-center gap-1.5 shadow-xs">
-                <svg class="w-3.5 h-3.5 text-current shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
-                </svg>
-                <span>Buat Pengajuan Baru</span>
-            </a>
+                <x-button variant="primary" :href="route('pengajuan.create')">
+                    <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
+                    <span>Buat Pengajuan Baru</span>
+                </x-button>
             @else
-            <a href="{{ route('cek-kelayakan.index') }}" class="h-9 px-4 bg-[#00629B] hover:bg-[#004F7D] text-white text-xs font-bold rounded-xl transition inline-flex items-center gap-1.5 shadow-xs">
-                <span>Lakukan Cek Kelayakan</span>
-            </a>
+                <x-button variant="primary" :href="route('cek-kelayakan.index')">
+                    <span>Lakukan Cek Kelayakan</span>
+                </x-button>
             @endif
-        </div>
-    </div>
+        </x-slot:actions>
+    </x-page-header>
 
     <!-- SUMMARY METRICS CARDS -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-stretch">
@@ -41,35 +34,35 @@
         <!-- Card 1: Draf Tersimpan -->
         <div class="card p-4 flex flex-col gap-2 h-full min-h-[124px]">
             <div class="w-9 h-9 rounded-lg bg-[#F8FAFC] border border-[#D0D5DD] flex items-center justify-center shrink-0 text-[#667085]">
-                <i class="fa-solid fa-file-pen text-sm text-[#00629B]"></i>
+                <i class="fa-solid fa-file-pen text-sm text-[#00629B]" aria-hidden="true"></i>
             </div>
             <div class="min-w-0">
-                <span class="text-[11px] font-semibold text-[#667085] uppercase tracking-wide block">Draf Tersimpan</span>
+                <span class="text-xs font-semibold text-[#667085] uppercase tracking-wide block">Draf Tersimpan</span>
                 <span class="text-xl font-bold text-[#101828] block" style="font-variant-numeric: tabular-nums;">
                     {{ $drafList->total() }}
                 </span>
-                <span class="text-[11px] text-[#667085]">Dapat diubah atau dihapus</span>
+                <span class="text-xs text-[#667085]">Dapat diubah atau dihapus</span>
             </div>
         </div>
 
         <!-- Card 2: Tiket Aktif -->
         <div class="card p-4 flex flex-col gap-2 h-full min-h-[124px]">
             <div class="w-9 h-9 rounded-lg bg-[#F8FAFC] border border-[#D0D5DD] flex items-center justify-center shrink-0 text-[#667085]">
-                <i class="fa-solid fa-ticket text-sm text-[#00629B]"></i>
+                <i class="fa-solid fa-ticket text-sm text-[#00629B]" aria-hidden="true"></i>
             </div>
             <div class="min-w-0">
-                <span class="text-[11px] font-semibold text-[#667085] uppercase tracking-wide block">Tiket Aktif</span>
+                <span class="text-xs font-semibold text-[#667085] uppercase tracking-wide block">Tiket Aktif</span>
                 @if($hasActiveTicket)
                     <span class="text-xl font-bold text-[#B54708] block truncate font-mono">{{ $activeTicket->nomor_tiket }}</span>
                     <div class="flex items-center justify-between gap-2 mt-1">
-                        <span class="text-[11px] text-[#667085]">{{ $activeTicket->status }}</span>
+                        <span class="text-xs text-[#667085]">{{ $activeTicket->status }}</span>
                         <a href="{{ route('pengajuan.lacak', ['id' => $activeTicket->id]) }}" class="text-xs font-bold text-[#00629B] hover:underline inline-flex items-center gap-1">
                             Lacak Tiket &rarr;
                         </a>
                     </div>
                 @else
                     <span class="text-xl font-bold text-[#027A48] block">Tidak Ada Tiket Aktif</span>
-                    <span class="text-[11px] text-[#667085]">Siap mengajukan baru</span>
+                    <span class="text-xs text-[#667085]">Siap mengajukan baru</span>
                 @endif
             </div>
         </div>
@@ -77,14 +70,14 @@
         <!-- Card 3: Riwayat Terkirim -->
         <div class="card p-4 flex flex-col gap-2 h-full min-h-[124px]">
             <div class="w-9 h-9 rounded-lg bg-[#F8FAFC] border border-[#D0D5DD] flex items-center justify-center shrink-0 text-[#667085]">
-                <i class="fa-solid fa-hourglass-half text-sm text-[#00629B]"></i>
+                <i class="fa-solid fa-hourglass-half text-sm text-[#00629B]" aria-hidden="true"></i>
             </div>
             <div class="min-w-0">
-                <span class="text-[11px] font-semibold text-[#667085] uppercase tracking-wide block">Dalam Antrean</span>
+                <span class="text-xs font-semibold text-[#667085] uppercase tracking-wide block">Dalam Antrean</span>
                 <span class="text-xl font-bold text-[#101828] block" style="font-variant-numeric: tabular-nums;">
                     {{ $riwayatList->total() }}
                 </span>
-                <span class="text-[11px] text-[#667085]">Pengajuan yang telah dikirim</span>
+                <span class="text-xs text-[#667085]">Pengajuan yang telah dikirim</span>
             </div>
         </div>
 
@@ -102,31 +95,31 @@
 
         @if($drafList->count() > 0)
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
-                    <thead class="bg-slate-50 text-slate-600 uppercase tracking-wider font-bold border-b border-slate-200">
+                <table class="w-full text-left text-[13px]">
+                    <thead class="bg-slate-50 text-xs text-slate-600 uppercase tracking-wider font-bold border-b border-slate-200">
                         <tr>
-                            <th class="py-3 px-4">Draf ID / Tanggal</th>
-                            <th class="py-3 px-4">Kebutuhan Air</th>
-                            <th class="py-3 px-4">Kelayakan (AHP-SAW)</th>
-                            <th class="py-3 px-4">Lampiran</th>
-                            <th class="py-3 px-4 text-center">Status</th>
-                            <th class="py-3 px-4 text-right">Aksi</th>
+                            <th class="py-3 px-3">Draf ID / Tanggal</th>
+                            <th class="py-3 px-3">Kebutuhan Air</th>
+                            <th class="py-3 px-3">Kelayakan (AHP-SAW)</th>
+                            <th class="py-3 px-3">Lampiran</th>
+                            <th class="py-3 px-3 text-center">Status</th>
+                            <th class="py-3 px-3 text-right">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 text-slate-700">
                         @foreach($drafList as $draf)
                             <tr class="hover:bg-slate-50 transition">
-                                <td class="py-3.5 px-4">
+                                <td class="py-3.5 px-3">
                                     <div class="font-bold text-slate-900 font-mono">#DRAF-{{ str_pad($draf->id, 4, '0', STR_PAD_LEFT) }}</div>
-                                    <div class="text-[11px] text-slate-500 mt-0.5">{{ $draf->created_at->translatedFormat('d M Y, H:i') }} WIB</div>
+                                    <div class="text-xs text-slate-500 mt-0.5">{{ $draf->created_at->translatedFormat('d M Y, H:i') }} WIB</div>
                                 </td>
 
-                                <td class="py-3.5 px-4">
+                                <td class="py-3.5 px-3">
                                     <div class="font-bold text-slate-900">{{ $draf->jumlah_kk }} KK Terdampak</div>
-                                    <div class="text-[11px] text-slate-500 mt-0.5">{{ $draf->hari_tanpa_air }} hari tanpa air • {{ number_format($draf->jarak_sumber_air, 0, ',', '.') }} m</div>
+                                    <div class="text-xs text-slate-500 mt-0.5">{{ $draf->hari_tanpa_air }} hari tanpa air &middot; {{ number_format($draf->jarak_sumber_air, 0, ',', '.') }} m</div>
                                 </td>
 
-                                <td class="py-3.5 px-4">
+                                <td class="py-3.5 px-3">
                                     @if($draf->simulasi)
                                         <div class="flex items-center gap-1.5">
                                             @php
@@ -137,7 +130,7 @@
                                                     default => 'status-aman',
                                                 };
                                             @endphp
-                                            <span class="status-badge {{ $badgeClass }} text-[10px] py-1 px-2.5">
+                                            <span class="status-badge {{ $badgeClass }} text-xs py-0.5 px-2.5">
                                                 {{ $st }}
                                             </span>
                                             <span class="font-bold text-slate-700 text-xs">{{ number_format($draf->simulasi->skor_ahp_saw, 1) }}</span>
@@ -147,44 +140,44 @@
                                     @endif
                                 </td>
 
-                                <td class="py-3.5 px-4">
+                                <td class="py-3.5 px-3">
                                     <div class="flex items-center gap-2 text-xs">
                                         <span class="inline-flex items-center gap-1 border border-slate-200 bg-slate-50 px-2 py-0.5 rounded text-slate-700">
                                             📷 {{ $draf->fotoKondisi->count() }} Foto
                                         </span>
                                         @if($draf->suratKepalaDesa)
-                                            <span class="inline-flex items-center gap-1 border border-sky-200 bg-sky-50 px-2 py-0.5 rounded text-sky-800" title="Surat Kades terlampir">
+                                            <span class="inline-flex items-center gap-1 border border-[#BAE3F5] bg-[#EBF5FB] px-2 py-0.5 rounded text-[#00629B]" title="Surat Kades terlampir">
                                                 📄 Surat
                                             </span>
                                         @endif
                                     </div>
                                 </td>
 
-                                <td class="py-3.5 px-4 text-center">
-                                    <span class="status-badge status-draf text-[10px]">
+                                <td class="py-3.5 px-3 text-center">
+                                    <span class="status-badge status-draf text-xs">
                                         Draf
                                     </span>
                                 </td>
 
-                                <td class="py-3.5 px-4 text-right">
+                                <td class="py-3.5 px-3 text-right">
                                     <div class="inline-flex items-center gap-1.5">
                                         <!-- Lihat Detail -->
-                                        <a href="{{ route('pengajuan.show', $draf->id) }}" class="reset py-1 px-2.5 min-h-0 text-xs" title="Lihat Detail Draf">
+                                        <a href="{{ route('pengajuan.show', $draf->id) }}" class="reset py-1.5 px-2.5 min-h-0 text-xs" title="Lihat Detail Draf">
                                             Lihat
                                         </a>
 
                                         <!-- Ubah Draf -->
-                                        <a href="{{ route('pengajuan.edit', $draf->id) }}" class="reset py-1 px-2.5 min-h-0 text-xs" style="border-color: #f0d39a; color: #815000;" title="Ubah Isian Draf">
+                                        <a href="{{ route('pengajuan.edit', $draf->id) }}" class="reset py-1.5 px-2.5 min-h-0 text-xs" style="border-color: #f0d39a; color: #815000;" title="Ubah Isian Draf">
                                             Ubah
                                         </a>
 
                                         <!-- Hapus Draf dengan Konfirmasi -->
-                                        <button type="button" onclick="confirmDeleteDraf({{ $draf->id }}, 'DRAF-{{ str_pad($draf->id, 4, '0', STR_PAD_LEFT) }}')" class="btn-danger py-1 px-2.5 min-h-0 text-xs" title="Hapus Draf">
+                                        <button type="button" onclick="confirmDeleteDraf({{ $draf->id }}, 'DRAF-{{ str_pad($draf->id, 4, '0', STR_PAD_LEFT) }}')" class="btn-danger py-1.5 px-2.5 min-h-0 text-xs" title="Hapus Draf">
                                             Hapus
                                         </button>
 
                                         <!-- Kirim Draf (PBI-009) -->
-                                        <a href="{{ route('pengajuan.show', $draf->id) }}" class="submit py-1 px-3 min-h-0 text-xs font-bold">
+                                        <a href="{{ route('pengajuan.show', $draf->id) }}" class="submit py-1.5 px-3 min-h-0 text-xs font-bold">
                                             Kirim →
                                         </a>
                                     </div>
@@ -217,34 +210,34 @@
 
         @if($riwayatList->count() > 0)
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
-                    <thead class="bg-slate-50 text-slate-600 uppercase tracking-wider font-bold border-b border-slate-200">
+                <table class="w-full text-left text-[13px]">
+                    <thead class="bg-slate-50 text-xs text-slate-600 uppercase tracking-wider font-bold border-b border-slate-200">
                         <tr>
-                            <th class="py-3 px-4">Nomor Tiket</th>
-                            <th class="py-3 px-4">Waktu Dikirim</th>
-                            <th class="py-3 px-4">Kebutuhan Air</th>
-                            <th class="py-3 px-4">Estimasi Tangki</th>
-                            <th class="py-3 px-4 text-center">Status Tiket</th>
-                            <th class="py-3 pl-4 pr-6 text-right">Detail</th>
+                            <th class="py-3 px-3">Nomor Tiket</th>
+                            <th class="py-3 px-3">Waktu Dikirim</th>
+                            <th class="py-3 px-3">Kebutuhan Air</th>
+                            <th class="py-3 px-3">Estimasi Tangki</th>
+                            <th class="py-3 px-3 text-center">Status Tiket</th>
+                            <th class="py-3 pl-3 pr-5 text-right">Detail</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 text-slate-700">
                         @foreach($riwayatList as $item)
                             <tr class="hover:bg-slate-50 transition">
-                                <td class="py-3.5 px-4 font-mono font-bold text-sm" style="color: #00629B;">
+                                <td class="py-3.5 px-3 font-mono font-bold text-sm" style="color: #00629B;">
                                     {{ $item->nomor_tiket }}
                                 </td>
-                                <td class="py-3.5 px-4 text-slate-600">
+                                <td class="py-3.5 px-3 text-slate-600">
                                     {{ $item->tanggal_pengajuan ? $item->tanggal_pengajuan->translatedFormat('d M Y, H:i') : $item->created_at->translatedFormat('d M Y, H:i') }} WIB
                                 </td>
-                                <td class="py-3.5 px-4">
+                                <td class="py-3.5 px-3">
                                     <span class="font-bold text-slate-800">{{ $item->jumlah_kk }} KK</span>
-                                    <span class="text-slate-500 text-[11px] block">({{ $item->hari_tanpa_air }} hari tanpa air)</span>
+                                    <span class="text-slate-500 text-xs block">({{ $item->hari_tanpa_air }} hari tanpa air)</span>
                                 </td>
-                                <td class="py-3.5 px-4 font-mono font-semibold text-slate-700">
+                                <td class="py-3.5 px-3 font-mono font-semibold text-slate-700">
                                     {{ number_format($item->estimasiLiter(), 0, ',', '.') }} L ({{ $item->estimasiTangki() }} Tangki)
                                 </td>
-                                <td class="py-3.5 px-4 text-center">
+                                <td class="py-3.5 px-3 text-center">
                                     @php
                                         $badge = match($item->status) {
                                             'Diajukan' => 'status-waspada',
@@ -253,16 +246,16 @@
                                             default => 'status-draf',
                                         };
                                     @endphp
-                                    <span class="status-badge {{ $badge }} text-[10px]">
+                                    <span class="status-badge {{ $badge }} text-xs">
                                         {{ $item->status }}
                                     </span>
                                 </td>
-                                <td class="py-3.5 pl-4 pr-6 text-right">
+                                <td class="py-3.5 pl-3 pr-5 text-right">
                                     <div class="inline-flex items-center gap-1.5 justify-end">
-                                        <a href="{{ route('pengajuan.show', $item->id) }}" class="reset inline-flex items-center justify-end py-1 px-3 min-h-0 text-xs">
+                                        <a href="{{ route('pengajuan.show', $item->id) }}" class="reset inline-flex items-center justify-end py-1.5 px-3 min-h-0 text-xs">
                                             Lihat
                                         </a>
-                                        <a href="{{ route('pengajuan.lacak', ['id' => $item->id]) }}" class="submit inline-flex items-center justify-end py-1 px-3 min-h-0 text-xs font-bold" style="background: #00629B; color: #fff;">
+                                        <a href="{{ route('pengajuan.lacak', ['id' => $item->id]) }}" class="submit inline-flex items-center justify-end py-1.5 px-3 min-h-0 text-xs font-bold" style="background: #00629B; color: #fff;">
                                             Lacak &rarr;
                                         </a>
                                     </div>
@@ -285,7 +278,7 @@
 </div>
 
 <!-- Modal Konfirmasi Hapus Draf -->
-<div id="modalHapus" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+<div id="modalHapus" role="dialog" aria-modal="true" aria-label="Konfirmasi hapus draf" class="fixed inset-0 z-[100] hidden bg-[#101828]/55 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden p-6 space-y-4">
         <div class="w-12 h-12 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center mx-auto text-xl font-bold">
             ⚠

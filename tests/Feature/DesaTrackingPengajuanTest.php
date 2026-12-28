@@ -159,7 +159,7 @@ class DesaTrackingPengajuanTest extends TestCase
         // Cek bahwa form revisi tampil di halaman
         $viewResponse = $this->actingAs($user)->get(route('pengajuan.lacak', ['id' => $pengajuan->id]));
         $viewResponse->assertStatus(200);
-        $viewResponse->assertSee('Permohonan Memerlukan Tanggapan Revisi (PBI-020)');
+        $viewResponse->assertSee('Permohonan Memerlukan Tanggapan Revisi');
 
         // Submit tanggapan revisi
         $suratFile = UploadedFile::fake()->create('surat_perbaikan.pdf', 300, 'application/pdf');

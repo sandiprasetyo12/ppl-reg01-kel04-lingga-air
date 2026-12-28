@@ -74,6 +74,9 @@
         <img 
             src="{{ asset('images/hero.jpg') }}" 
             alt="Masyarakat Desa Mengambil Bantuan Air Bersih di Purbalingga" 
+            width="1920"
+            height="1080"
+            fetchpriority="high"
             class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
         >
 

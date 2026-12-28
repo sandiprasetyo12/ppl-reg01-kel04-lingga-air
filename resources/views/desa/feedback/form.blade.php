@@ -4,12 +4,17 @@
 
 @section('content')
 <div class="mx-auto max-w-3xl space-y-5 pb-16 md:pb-6">
-    <a href="{{ route('desa.feedback.index') }}" class="inline-flex items-center gap-2 text-xs font-semibold text-[#00629B] hover:underline"><i class="fa-solid fa-arrow-left"></i> Kembali ke Feedback</a>
-    <header>
-        <div class="eyebrow">Layanan Desa · Fitur 10</div>
-        <h1>Beri Feedback Penyaluran</h1>
-        <p class="intro">Masukan Anda membantu BPBD memantau kualitas layanan distribusi air.</p>
-    </header>
+    <x-page-header
+        title="Beri Feedback Penyaluran"
+        subtitle="Masukan Anda membantu BPBD memantau kualitas layanan distribusi air."
+    >
+        <x-slot:actions>
+            <x-button variant="secondary" :href="route('desa.feedback.index')">
+                <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
+                <span>Kembali</span>
+            </x-button>
+        </x-slot:actions>
+    </x-page-header>
 
     @if ($errors->any())
         <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
@@ -26,8 +31,8 @@
                 <div class="mt-3 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
                     <p class="text-[#667085]">Nomor tiket <strong class="text-[#344054]">{{ $pengajuan->nomor_tiket }}</strong></p>
                     <p class="text-[#667085]">Tanggal tiba <strong class="text-[#344054]">{{ $penugasan->tanggal_distribusi?->translatedFormat('d M Y') }} · {{ $penugasan->jam_distribusi }} WIB</strong></p>
-                    <p class="text-[#667085]">Penyalur <strong class="text-[#344054]">{{ $penugasan->penyalur?->nama_penyalur ?? '—' }}</strong></p>
-                    <p class="text-[#667085]">Armada <strong class="text-[#344054]">{{ $penugasan->armada_nopol ?? '—' }}</strong></p>
+                    <p class="text-[#667085]">Penyalur <strong class="text-[#344054]">{{ $penugasan->penyalur?->nama_penyalur ?? '-' }}</strong></p>
+                    <p class="text-[#667085]">Armada <strong class="text-[#344054]">{{ $penugasan->armada_nopol ?? '-' }}</strong></p>
                     <p class="text-[#667085]">Volume diterima <strong class="text-[#344054]">{{ $pengajuan->konfirmasi_volume === 'sesuai' ? 'Sesuai' : 'Kurang' }}</strong></p>
                 </div>
                 @if ($penugasan->buktiPenyaluran->first())
@@ -71,8 +76,8 @@
             <i class="fa-solid fa-circle-info mr-1"></i>Feedback yang dikirim bersifat final. Ulasan akan diteruskan kepada Admin BPBD untuk evaluasi layanan.
         </div>
         <div class="flex flex-col-reverse gap-2 border-t border-[#EAECF0] pt-4 sm:flex-row sm:justify-end">
-            <a href="{{ route('desa.feedback.index') }}" class="inline-flex min-h-10 items-center justify-center rounded-lg border border-[#D0D5DD] px-4 text-xs font-semibold text-[#344054] hover:bg-[#F8FAFC]">Batal</a>
-            <button type="submit" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-[#00629B] px-4 text-xs font-semibold text-white hover:bg-[#004F7D]"><i class="fa-solid fa-paper-plane"></i>Kirim Feedback</button>
+            <x-button variant="secondary" :href="route('desa.feedback.index')">Batal</x-button>
+            <x-button type="submit" variant="primary"><i class="fa-solid fa-paper-plane text-xs" aria-hidden="true"></i>Kirim Feedback</x-button>
         </div>
     </form>
 </div>

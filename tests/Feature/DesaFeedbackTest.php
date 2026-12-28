@@ -111,7 +111,6 @@ class DesaFeedbackTest extends TestCase
         $response = $this->actingAs($user)->get(route('desa.feedback.index'));
 
         $response->assertOk();
-        $response->assertSee('LAYANAN DESA · FITUR 10');
         $response->assertSee('Feedback Penyaluran');
         $response->assertSee('Desa Bandingan');
         $response->assertSee('Perlu Feedback');

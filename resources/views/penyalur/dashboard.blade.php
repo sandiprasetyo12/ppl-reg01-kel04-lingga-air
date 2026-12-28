@@ -3,6 +3,13 @@
 @section('title', 'Dashboard Penyalur - LinggaAir')
 @section('page-title', 'Dashboard Mitra Penyalur')
 
+@section('page-header')
+    <x-page-header
+        title="Dashboard Mitra Penyalur"
+        subtitle="Pantau ringkasan penugasan aktif, kapasitas armada, dan realisasi distribusi air bersih Anda."
+    />
+@endsection
+
 @section('content')
 @php
     $user = auth()->user();
@@ -106,7 +113,7 @@
                                 $badge = match($t->status) {
                                     'Dijadwalkan' => 'bg-amber-50 text-amber-800 border-amber-200',
                                     'Dalam Perjalanan' => 'bg-sky-50 text-sky-800 border-sky-200',
-                                    'Tiba di Lokasi' => 'bg-indigo-50 text-indigo-800 border-indigo-200',
+                                    'Tiba di Lokasi' => 'bg-[#EBF5FB] text-[#00629B] border-[#BAE3F5]',
                                     default => 'bg-slate-100 text-slate-700 border-slate-200',
                                 };
                             @endphp

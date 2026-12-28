@@ -12,60 +12,15 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Beranda Desa - LinggaAir')</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    @include('layouts.partials.head-assets')
 
     <!-- Leaflet CSS & JS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
-    @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @else
-        <script src="https://cdn.tailwindcss.com"></script>
-        <script>
-            tailwind.config = {
-                darkMode: 'class',
-                theme: {
-                    extend: {
-                        fontFamily: {
-                            sans: ['Poppins', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
-                        },
-                        colors: {
-                            idds: {
-                                blue: {
-                                    DEFAULT: '#00629B',
-                                    hover: '#004F7D',
-                                    active: '#003B5C',
-                                    tint: '#EBF5FB',
-                                    stroke: '#BAE3F5',
-                                }
-                            }
-                        }
-                    }
-                }
-            };
-        </script>
-    @endif
-
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
-
-        *, html, body, input, button, select, textarea, .font-sans {
-            font-family: 'Poppins', ui-sans-serif, system-ui, -apple-system, sans-serif !important;
-        }
-        i.fa-solid, i.fa-regular, i.fa-brands, i.fas, i.far, i.fab, [class*="fa-"], [class^="fa-"] {
-            font-family: "Font Awesome 6 Free", "Font Awesome 6 Brands", "FontAwesome" !important;
-            font-style: normal;
-        }
-        body { background: #F8FAFC; color: #101828; }
-        :focus-visible { outline: 2px solid #0066A1; outline-offset: 2px; }
-        button, a[href] { cursor: pointer; }
-
-        /* Typography & Utility Styles for Portal Desa */
-        h1 { margin: 2px 0 4px; font-size: 1.25rem; font-weight: 700; line-height: 1.3; color: #101828; letter-spacing: -0.02em; }
+        /* Typography & Utility Styles for Portal Desa (IDDS Clean 14px / 42px) */
+        h1 { margin: 2px 0 4px; font-size: 1.375rem; font-weight: 700; line-height: 1.3; color: #101828; letter-spacing: -0.02em; }
         .eyebrow { color: #00629B; font-size: .6875rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
         .intro { max-width: 800px; margin: 2px 0 0; color: #667085; font-size: .8125rem; line-height: 1.5; }
         .card { border: 1px solid #D0D5DD; border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04); }
@@ -74,7 +29,7 @@
         label { display: block; margin-bottom: 5px; color: #344054; font-size: .8125rem; font-weight: 600; }
         .input-wrap { position: relative; }
         .unit { position: absolute; top: 50%; right: 12px; color: #667085; font-size: .75rem; font-weight: 600; transform: translateY(-50%); pointer-events: none; }
-        .hint { margin: 4px 0 0; color: #667085; font-size: .72rem; line-height: 1.4; }
+        .hint { margin: 4px 0 0; color: #667085; font-size: .75rem; line-height: 1.45; }
         .error { margin: 4px 0 0; color: #B42318; font-size: .75rem; }
         .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 
@@ -126,11 +81,12 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-height: 36px;
-            padding: 0 14px;
-            border-radius: 6px;
+            gap: 8px;
+            min-height: 42px;
+            padding: 0 16px;
+            border-radius: 8px;
             font: inherit;
-            font-size: .75rem;
+            font-size: 0.875rem;
             font-weight: 600;
             text-decoration: none;
             cursor: pointer;
@@ -149,11 +105,12 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-height: 36px;
-            padding: 0 14px;
-            border-radius: 6px;
+            gap: 8px;
+            min-height: 42px;
+            padding: 0 16px;
+            border-radius: 8px;
             font: inherit;
-            font-size: .75rem;
+            font-size: 0.875rem;
             font-weight: 600;
             text-decoration: none;
             cursor: pointer;
@@ -170,11 +127,12 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-height: 36px;
-            padding: 0 14px;
-            border-radius: 6px;
+            gap: 8px;
+            min-height: 42px;
+            padding: 0 16px;
+            border-radius: 8px;
             font: inherit;
-            font-size: .75rem;
+            font-size: 0.875rem;
             font-weight: 600;
             text-decoration: none;
             cursor: pointer;
@@ -209,7 +167,7 @@
 
     {{-- TOP NAVBAR (NAVIGASI ATAS TANPA SIDEBAR) --}}
     <header class="sticky top-0 z-40 bg-white border-b border-[#EAECF0] shadow-xs">
-        <div class="w-full px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+        <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
             
             <!-- Kiri: Brand Logo -->
             <div class="flex items-center shrink-0 min-w-[160px] lg:min-w-[200px]">
@@ -218,34 +176,26 @@
                 </a>
             </div>
 
-            <!-- Navigasi utama diringkas agar muat tanpa scrollbar. -->
+            <!-- Navigasi utama 5 tautan datar 1-klik sesuai urutan alur layanan desa -->
             <nav class="hidden md:flex items-center justify-center gap-1 mx-auto" aria-label="Menu navigasi utama">
-                <a href="{{ route('desa.dashboard') }}" class="whitespace-nowrap px-2.5 py-2 rounded-lg text-xs transition flex items-center gap-1.5 {{ request()->routeIs('desa.dashboard') ? 'bg-[#EBF5FB] text-[#00629B] font-semibold border border-[#BAE3F5]' : 'text-[#475467] font-medium hover:text-[#101828] hover:bg-[#F2F4F7]' }}" @if(request()->routeIs('desa.dashboard')) aria-current="page" @endif>
-                    <i class="fa-solid fa-house text-[11px]"></i><span>Beranda</span>
+                <a href="{{ route('desa.dashboard') }}" class="whitespace-nowrap min-h-[40px] px-3 py-2 rounded-lg text-sm transition inline-flex items-center gap-2 {{ request()->routeIs('desa.dashboard') ? 'bg-[#EBF5FB] text-[#00629B] font-semibold border border-[#BAE3F5]' : 'text-[#475467] font-medium hover:text-[#101828] hover:bg-[#F2F4F7]' }}" @if(request()->routeIs('desa.dashboard')) aria-current="page" @endif>
+                    <i class="fa-solid fa-house text-xs" aria-hidden="true"></i><span>Beranda</span>
                 </a>
 
-                <details class="group relative" data-desa-nav-dropdown>
-                    <summary class="list-none whitespace-nowrap cursor-pointer px-2.5 py-2 rounded-lg text-xs transition flex items-center gap-1.5 {{ request()->routeIs('cek-kelayakan.*') || request()->routeIs('pengajuan.create') ? 'bg-[#EBF5FB] text-[#00629B] font-semibold border border-[#BAE3F5]' : 'text-[#475467] font-medium hover:text-[#101828] hover:bg-[#F2F4F7]' }}">
-                        <i class="fa-solid fa-droplet text-[11px]"></i><span>Layanan</span><i class="fa-solid fa-chevron-down text-[9px] transition-transform group-open:rotate-180"></i>
-                    </summary>
-                    <div class="absolute left-0 top-full z-50 mt-2 w-52 rounded-xl border border-[#EAECF0] bg-white p-1.5 shadow-xl">
-                        <a href="{{ route('cek-kelayakan.index') }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs {{ request()->routeIs('cek-kelayakan.*') ? 'bg-[#EBF5FB] font-semibold text-[#00629B]' : 'text-[#344054] hover:bg-[#F8FAFC]' }}"><i class="fa-solid fa-circle-check w-4 text-center"></i>Cek Kelayakan</a>
-                        <a href="{{ route('pengajuan.create') }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs {{ request()->routeIs('pengajuan.create') ? 'bg-[#EBF5FB] font-semibold text-[#00629B]' : 'text-[#344054] hover:bg-[#F8FAFC]' }}"><i class="fa-solid fa-file-circle-plus w-4 text-center"></i>Ajukan Bantuan</a>
-                    </div>
-                </details>
+                <a href="{{ route('cek-kelayakan.index') }}" class="whitespace-nowrap min-h-[40px] px-3 py-2 rounded-lg text-sm transition inline-flex items-center gap-2 {{ request()->routeIs('cek-kelayakan.*') ? 'bg-[#EBF5FB] text-[#00629B] font-semibold border border-[#BAE3F5]' : 'text-[#475467] font-medium hover:text-[#101828] hover:bg-[#F2F4F7]' }}" @if(request()->routeIs('cek-kelayakan.*')) aria-current="page" @endif>
+                    <i class="fa-solid fa-circle-check text-xs" aria-hidden="true"></i><span>Cek Kelayakan</span>
+                </a>
 
-                <details class="group relative" data-desa-nav-dropdown>
-                    <summary class="list-none whitespace-nowrap cursor-pointer px-2.5 py-2 rounded-lg text-xs transition flex items-center gap-1.5 {{ request()->routeIs('pengajuan.index') || request()->routeIs('pengajuan.show') || request()->routeIs('pengajuan.lacak') ? 'bg-[#EBF5FB] text-[#00629B] font-semibold border border-[#BAE3F5]' : 'text-[#475467] font-medium hover:text-[#101828] hover:bg-[#F2F4F7]' }}">
-                        <i class="fa-solid fa-folder-open text-[11px]"></i><span>Pengajuan</span><i class="fa-solid fa-chevron-down text-[9px] transition-transform group-open:rotate-180"></i>
-                    </summary>
-                    <div class="absolute left-0 top-full z-50 mt-2 w-52 rounded-xl border border-[#EAECF0] bg-white p-1.5 shadow-xl">
-                        <a href="{{ route('pengajuan.index') }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs {{ request()->routeIs('pengajuan.index') || request()->routeIs('pengajuan.show') ? 'bg-[#EBF5FB] font-semibold text-[#00629B]' : 'text-[#344054] hover:bg-[#F8FAFC]' }}"><i class="fa-solid fa-file-lines w-4 text-center"></i>Riwayat Pengajuan</a>
-                        <a href="{{ route('pengajuan.lacak') }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs {{ request()->routeIs('pengajuan.lacak') ? 'bg-[#EBF5FB] font-semibold text-[#00629B]' : 'text-[#344054] hover:bg-[#F8FAFC]' }}"><i class="fa-solid fa-location-dot w-4 text-center"></i>Lacak Pengajuan</a>
-                    </div>
-                </details>
+                <a href="{{ route('pengajuan.index') }}" class="whitespace-nowrap min-h-[40px] px-3 py-2 rounded-lg text-sm transition inline-flex items-center gap-2 {{ request()->routeIs('pengajuan.index') || request()->routeIs('pengajuan.create') || request()->routeIs('pengajuan.edit') || request()->routeIs('pengajuan.show') ? 'bg-[#EBF5FB] text-[#00629B] font-semibold border border-[#BAE3F5]' : 'text-[#475467] font-medium hover:text-[#101828] hover:bg-[#F2F4F7]' }}" @if(request()->routeIs('pengajuan.index') || request()->routeIs('pengajuan.create') || request()->routeIs('pengajuan.edit') || request()->routeIs('pengajuan.show')) aria-current="page" @endif>
+                    <i class="fa-solid fa-file-lines text-xs" aria-hidden="true"></i><span>Pengajuan</span>
+                </a>
 
-                <a href="{{ route('desa.feedback.index') }}" class="whitespace-nowrap px-2.5 py-2 rounded-lg text-xs transition flex items-center gap-1.5 {{ request()->routeIs('desa.feedback.*') ? 'bg-[#EBF5FB] text-[#00629B] font-semibold border border-[#BAE3F5]' : 'text-[#475467] font-medium hover:text-[#101828] hover:bg-[#F2F4F7]' }}" @if(request()->routeIs('desa.feedback.*')) aria-current="page" @endif>
-                    <i class="fa-regular fa-comment-dots text-[11px]"></i><span>Feedback</span>
+                <a href="{{ route('pengajuan.lacak') }}" class="whitespace-nowrap min-h-[40px] px-3 py-2 rounded-lg text-sm transition inline-flex items-center gap-2 {{ request()->routeIs('pengajuan.lacak') ? 'bg-[#EBF5FB] text-[#00629B] font-semibold border border-[#BAE3F5]' : 'text-[#475467] font-medium hover:text-[#101828] hover:bg-[#F2F4F7]' }}" @if(request()->routeIs('pengajuan.lacak')) aria-current="page" @endif>
+                    <i class="fa-solid fa-location-dot text-xs" aria-hidden="true"></i><span>Lacak Status</span>
+                </a>
+
+                <a href="{{ route('desa.feedback.index') }}" class="whitespace-nowrap min-h-[40px] px-3 py-2 rounded-lg text-sm transition inline-flex items-center gap-2 {{ request()->routeIs('desa.feedback.*') ? 'bg-[#EBF5FB] text-[#00629B] font-semibold border border-[#BAE3F5]' : 'text-[#475467] font-medium hover:text-[#101828] hover:bg-[#F2F4F7]' }}" @if(request()->routeIs('desa.feedback.*')) aria-current="page" @endif>
+                    <i class="fa-regular fa-comment-dots text-xs" aria-hidden="true"></i><span>Feedback</span>
                 </a>
             </nav>
             <!-- Kanan: Notifikasi, Profil & Logout -->
@@ -259,14 +209,14 @@
                         aria-expanded="false" 
                         aria-haspopup="true"
                     >
-                        <span class="w-9 h-9 rounded-full bg-[#E6F2FA] text-[#0066A1] font-bold text-xs flex items-center justify-center shrink-0 border border-[#BAE3F5]">
+                        <span class="w-9 h-9 rounded-full bg-[#EBF5FB] text-[#00629B] font-bold text-xs flex items-center justify-center shrink-0 border border-[#BAE3F5]">
                             {{ $initials }}
                         </span>
                         <div class="hidden sm:block leading-tight text-left pr-1">
                             <strong class="block text-xs font-bold text-[#101828] max-w-[130px] truncate">{{ $desaNama }}</strong>
-                            <small class="text-[10px] text-[#667085]">Perwakilan Desa</small>
+                            <small class="text-xs text-[#667085]">Perwakilan Desa</small>
                         </div>
-                        <svg class="w-3 h-3 text-[#667085] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <svg class="w-3 h-3 text-[#667085] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
                         </svg>
                     </button>
@@ -275,11 +225,11 @@
                     <div class="absolute top-[calc(100%+8px)] right-0 z-50 w-52 p-2 bg-white border border-[#EAECF0] rounded-2xl shadow-xl hidden" data-desa-profile-menu>
                         <div class="px-3 py-2 border-b border-[#EAECF0] sm:hidden">
                             <p class="text-xs font-bold text-[#101828] truncate">{{ $desaNama }}</p>
-                            <p class="text-[10px] text-[#667085]">Perwakilan Desa</p>
+                            <p class="text-xs text-[#667085]">Perwakilan Desa</p>
                         </div>
                         <a 
                             href="{{ route('desa.profile.edit') }}" 
-                            class="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#344054] hover:bg-[#F2F4F7] hover:text-[#0066A1] rounded-xl transition"
+                            class="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#344054] hover:bg-[#F2F4F7] hover:text-[#00629B] rounded-xl transition"
                         >
                             <svg class="w-4 h-4 text-[#667085] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
@@ -309,32 +259,13 @@
     </header>
 
     {{-- KONTEN UTAMA --}}
-    <main class="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-        @if (session('success') && !request()->routeIs('pengajuan.success'))
-            <div role="status" class="p-4 rounded-2xl bg-[#ECFDF3] border border-[#A6F4C5] text-[#027A48] text-xs sm:text-sm font-semibold flex items-center gap-2.5 shadow-xs">
-                <i class="fa-solid fa-circle-check text-base"></i>
-                <span>{{ session('success') }}</span>
-            </div>
-        @endif
-
-        @if (session('error'))
-            <div role="alert" class="p-4 rounded-2xl bg-[#FEF3F2] border border-[#FECDCA] text-[#B42318] text-xs sm:text-sm font-semibold flex items-center gap-2.5 shadow-xs">
-                <i class="fa-solid fa-circle-exclamation text-base"></i>
-                <span>{{ session('error') }}</span>
-            </div>
-        @endif
-
-        @if (session('info'))
-            <div role="status" class="p-4 rounded-2xl bg-[#EBF5FB] border border-[#BAE3F5] text-[#00629B] text-xs sm:text-sm font-semibold flex items-center gap-2.5 shadow-xs">
-                <svg class="w-5 h-5 text-[#00629B] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/>
-                </svg>
-                <span>{{ session('info') }}</span>
-            </div>
-        @endif
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-24 md:pb-8 space-y-6">
+        <x-flash-alert :hide-success="request()->routeIs('pengajuan.success')" :show-validation="false" />
 
         @yield('content')
     </main>
+
+    @include('desa.components.mobile-nav')
 
     {{-- Script Dropdown Profil --}}
     <script>
@@ -357,7 +288,15 @@
         });
 
         document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape') desaNavDropdowns.forEach((dropdown) => dropdown.open = false);
+            if (event.key === 'Escape') {
+                desaNavDropdowns.forEach((dropdown) => dropdown.open = false);
+                ['modalKelayakanAman', 'modalHapus', 'modalKirim'].forEach((id) => {
+                    const modal = document.getElementById(id);
+                    if (modal && !modal.classList.contains('hidden')) {
+                        modal.classList.add('hidden');
+                    }
+                });
+            }
         });
 
         document.addEventListener('click', (event) => {
@@ -390,9 +329,9 @@
         @php
             $modalAman = session('modal_kelayakan_aman');
         @endphp
-        <div id="modalKelayakanAman" class="fixed inset-0 z-[99999] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-            <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in duration-200 relative z-[100000]">
-                <div class="p-6 text-center text-white" style="background: #00629B;">
+        <div id="modalKelayakanAman" role="dialog" aria-modal="true" aria-label="Status cek kelayakan aman" class="fixed inset-0 z-[100] bg-[#101828]/55 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
+            <div class="bg-white rounded-xl max-w-lg w-full shadow-xl border border-[#E4E7EC] overflow-hidden relative">
+                <div class="p-6 text-center text-white bg-[#00629B]">
                     <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center mx-auto mb-3 text-2xl">
                         💧
                     </div>
@@ -400,13 +339,13 @@
                         Status Cek Kelayakan: AMAN
                     </span>
                     <h3 class="text-xl font-extrabold">Pengajuan Tidak Dapat Diproses</h3>
-                    <p class="text-xs text-sky-100 mt-1">Desa {{ $modalAman['desa'] ?? (Auth::user()?->desa?->nama_desa ?? '') }}</p>
+                    <p class="text-xs text-[#EBF5FB] mt-1">Desa {{ $modalAman['desa'] ?? (Auth::user()?->desa?->nama_desa ?? '') }}</p>
                 </div>
 
                 <div class="p-6 space-y-4">
                     <div class="border border-emerald-200 bg-emerald-50 rounded-xl p-4 flex items-center justify-between">
                         <div>
-                            <span class="text-[11px] font-bold text-emerald-800 uppercase tracking-wider block">Skor Prioritas SPK (AHP-SAW)</span>
+                            <span class="text-xs font-bold text-emerald-800 uppercase tracking-wider block">Skor Prioritas SPK (AHP-SAW)</span>
                             <span class="text-2xl font-extrabold text-emerald-700">{{ number_format($modalAman['skor'] ?? 48.1, 1) }}</span>
                             <span class="text-xs font-semibold text-emerald-600">/ 100 (Kategori Aman)</span>
                         </div>
@@ -417,16 +356,16 @@
 
                     <div class="text-xs text-slate-600 space-y-2 leading-relaxed">
                         <p class="font-medium text-slate-800">
-                            {{ $modalAman['pesan'] ?? 'Berdasarkan hasil Cek Kelayakan Mandiri (F-02), kondisi ketersediaan air di desa Anda dinyatakan dalam kondisi AMAN.' }}
+                            {{ $modalAman['pesan'] ?? 'Berdasarkan hasil Cek Kelayakan Mandiri, kondisi ketersediaan air di desa Anda dinyatakan dalam kondisi AMAN.' }}
                         </p>
-                        <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 text-[11px] text-slate-600">
+                        <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 text-xs text-slate-600">
                             <span class="font-bold text-slate-800 block mb-0.5">Ketentuan SOP Bantuan Air BPBD:</span>
                             Armada tangki distribusi air bersih hanya diprioritaskan bagi desa yang berada pada status <strong class="text-rose-700">KRITIS</strong> atau <strong class="text-amber-700">WASPADA</strong>. Desa dengan status <strong>AMAN</strong> tidak dapat mengakses formulir pengajuan bantuan.
                         </div>
                     </div>
 
                     <div class="pt-2">
-                        <button type="button" onclick="document.getElementById('modalKelayakanAman').classList.add('hidden')" class="w-full h-10 px-4 rounded-xl bg-[#00629B] hover:bg-[#004F7D] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center transition">
+                        <button type="button" onclick="document.getElementById('modalKelayakanAman').classList.add('hidden')" class="w-full min-h-[42px] px-4 rounded-lg bg-[#00629B] hover:bg-[#004F7D] text-white text-sm font-semibold inline-flex items-center justify-center transition">
                             Mengerti & Kembali
                         </button>
                     </div>

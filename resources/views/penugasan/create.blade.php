@@ -3,19 +3,20 @@
 @section('title', 'Disposisi Armada Penyalur - LinggaAir')
 @section('page-title', 'Disposisi Armada Penyalur')
 
-@section('content')
-<div class="max-w-3xl mx-auto space-y-6">
+@section('page-header')
+    <x-page-header
+        title="Disposisi Armada, Jadwal & Volume Air"
+        subtitle="Pilih permohonan yang telah Disetujui, tentukan mitra penyalur siap beroperasi, jadwal distribusi, dan volume air."
+    >
+        <x-button variant="secondary" :href="route('penugasan.index')">
+            <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
+            <span>Kembali</span>
+        </x-button>
+    </x-page-header>
+@endsection
 
-    <div class="flex items-center justify-between pb-4 border-b border-slate-200">
-        <div>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-[#00629B]">PBI-013 &middot; Penugasan Penyalur</span>
-            <h1 class="text-xl font-bold text-slate-900 mt-0.5">Disposisi Armada, Jadwal &amp; Volume Air</h1>
-            <p class="text-xs text-slate-500 mt-0.5">Pilih permohonan yang telah Disetujui, tentukan mitra penyalur siap beroperasi, jadwal distribusi, dan volume air.</p>
-        </div>
-        <a href="{{ route('penugasan.index') }}" class="px-3.5 py-2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl">
-            ← Kembali
-        </a>
-    </div>
+@section('content')
+<div class="max-w-3xl space-y-6">
 
     @if($errors->any())
         <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs space-y-1">

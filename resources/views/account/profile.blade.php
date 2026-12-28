@@ -3,25 +3,25 @@
 @section('title', 'Profil Saya - LinggaAir')
 @section('page-title', 'Profil Saya')
 
+@section('page-header')
+    @php
+        $dashboardRoute = auth()->user()?->isBpbd()
+            ? route('admin.dashboard')
+            : (auth()->user()?->isPenyalur() ? route('penyalur.dashboard') : route('desa.dashboard'));
+    @endphp
+    <x-page-header
+        title="Profil Saya"
+        subtitle="Kelola informasi profil operasional akun Anda."
+    >
+        <x-button variant="secondary" :href="$dashboardRoute">
+            <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
+            <span>Kembali</span>
+        </x-button>
+    </x-page-header>
+@endsection
+
 @section('content')
-@php
-    $dashboardRoute = auth()->user()?->isBpbd()
-        ? route('admin.dashboard')
-        : (auth()->user()?->isPenyalur() ? route('penyalur.dashboard') : route('desa.dashboard'));
-@endphp
-<div class="max-w-2xl mx-auto space-y-6">
-
-    <div class="pb-3 border-b border-slate-200 flex items-center justify-between">
-        <div>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-[#00629B]">Akun Pengguna</span>
-            <h1 class="text-xl font-bold text-slate-900 mt-0.5">Profil Saya</h1>
-            <p class="text-xs text-slate-500 mt-0.5">Kelola informasi profil operasional akun Anda.</p>
-        </div>
-        <a href="{{ $dashboardRoute }}" class="px-3.5 py-2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl">
-            ← Kembali ke Dashboard
-        </a>
-    </div>
-
+<div class="max-w-2xl space-y-6">
     @if($errors->any())
         <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs space-y-1">
             @foreach($errors->all() as $error)

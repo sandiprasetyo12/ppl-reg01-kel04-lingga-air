@@ -3,28 +3,20 @@
 @section('title', 'Kelola Pengumuman Kedaruratan - LinggaAir')
 @section('page-title', 'Pengumuman Kedaruratan')
 
+@section('page-header')
+    <x-page-header
+        title="Pengumuman Status Kedaruratan"
+        subtitle="Kelola maklumat resmi, status darurat kekeringan, dan kebijakan distribusi air ke seluruh desa."
+    >
+        <x-button variant="primary" :href="route('admin.pengumuman.create')">
+            <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
+            <span>Buat Pengumuman Baru</span>
+        </x-button>
+    </x-page-header>
+@endsection
+
 @section('content')
 <div class="space-y-6">
-
-    {{-- Header Section --}}
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#EAECF0]">
-        <div>
-            <h1 class="text-xl lg:text-2xl font-bold text-[#101828] tracking-tight">
-                Pengumuman Status Kedaruratan
-            </h1>
-            <p class="text-xs text-[#667085] mt-1">
-                Kelola maklumat resmi, status darurat kekeringan, dan kebijakan distribusi air ke seluruh desa.
-            </p>
-        </div>
-
-        <div class="flex items-center gap-2.5 self-start sm:self-center">
-            <a href="{{ route('admin.pengumuman.create') }}" class="h-9 px-3.5 inline-flex items-center gap-2 rounded-lg bg-[#00629B] hover:bg-[#005180] text-white text-xs font-semibold shadow-xs transition-colors">
-                <i class="fa-solid fa-plus text-[11px]"></i>
-                <span>Buat Pengumuman Baru</span>
-            </a>
-        </div>
-    </div>
-
     {{-- Filter & Search Toolbar --}}
     <div class="bg-white border border-[#EAECF0] rounded-xl p-4 shadow-xs">
         <form action="{{ route('admin.pengumuman.index') }}" method="GET" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

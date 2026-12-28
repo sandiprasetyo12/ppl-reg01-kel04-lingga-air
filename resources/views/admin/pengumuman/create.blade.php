@@ -3,23 +3,20 @@
 @section('title', 'Buat Pengumuman Baru - LinggaAir')
 @section('page-title', 'Buat Pengumuman Kedaruratan')
 
+@section('page-header')
+    <x-page-header
+        title="Buat Pengumuman Kedaruratan Baru"
+        subtitle="Publikasikan status kedaruratan kekeringan, imbauan penghematan air, atau kebijakan penyaluran darurat BPBD."
+    >
+        <x-button variant="secondary" :href="route('admin.pengumuman.index')">
+            <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
+            <span>Kembali</span>
+        </x-button>
+    </x-page-header>
+@endsection
+
 @section('content')
 <div class="max-w-3xl space-y-5">
-
-    {{-- Breadcrumb & Navigation Link --}}
-    <div>
-        <a href="{{ route('admin.pengumuman.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#00629B] hover:underline mb-2">
-            <i class="fa-solid fa-arrow-left text-[10px]"></i>
-            <span>Kembali ke Daftar Pengumuman</span>
-        </a>
-        <h1 class="text-xl font-bold text-[#101828] tracking-tight">
-            Buat Pengumuman Kedaruratan Baru
-        </h1>
-        <p class="text-xs text-[#667085] mt-0.5">
-            Publikasikan status kedaruratan kekeringan, imbauan penghematan air, atau kebijakan penyaluran darurat BPBD.
-        </p>
-    </div>
-
     {{-- Card Form --}}
     <div class="bg-white border border-[#EAECF0] rounded-xl p-5 shadow-xs">
         <form action="{{ route('admin.pengumuman.store') }}" method="POST" class="space-y-4">

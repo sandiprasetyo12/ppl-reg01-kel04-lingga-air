@@ -7,70 +7,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', config('app.name', 'LinggaAir'))</title>
 
-    <!-- Google Fonts: Poppins -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <!-- Font Awesome Icons -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-
-    @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @else
-        <script src="https://cdn.tailwindcss.com"></script>
-        <script>
-            tailwind.config = { 
-                theme: {
-                    extend: {
-                        fontFamily: {
-                            sans: ['Poppins', 'ui-sans-serif', 'sans-serif'],
-                        },
-                        colors: {
-                            idds: {
-                                blue: {
-                                    DEFAULT: '#00629B',
-                                    hover: '#004F7D',
-                                    active: '#003B5C',
-                                    tint: '#EBF5FB',
-                                    stroke: '#BAE3F5',
-                                }
-                            }
-                        }
-                    }
-                }
-            };
-        </script>
-    @endif
-
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
-
-        html, body, input, button, select, textarea {
-            font-family: 'Poppins', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        }
-
-        /* Prevent FontAwesome icons from being overridden by generic font families */
-        i.fa-solid, i.fa-regular, i.fa-brands, i.fas, i.far, i.fab, [class*="fa-"], [class^="fa-"] {
-            font-family: "Font Awesome 6 Free", "Font Awesome 6 Brands", "FontAwesome" !important;
-            font-style: normal;
-        }
-
-        body {
-            background-color: #F8FAFC;
-            color: #101828;
-        }
-        :focus-visible {
-            outline: 2px solid #00629B;
-            outline-offset: 2px;
-        }
-        a[href], button, select, summary, label[for], input[type="checkbox"], input[type="radio"] {
-            cursor: pointer;
-        }
-        button:disabled, input:disabled, select:disabled {
-            cursor: not-allowed;
-        }
-    </style>
+    @include('layouts.partials.head-assets')
     @include('layouts.sidebar-styles')
     @stack('styles')
 </head>
@@ -111,51 +48,21 @@
 
     <title>@yield('title', 'LinggaAir - Sistem Penyaluran Bantuan Air Bersih')</title>
 
-    <!-- Google Fonts Poppins -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    @include('layouts.partials.head-assets')
 
     <!-- Leaflet CSS & JS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
-    <!-- Tailwind CSS with Poppins & Brand Palette -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Poppins', 'ui-sans-serif', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#EBF5FB',
-                            100: '#BAE3F5',
-                            200: '#BAE3F5',
-                            600: '#004F7D',
-                            700: '#00629B',
-                            800: '#003B5C',
-                            900: '#101828',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-
     <style>
         :root {
             color-scheme: light;
             font-size: 15px;
-            font-family: Poppins, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
             color: #101828;
             background: #F8FAFC;
         }
         * { box-sizing: border-box; }
-        body { margin: 0; overflow-x: hidden; font-family: Poppins, sans-serif; background: #F8FAFC; color: #101828; }
+        body { margin: 0; overflow-x: hidden; background: #F8FAFC; color: #101828; }
         
         /* Topbar Style */
         .topbar { background: #00629B; color: #fff; border-bottom: 1px solid #004F7D; }
@@ -419,9 +326,9 @@
         @php
             $modalAman = session('modal_kelayakan_aman');
         @endphp
-        <div id="modalKelayakanAman" class="fixed inset-0 z-[99999] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-            <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in duration-200 relative z-[100000]">
-                <div class="p-6 text-center text-white" style="background: #619DC6;">
+        <div id="modalKelayakanAman" role="dialog" aria-modal="true" aria-label="Status cek kelayakan aman" class="fixed inset-0 z-[100] bg-[#101828]/55 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
+            <div class="bg-white rounded-xl max-w-lg w-full shadow-xl border border-[#E4E7EC] overflow-hidden relative">
+                <div class="p-6 text-center text-white bg-[#00629B]">
                     <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center mx-auto mb-3 text-2xl">
                         💧
                     </div>
@@ -446,7 +353,7 @@
 
                     <div class="text-xs text-slate-600 space-y-2 leading-relaxed">
                         <p class="font-medium text-slate-800">
-                            {{ $modalAman['pesan'] ?? 'Berdasarkan hasil Cek Kelayakan Mandiri (F-02), kondisi ketersediaan air di desa Anda dinyatakan dalam kondisi AMAN.' }}
+                            {{ $modalAman['pesan'] ?? 'Berdasarkan hasil Cek Kelayakan Mandiri, kondisi ketersediaan air di desa Anda dinyatakan dalam kondisi AMAN.' }}
                         </p>
                         <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 text-[11px] text-slate-600">
                             <span class="font-bold text-slate-800 block mb-0.5">Ketentuan SOP Bantuan Air BPBD:</span>

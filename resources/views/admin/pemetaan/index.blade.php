@@ -3,6 +3,13 @@
 @section('title', 'Pemetaan Desa (GIS) - LinggaAir')
 @section('page-title', 'Pemetaan Sebaran Desa (GIS)')
 
+@section('page-header')
+    <x-page-header
+        title="Pemetaan Sebaran Desa (GIS)"
+        subtitle="Pantau sebaran status bantuan air bersih dan kelola koordinat wilayah desa Kabupaten Purbalingga."
+    />
+@endsection
+
 @push('styles')
 <link
     rel="stylesheet"
@@ -71,13 +78,6 @@
 
 @section('content')
 <div class="space-y-5">
-    <!-- Breadcrumb -->
-    <nav aria-label="Breadcrumb" class="text-xs text-[#667085] flex flex-wrap items-center gap-1.5 pb-1">
-        <a href="{{ route('admin.dashboard') }}" class="hover:text-[#00629B] transition">Dashboard</a>
-        <span class="text-[#D0D5DD]">/</span>
-        <span class="text-[#101828] font-semibold">Pemetaan Desa (GIS)</span>
-    </nav>
-
     <!-- Notifikasi Sukses Pembaruan Koordinat (Tanpa Reload) -->
     <div id="gis-status-banner" role="status" aria-live="polite" class="hidden p-3.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-center justify-between gap-3">
         <span id="gis-status-banner-text"></span>
@@ -188,34 +188,34 @@
     </section>
 
     <!-- Toolbar Filter Kecamatan, Status, Pencarian & Layer Poligon -->
-    <section aria-label="Filter peta desa" class="bg-white border border-[#e3e3e0] rounded-lg p-5 shadow-sm">
-        <form id="filter-form" class="grid grid-cols-1 gap-4 items-end sm:grid-cols-2 xl:grid-cols-12">
-            <div class="xl:col-span-4">
-                <label for="filter-kecamatan" class="block text-sm font-medium text-[#1b1b18] mb-1">
-                    Filter Kecamatan
+    <section aria-label="Filter peta desa" class="bg-white border border-[#E4E7EC] rounded-xl p-4 sm:p-5 shadow-xs">
+        <form id="filter-form" class="grid grid-cols-1 gap-3 items-end sm:grid-cols-2 xl:grid-cols-12">
+            <div class="xl:col-span-3">
+                <label for="filter-kecamatan" class="block text-xs font-semibold text-[#344054] mb-1.5 whitespace-nowrap">
+                    Kecamatan
                 </label>
                 <select
                     id="filter-kecamatan"
                     name="kecamatan"
-                    class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#d1d5db] rounded-md text-sm text-[#1b1b18] focus:outline-none focus:border-idds-blue focus:ring-2 focus:ring-idds-blue/20"
+                    class="w-full h-[42px] px-3 bg-white border border-[#D0D5DD] rounded-lg text-sm text-[#344054] focus:outline-none focus:border-[#00629B] focus:ring-2 focus:ring-[#00629B]/20"
                 >
-                    <option value="">Semua Kecamatan ({{ $kecamatans->count() }} Kecamatan)</option>
+                    <option value="">Semua Kecamatan ({{ $kecamatans->count() }})</option>
                     @foreach ($kecamatans as $kec)
-                        <option value="{{ $kec }}">Kecamatan {{ $kec }}</option>
+                        <option value="{{ $kec }}">Kec. {{ $kec }}</option>
                     @endforeach
                 </select>
             </div>
 
             <div class="xl:col-span-3">
-                <label for="filter-status" class="block text-sm font-medium text-[#1b1b18] mb-1">
+                <label for="filter-status" class="block text-xs font-semibold text-[#344054] mb-1.5 whitespace-nowrap">
                     Status Penanda
                 </label>
                 <select
                     id="filter-status"
                     name="status"
-                    class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#d1d5db] rounded-md text-sm text-[#1b1b18] focus:outline-none focus:border-idds-blue focus:ring-2 focus:ring-idds-blue/20"
+                    class="w-full h-[42px] px-3 bg-white border border-[#D0D5DD] rounded-lg text-sm text-[#344054] focus:outline-none focus:border-[#00629B] focus:ring-2 focus:ring-[#00629B]/20"
                 >
-                    <option value="">Semua Status Warna</option>
+                    <option value="">Semua Status</option>
                     <option value="merah">Merah: Perlu Penanganan</option>
                     <option value="kuning">Kuning: Proses Penyaluran</option>
                     <option value="hijau">Hijau: Tersalurkan</option>
@@ -223,30 +223,30 @@
                 </select>
             </div>
 
-            <div class="sm:col-span-2 xl:col-span-2">
-                <label for="filter-search" class="block text-sm font-medium text-[#1b1b18] mb-1">
-                    Cari Desa atau Kode Wilayah
+            <div class="sm:col-span-2 xl:col-span-4">
+                <label for="filter-search" class="block text-xs font-semibold text-[#344054] mb-1.5 whitespace-nowrap">
+                    Cari Desa / Kode
                 </label>
                 <input
                     id="filter-search"
                     type="text"
                     name="search"
-                    placeholder="Contoh: Serang atau 33.03.10..."
-                    class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#d1d5db] rounded-md text-sm text-[#1b1b18] focus:outline-none focus:border-idds-blue focus:ring-2 focus:ring-idds-blue/20"
+                    placeholder="Ketik nama atau kode desa..."
+                    class="w-full h-[42px] px-3 bg-white border border-[#D0D5DD] rounded-lg text-sm text-[#101828] placeholder-[#98A2B3] focus:outline-none focus:border-[#00629B] focus:ring-2 focus:ring-[#00629B]/20"
                 >
             </div>
 
-            <div class="flex items-center gap-2 sm:col-span-2 xl:col-span-3">
+            <div class="flex items-center gap-2 sm:col-span-2 xl:col-span-2">
                 <button
                     type="submit"
-                    class="gis-primary-action min-w-0 flex-1 min-h-[44px] inline-flex items-center justify-center px-3 py-2 text-sm font-medium rounded-md gis-transition"
+                    class="gis-primary-action min-w-0 flex-1 h-[42px] inline-flex items-center justify-center px-3 text-sm font-semibold rounded-lg gis-transition"
                 >
                     Terapkan
                 </button>
                 <button
                     type="button"
                     id="btn-reset-filter"
-                    class="gis-secondary-action min-h-[44px] inline-flex items-center justify-center px-3 py-2 bg-white border border-[#d1d5db] text-sm font-medium rounded-md gis-transition"
+                    class="gis-secondary-action h-[42px] inline-flex items-center justify-center px-3 bg-white border border-[#D0D5DD] text-sm font-semibold text-[#344054] rounded-lg gis-transition"
                 >
                     Reset
                 </button>
@@ -424,7 +424,7 @@
                                 href="#"
                                 class="min-h-[44px] w-full inline-flex items-center justify-center px-3 py-2 bg-white border border-[#d1d5db] rounded-md text-xs font-semibold text-[#1b1b18] hover:border-idds-blue-stroke hover:bg-idds-blue-tint gis-transition"
                             >
-                                Buka Telaah Verifikasi (F-04)
+                                Buka Telaah Verifikasi
                             </a>
                         </div>
                     </div>
